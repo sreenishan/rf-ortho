@@ -12,12 +12,21 @@
  */
 export function pgConfig(url, env = process.env) {
   const ca = env.DATABASE_CA_CERT?.replace(/\\n/g, "\n").trim();
-  if (!ca) return { connectionString: url };
+  if (!ca || isLocalUrl(url)) return { connectionString: url };
   if (!ca.includes("BEGIN CERTIFICATE")) throw new Error("DATABASE_CA_CERT must be the PEM text of the certificate");
   // SSL options in the URL would override the `ssl` object, so they are removed.
   const u = new URL(url);
   for (const k of ["sslmode", "sslrootcert", "sslcert", "sslkey", "uselibpqcompat"]) u.searchParams.delete(k);
   return { connectionString: u.toString(), ssl: { ca, rejectUnauthorized: true } };
+}
+
+/** A database on this machine (restore tests, local dev): the hosted CA does not apply. */
+function isLocalUrl(url) {
+  try {
+    return ["localhost", "127.0.0.1", "[::1]"].includes(new URL(url).hostname);
+  } catch {
+    return false;
+  }
 }
 
 /** True for Supabase-hosted databases (direct or pooler). */
