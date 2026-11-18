@@ -65,6 +65,7 @@ describe("Supabase database TLS", () => {
   it("leaves other databases alone and rejects a non-PEM value", () => {
     expect(pgConfig("postgresql://u:p@localhost:5439/db", {})).toEqual({ connectionString: "postgresql://u:p@localhost:5439/db" });
     expect(() => pgConfig(url, { DATABASE_CA_CERT: "prod-ca-2021.crt" })).toThrow(/PEM/);
+    expect(pgConfig("postgresql://u:p@127.0.0.1:5439/restore_test", { DATABASE_CA_CERT: pem })).toEqual({ connectionString: "postgresql://u:p@127.0.0.1:5439/restore_test" });
   });
 
   it("refuses to start against Supabase without the CA certificate", () => {

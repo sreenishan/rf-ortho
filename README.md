@@ -63,6 +63,7 @@ day you seed, so the dashboard always looks live. All X-rays are synthetic drawi
 | `npm run otp:test -- 98XXXXXXXX` | Go-live check: send a real MSG91 code to a staff phone and verify it |
 | `npm run clinic:create -- …` | Create the real clinic and its first doctor on a fresh database (see DEPLOY-VERCEL.md) |
 | `npm run db:check` | Test the database connection (TLS, migrations, row-level security) before deploying |
+| `npm run backup:setup` | One-time: clinic-owned encrypted production backup on this PC (key goes to your password manager, never printed); nightly via `scriptsbackup-prod.cmd` in Task Scheduler |
 | `npm run db:connect -- staging "<pooler string>" <ca.crt>` | Build both Supabase connection strings (password asked hidden), save to a git-ignored `.env.supabase-*` file and test them |
 | `npm run backup` / `npm run restore` | Database + file backup, and restore into an empty DB (see Backups) |
 | `npm run job:reminders` | Run today's follow-up reminders on a running server |

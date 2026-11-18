@@ -41,7 +41,7 @@ const { data } = JSON.parse(gunzipSync(buf).toString("utf8"));
 
 console.log(`[restore] migrating ${redactUrl(target)}…`);
 const prismaCli = path.resolve("node_modules/prisma/build/index.js");
-const mig = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], { env: { ...process.env, DATABASE_URL: target }, stdio: "inherit" });
+const mig = spawnSync(process.execPath, [prismaCli, "migrate", "deploy"], { env: { ...process.env, DATABASE_URL: target, DIRECT_URL: target }, stdio: "inherit" });
 if (mig.status !== 0) throw new Error("prisma migrate deploy failed on the target");
 
 const client = new pg.Client(pgConfig(target));
