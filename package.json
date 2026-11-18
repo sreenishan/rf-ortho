@@ -31,7 +31,8 @@
     "db:check": "node scripts/db-check.mjs",
     "db:connect": "node scripts/db-connect.mjs",
     "vercel:env": "node scripts/vercel-env.mjs",
-    "backup:setup": "node scripts/backup-setup.mjs"
+    "backup:setup": "node scripts/backup-setup.mjs",
+    "seed:staging": "node scripts/seed-staging.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1170.0",

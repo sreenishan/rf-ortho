@@ -39,7 +39,26 @@ const day = (offset: number) => new Date(TODAY.getTime() + offset * 86_400_000);
 /** A timestamp on a given IST day at hh:mm IST */
 const at = (d: Date, hh: number, mm = 0) => new Date(d.getTime() + (hh * 60 + mm) * 60_000 - IST);
 
+// Staging (STORAGE_DRIVER=s3, e.g. Supabase Storage): demo images go to the bucket, like real uploads.
+const S3 = process.env.STORAGE_DRIVER === "s3";
+let s3Client: import("@aws-sdk/client-s3").S3Client | null = null;
 async function putFile(key: string, body: Buffer) {
+  if (S3) {
+    const { S3Client, PutObjectCommand } = await import("@aws-sdk/client-s3");
+    s3Client ??= new S3Client({
+      region: process.env.S3_REGION ?? "ap-south-1",
+      ...(process.env.S3_ENDPOINT ? { endpoint: process.env.S3_ENDPOINT, forcePathStyle: true } : {}),
+      requestChecksumCalculation: "WHEN_REQUIRED",
+      responseChecksumValidation: "WHEN_REQUIRED",
+    });
+    const sse = process.env.S3_SSE ?? "AES256";
+    await s3Client.send(new PutObjectCommand({
+      Bucket: process.env.S3_BUCKET!, Key: `${process.env.S3_PREFIX ?? ""}${key}`, // same as S3Storage.k()
+      Body: body, ContentType: key.endsWith(".png") ? "image/png" : "image/jpeg",
+      ...(sse === "none" ? {} : { ServerSideEncryption: sse as "AES256" }),
+    }));
+    return;
+  }
   const p = path.join(STORAGE, key);
   await mkdir(path.dirname(p), { recursive: true });
   await writeFile(p, body);
@@ -197,7 +216,7 @@ async function main() {
   await prisma.$executeRawUnsafe(`TRUNCATE TABLE "audit_log", "rate_limits", "outcome_requests", "receipts", "outbound_messages", "follow_ups", "outcome_scores", "implants", "op_notes", "imaging_studies",
     "surgery_cases", "prescriptions", "diagnoses", "encounters", "appointments", "drug_sets", "patients", "users", "clinics" RESTART IDENTITY CASCADE`);
   await prisma.$executeRawUnsafe(`ALTER TABLE "audit_log" ENABLE TRIGGER audit_log_no_update`);
-  await rm(STORAGE, { recursive: true, force: true });
+  if (!S3) await rm(STORAGE, { recursive: true, force: true });
 
   // ── Clinic & users ──
   const clinic = await prisma.clinic.create({
