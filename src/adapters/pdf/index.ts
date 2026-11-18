@@ -6,7 +6,9 @@ import { PDF_FONTS, fontFaceCss, injectHeadStyle } from "@/pdf-templates/fonts";
 
 /**
  * HTML → PDF with headless Chromium. Chosen over JS PDF libraries because Devanagari (Hindi) needs a real
- * text shaper for conjuncts. One browser per server process, one page per render.
+ * text shaper for conjuncts. Long-lived servers keep one browser per process and open a page per render.
+ * Serverless Chromium runs single-process and exits when its last page closes, so there each render gets its
+ * own browser.
  */
 let browserPromise: Promise<Browser> | null = null;
 
@@ -51,7 +53,26 @@ function embeddedFonts() {
 }
 
 export async function renderPdf(html: string, opts: { footerHtml?: string } = {}): Promise<Buffer> {
-  const [browser, fonts] = await Promise.all([getBrowser(), embeddedFonts()]);
+  const fonts = await embeddedFonts();
+  if (serverless()) {
+    const browser = await launch();
+    try {
+      return await renderWith(browser, html, fonts, opts);
+    } finally {
+      await browser.close().catch(() => {});
+    }
+  }
+  try {
+    return await renderWith(await getBrowser(), html, fonts, opts);
+  } catch (e) {
+    // The shared browser died (crash, OOM): relaunch once.
+    if (!/closed|crashed|disconnected/i.test(String(e))) throw e;
+    browserPromise = null;
+    return renderWith(await getBrowser(), html, fonts, opts);
+  }
+}
+
+async function renderWith(browser: Browser, html: string, fonts: string, opts: { footerHtml?: string }): Promise<Buffer> {
   const page = await browser.newPage();
   try {
     // Offline by design: the document may only use what we embed.
