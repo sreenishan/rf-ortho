@@ -1,0 +1,143 @@
+// Load a Supabase environment's settings into Vercel without secrets appearing on screen or in a chat.
+//
+//   npx vercel login            (once)
+//   npx vercel link             (once, in this folder)
+//   npm run vercel:env -- staging       → Vercel "Preview"    (from .env.supabase-staging)
+//   npm run vercel:env -- prod          → Vercel "Production" (from .env.supabase-prod)
+//
+// Reads DATABASE_URL / DIRECT_URL / DATABASE_CA_CERT from .env.supabase-<name> (written by `npm run db:connect`),
+// asks for the Supabase S3 access key (hidden), generates SESSION_SECRET and CRON_SECRET, and adds everything with
+// `vercel env add` (values go through stdin, never the command line). Production also needs the MSG91 keys and APP_URL.
+import { spawnSync } from "node:child_process";
+import { randomBytes } from "node:crypto";
+import { readFileSync } from "node:fs";
+
+const name = process.argv[2];
+const target = { staging: "preview", prod: "production" }[name];
+if (!target) {
+  console.error("Usage: npm run vercel:env -- <staging|prod>");
+  process.exit(2);
+}
+
+const file = `.env.supabase-${name}`;
+let saved;
+try {
+  saved = Object.fromEntries(
+    readFileSync(file, "utf8")
+      .split(/\r?\n/)
+      .filter((l) => /^[A-Z_]+=/.test(l))
+      .map((l) => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))]),
+  );
+} catch {
+  console.error(`✘ ${file} not found. Run npm run db:connect -- ${name} … first.`);
+  process.exit(2);
+}
+for (const k of ["DATABASE_URL", "DIRECT_URL", "DATABASE_CA_CERT"]) if (!saved[k]) throw new Error(`${file} has no ${k}`);
+
+// The project ref is in the pooler username (postgres.<ref>); the storage endpoint follows from it.
+const ref = decodeURIComponent(new URL(saved.DATABASE_URL).username).split(".")[1];
+if (!ref) throw new Error("Could not read the Supabase project ref from DATABASE_URL");
+
+// Windows can't spawn npx.cmd directly; going through cmd.exe explicitly avoids Node's shell-args warning.
+// (All arguments here are fixed names and flags; values go through stdin.)
+const vercel = (args, input) =>
+  process.platform === "win32"
+    ? spawnSync(process.env.ComSpec ?? "cmd.exe", ["/d", "/s", "/c", "npx", "-y", "vercel@latest", ...args], { input, encoding: "utf8" })
+    : spawnSync("npx", ["-y", "vercel@latest", ...args], { input, encoding: "utf8" });
+const who = vercel(["whoami"]);
+if (who.status !== 0) {
+  console.error("✘ Not signed in to Vercel. Run: npx vercel login");
+  process.exit(2);
+}
+const linked = (() => {
+  try {
+    return JSON.parse(readFileSync(".vercel/project.json", "utf8"));
+  } catch {
+    return null;
+  }
+})();
+if (!linked) {
+  console.error("✘ This folder is not linked to a Vercel project. Run: npx vercel link");
+  process.exit(2);
+}
+console.log(`Vercel: ${who.stdout.trim().split("\n").pop()} · project ${linked.projectName ?? linked.projectId} · environment: ${target}`);
+
+const accessKeyId = (await ask("Supabase S3 Access key ID: ")).trim();
+const secretKey = (await ask("Supabase S3 Secret access key (hidden): ", true)).trim();
+if (!accessKeyId || !secretKey) throw new Error("Both S3 keys are needed");
+
+const env = {
+  DATABASE_URL: saved.DATABASE_URL,
+  DIRECT_URL: saved.DIRECT_URL,
+  DATABASE_CA_CERT: saved.DATABASE_CA_CERT,
+  SESSION_SECRET: randomBytes(48).toString("base64"),
+  CRON_SECRET: randomBytes(32).toString("base64url"),
+  STORAGE_DRIVER: "s3",
+  S3_ENDPOINT: `https://${ref}.storage.supabase.co/storage/v1/s3`,
+  S3_REGION: "ap-south-1",
+  S3_BUCKET: "patient-files",
+  S3_SSE: "none",
+  AWS_ACCESS_KEY_ID: accessKeyId,
+  AWS_SECRET_ACCESS_KEY: secretKey,
+};
+
+if (target === "production") {
+  const appUrl = (await ask("APP_URL (e.g. https://ortho.yourclinic.in): ")).trim().replace(/\/$/, "");
+  if (!/^https:\/\/[^/]+$/.test(appUrl)) throw new Error("APP_URL must be https://your-domain");
+  env.APP_URL = appUrl;
+  env.OTP_PROVIDER = "msg91";
+  env.MSG91_AUTH_KEY = (await ask("MSG91 auth key (hidden): ", true)).trim();
+  env.MSG91_OTP_TEMPLATE_ID = (await ask("MSG91 OTP template ID: ")).trim();
+  if (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID) throw new Error("Production needs the MSG91 keys");
+} else {
+  // Staging has no SMS yet: the demo code works there, and simulated WhatsApp/ABHA stay visible for testing.
+  env.OTP_PROVIDER = "mock";
+  env.ALLOW_MOCK_OTP = "yes";
+  env.ALLOW_MOCK_WHATSAPP = "yes";
+  env.ALLOW_MOCK_ABDM = "yes";
+}
+
+const SECRET = new Set(["DATABASE_URL", "DIRECT_URL", "SESSION_SECRET", "CRON_SECRET", "AWS_SECRET_ACCESS_KEY", "MSG91_AUTH_KEY"]);
+let failed = 0;
+for (const [k, v] of Object.entries(env)) {
+  const r = vercel(["env", "add", k, "--environment", target, "--force", "--yes", SECRET.has(k) ? "--sensitive" : "--no-sensitive"], v);
+  const ok = r.status === 0;
+  if (!ok) failed++;
+  console.log(`${ok ? "✔" : "✘"} ${k}${SECRET.has(k) ? " (secret)" : ""}${ok ? "" : `  ${(r.stderr || r.stdout).trim().split("\n").pop()}`}`);
+}
+console.log(failed ? `\n✘ ${failed} variable(s) failed` : `\n✔ All ${Object.keys(env).length} variables set for ${target}. Redeploy for them to take effect.`);
+process.exit(failed ? 1 : 0);
+
+function ask(prompt, hidden = false) {
+  return new Promise((resolve, reject) => {
+    const stdin = process.stdin;
+    if (!stdin.isTTY) return reject(new Error("Run this in an interactive terminal (PowerShell or the Terminal panel)"));
+    process.stdout.write(prompt);
+    stdin.setRawMode(true);
+    stdin.resume();
+    stdin.setEncoding("utf8");
+    let value = "";
+    const onData = (chunk) => {
+      for (const ch of chunk) {
+        if (ch === "\r" || ch === "\n") {
+          stdin.setRawMode(false);
+          stdin.pause();
+          stdin.off("data", onData);
+          process.stdout.write(hidden ? ` (${value.length} characters)\n` : "\n");
+          return resolve(value);
+        }
+        if (ch === "\u0003") process.exit(130);
+        if (ch === "\u007f" || ch === "\b") {
+          if (value) {
+            value = value.slice(0, -1);
+            if (!hidden) process.stdout.write("\b \b");
+          }
+        } else {
+          value += ch;
+          if (!hidden) process.stdout.write(ch);
+        }
+      }
+    };
+    stdin.on("data", onData);
+  });
+}

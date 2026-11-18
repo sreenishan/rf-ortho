@@ -29,7 +29,8 @@
     "clinic:create": "tsx scripts/clinic-create.mts",
     "test:uploads": "tsx tests/e2e/direct-upload.ts",
     "db:check": "node scripts/db-check.mjs",
-    "db:connect": "node scripts/db-connect.mjs"
+    "db:connect": "node scripts/db-connect.mjs",
+    "vercel:env": "node scripts/vercel-env.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1170.0",
