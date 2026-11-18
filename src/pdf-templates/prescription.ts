@@ -117,7 +117,8 @@ export function prescriptionHtml(doc: PrescriptionDoc) {
     .join("");
 
   return `<!doctype html><html lang="${doc.lang}"><head><meta charset="utf-8"><style>${baseCss(accent)}
-    .rx { font-size: 20pt; font-weight: 700; color: ${accent}; margin: 6px 0 2px; }
+    .rx { font-size: 18pt; font-weight: 700; font-style: italic; color: ${accent}; margin: 6px 0 2px; }
+    .rx span { font-size: 13pt; }
     .legend { font-size: 8pt; color: #64748b; margin-top: 4px; }
   </style></head><body>
   ${letterheadHtml(
@@ -145,7 +146,7 @@ export function prescriptionHtml(doc: PrescriptionDoc) {
 
   ${
     doc.items.length
-      ? `<div class="rx">℞</div>
+      ? `<div class="rx">R<span>x</span></div>
   <table>
     <thead><tr><th>#</th><th>${L("Medicine", "दवा")}</th><th>${L("Dose", "मात्रा")}</th><th>${L("Frequency", "कितनी बार")}</th><th>${L("When", "कब")}</th><th>${L("Duration", "कितने दिन")}</th></tr></thead>
     <tbody>${rows}</tbody>
