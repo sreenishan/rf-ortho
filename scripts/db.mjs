@@ -1,0 +1,41 @@
+// Starts a local embedded Postgres for development. No install required.
+// Data persists in ./.pgdata. Stop with Ctrl+C.
+import EmbeddedPostgres from "embedded-postgres";
+import { existsSync } from "node:fs";
+import path from "node:path";
+import { pathToFileURL } from "node:url";
+
+const dir = path.resolve(".pgdata");
+const pg = new EmbeddedPostgres({
+  databaseDir: dir,
+  user: "postgres",
+  password: "postgres",
+  port: 5439,
+  persistent: true,
+  initdbFlags: ["--encoding=UTF8", "--locale=C"],
+  onLog: () => {},
+});
+
+export async function startDb() {
+  const fresh = !existsSync(dir);
+  if (fresh) await pg.initialise();
+  await pg.start();
+  if (fresh) await pg.createDatabase("rf_ortho");
+  console.log("[db] Postgres ready on localhost:5439 (rf_ortho)");
+  return pg;
+}
+
+export async function stopDb() {
+  await pg.stop();
+}
+
+if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+  await startDb();
+  const shutdown = async () => {
+    await stopDb();
+    process.exit(0);
+  };
+  process.on("SIGINT", shutdown);
+  process.on("SIGTERM", shutdown);
+  setInterval(() => {}, 1 << 30);
+}

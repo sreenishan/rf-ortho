@@ -1,0 +1,651 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ───────────── Enums ─────────────
+enum Role {
+  DOCTOR
+  ASSISTANT
+  FRONT_DESK
+}
+
+enum Sex {
+  MALE
+  FEMALE
+  OTHER
+}
+
+enum Side {
+  LEFT
+  RIGHT
+  BILATERAL
+  NOT_APPLICABLE
+}
+
+enum Region {
+  KNEE
+  HIP
+  SHOULDER
+  SPINE
+  HAND_WRIST
+  FOOT_ANKLE
+  TRAUMA
+}
+
+enum AppointmentKind {
+  WALK_IN
+  SCHEDULED
+  FOLLOW_UP
+}
+
+enum AppointmentStatus {
+  BOOKED
+  WAITING
+  IN_CONSULT
+  DONE
+  NO_SHOW
+  CANCELLED
+}
+
+enum EncounterStatus {
+  DRAFT
+  SIGNED
+}
+
+enum Modality {
+  XRAY
+  MRI
+  CT
+  USG
+  REPORT
+  PHOTO
+  OTHER
+}
+
+enum ImagingPhase {
+  PRE_OP
+  POST_OP
+  WEEK_6
+  MONTH_3
+  MONTH_6
+  YEAR_1
+  OTHER
+}
+
+enum SurgeryStatus {
+  ADVISED
+  PRE_OP
+  SCHEDULED
+  DONE
+  FOLLOW_UP
+  CLOSED
+  CANCELLED
+}
+
+enum FollowUpKind {
+  SUTURE_REMOVAL
+  WEEK_6
+  MONTH_3
+  MONTH_6
+  YEAR_1
+}
+
+enum FollowUpStatus {
+  DUE
+  REMINDED
+  DONE
+  MISSED
+}
+
+enum MessageStatus {
+  QUEUED
+  SENT
+  DELIVERED
+  READ
+  FAILED
+}
+
+enum PaymentMode {
+  CASH
+  UPI
+  CARD
+  OTHER
+}
+
+enum AuditAction {
+  CREATE
+  UPDATE
+  VIEW
+  SOFT_DELETE
+  PRINT
+  SHARE
+  EXPORT
+  LOGIN
+}
+
+// ───────────── Tenancy & people ─────────────
+model Clinic {
+  id         String   @id @default(cuid())
+  name       String
+  address    String
+  phone      String?
+  email      String?
+  hfrId      String?  @map("hfr_id")
+  letterhead Json // { logoKey, headerLines[], footer, accentHex, showSignature }
+  settings   Json     @default("{}") // { tokenPrefix, opdHours, defaultFollowUpDays, templateOverrides }
+  createdAt  DateTime @default(now()) @map("created_at")
+  updatedAt  DateTime @updatedAt @map("updated_at")
+
+  users           User[]
+  patients        Patient[]
+  appointments    Appointment[]
+  encounters      Encounter[]
+  diagnoses       Diagnosis[]
+  prescriptions   Prescription[]
+  imaging         ImagingStudy[]
+  surgeryCases    SurgeryCase[]
+  opNotes         OpNote[]
+  implants        Implant[]
+  outcomes        OutcomeScore[]
+  followUps       FollowUp[]
+  drugSets        DrugSet[]
+  auditLogs       AuditLog[]
+  messages        OutboundMessage[]
+  receipts        Receipt[]
+  outcomeRequests OutcomeRequest[]
+
+  @@map("clinics")
+}
+
+model User {
+  id             String    @id @default(cuid())
+  clinicId       String    @map("clinic_id")
+  name           String
+  mobile         String    @unique // OTP login key
+  email          String?
+  role           Role
+  hprId          String?   @map("hpr_id") // doctors
+  registrationNo String?   @map("registration_no") // State Medical Council no., printed on Rx
+  qualifications String?
+  signatureKey   String?   @map("signature_key")
+  preferences    Json      @default("{}") // favourite chips, diagnoses, investigations, default region
+  active         Boolean   @default(true)
+  createdAt      DateTime  @default(now()) @map("created_at")
+  createdById    String?   @map("created_by")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId])
+  @@map("users")
+}
+
+model Patient {
+  id                    String    @id @default(cuid())
+  clinicId              String    @map("clinic_id")
+  uhid                  String // clinic-scoped, e.g. RFO-000123
+  name                  String
+  dob                   DateTime? @db.Date
+  dobIsEstimated        Boolean   @default(false) @map("dob_is_estimated") // "age 54" entry
+  sex                   Sex
+  mobile                String // key for lookup; NOT unique (families share numbers)
+  altMobile             String?   @map("alt_mobile")
+  address               String?
+  city                  String?
+  pincode               String?
+  preferredLanguage     String    @default("en") @map("preferred_language") // en | hi
+  abhaNumber            String?   @map("abha_number")
+  abhaAddress           String?   @map("abha_address")
+  abhaLinkedAt          DateTime? @map("abha_linked_at")
+  // DPDP consent capture
+  consentNoticeVersion  String?   @map("consent_notice_version")
+  consentTreatment      Boolean   @default(false) @map("consent_treatment")
+  consentDataProcessing Boolean   @default(false) @map("consent_data_processing")
+  consentWhatsApp       Boolean   @default(false) @map("consent_whatsapp")
+  consentAbdmSharing    Boolean   @default(false) @map("consent_abdm_sharing")
+  consentCapturedAt     DateTime? @map("consent_captured_at")
+  consentCapturedById   String?   @map("consent_captured_by")
+  createdAt             DateTime  @default(now()) @map("created_at")
+  createdById           String    @map("created_by")
+  updatedAt             DateTime  @updatedAt @map("updated_at")
+  deletedAt             DateTime? @map("deleted_at")
+
+  clinic          Clinic            @relation(fields: [clinicId], references: [id])
+  appointments    Appointment[]
+  encounters      Encounter[]
+  imaging         ImagingStudy[]
+  surgeryCases    SurgeryCase[]
+  outcomes        OutcomeScore[]
+  followUps       FollowUp[]
+  messages        OutboundMessage[]
+  receipts        Receipt[]
+  outcomeRequests OutcomeRequest[]
+
+  @@unique([clinicId, uhid])
+  @@unique([clinicId, abhaNumber])
+  @@index([clinicId, mobile])
+  @@index([clinicId, name])
+  @@map("patients")
+}
+
+// ───────────── Front desk ─────────────
+model Appointment {
+  id             String            @id @default(cuid())
+  clinicId       String            @map("clinic_id")
+  patientId      String            @map("patient_id")
+  doctorId       String            @map("doctor_id")
+  date           DateTime          @db.Date // IST calendar day
+  slotAt         DateTime?         @map("slot_at")
+  tokenNo        Int               @map("token_no")
+  kind           AppointmentKind
+  status         AppointmentStatus @default(BOOKED)
+  reason         String?
+  checkedInAt    DateTime?         @map("checked_in_at")
+  calledAt       DateTime?         @map("called_at")
+  completedAt    DateTime?         @map("completed_at")
+  reminderSentAt DateTime?         @map("reminder_sent_at") // WhatsApp reminder the day before (P1)
+  createdAt      DateTime          @default(now()) @map("created_at")
+  createdById    String            @map("created_by")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  deletedAt      DateTime?         @map("deleted_at")
+
+  clinic    Clinic     @relation(fields: [clinicId], references: [id])
+  patient   Patient    @relation(fields: [patientId], references: [id])
+  encounter Encounter?
+  followUp  FollowUp?
+  receipts  Receipt[]
+
+  @@unique([clinicId, doctorId, date, tokenNo])
+  @@index([clinicId, date, status])
+  @@map("appointments")
+}
+
+// ───────────── Consult ─────────────
+model Encounter {
+  id              String          @id @default(cuid())
+  clinicId        String          @map("clinic_id")
+  patientId       String          @map("patient_id")
+  doctorId        String          @map("doctor_id")
+  appointmentId   String?         @unique @map("appointment_id")
+  date            DateTime        @default(now())
+  chiefComplaint  String?         @map("chief_complaint")
+  region          Region?
+  side            Side?
+  templateId      String          @map("template_id") // e.g. "knee"
+  templateVersion Int             @map("template_version")
+  answers         Json            @default("{}") // ROM, special tests, NV status… (zod-validated per template)
+  bodyMarks       Json            @default("[]") @map("body_marks") // [{ view, x, y, side, label }]
+  vitals          Json?
+  notes           String?
+  status          EncounterStatus @default(DRAFT)
+  signedAt        DateTime?       @map("signed_at")
+  createdAt       DateTime        @default(now()) @map("created_at")
+  createdById     String          @map("created_by")
+  updatedAt       DateTime        @updatedAt @map("updated_at")
+  deletedAt       DateTime?       @map("deleted_at")
+
+  clinic       Clinic         @relation(fields: [clinicId], references: [id])
+  patient      Patient        @relation(fields: [patientId], references: [id])
+  appointment  Appointment?   @relation(fields: [appointmentId], references: [id])
+  diagnoses    Diagnosis[]
+  prescription Prescription?
+  imaging      ImagingStudy[]
+  advisedCases SurgeryCase[]
+
+  @@index([clinicId, patientId, date])
+  @@map("encounters")
+}
+
+model Diagnosis {
+  id                   String    @id @default(cuid())
+  clinicId             String    @map("clinic_id")
+  encounterId          String    @map("encounter_id")
+  icd10Code            String    @map("icd10_code")
+  icd10Label           String    @map("icd10_label")
+  side                 Side?
+  classificationSystem String?   @map("classification_system") // AO_OTA | SCHATZKER | GARDEN | NEER | WEBER
+  classificationCode   String?   @map("classification_code") // e.g. "II", "31-B2"
+  isPrimary            Boolean   @default(false) @map("is_primary")
+  createdAt            DateTime  @default(now()) @map("created_at")
+  createdById          String    @map("created_by")
+  deletedAt            DateTime? @map("deleted_at")
+
+  clinic    Clinic    @relation(fields: [clinicId], references: [id])
+  encounter Encounter @relation(fields: [encounterId], references: [id])
+
+  @@index([clinicId, encounterId])
+  @@map("diagnoses")
+}
+
+model Prescription {
+  id             String    @id @default(cuid())
+  clinicId       String    @map("clinic_id")
+  encounterId    String    @unique @map("encounter_id")
+  items          Json      @default("[]") // [{ drug, form, strength, dose, frequency, timing, durationDays, instructions }]
+  investigations Json      @default("[]") // [{ name, note }]
+  advice         String?
+  followUpOn     DateTime? @map("follow_up_on") @db.Date
+  drugSetIds     String[]  @map("drug_set_ids")
+  handouts       Json      @default("[]") // exercise handouts (P1): [{ protocolId, version, exercises: [ids] }]
+  printedAt      DateTime? @map("printed_at")
+  sharedAt       DateTime? @map("shared_at") // WhatsApp
+  createdAt      DateTime  @default(now()) @map("created_at")
+  createdById    String    @map("created_by")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  clinic    Clinic    @relation(fields: [clinicId], references: [id])
+  encounter Encounter @relation(fields: [encounterId], references: [id])
+
+  @@map("prescriptions")
+}
+
+model DrugSet {
+  id             String    @id @default(cuid())
+  clinicId       String    @map("clinic_id")
+  ownerId        String?   @map("owner_id") // null = shared across clinic
+  name           String // "Post-TKR pain", "Acute LBP"
+  region         Region?
+  items          Json // same shape as Prescription.items
+  investigations Json      @default("[]")
+  advice         String?
+  usageCount     Int       @default(0) @map("usage_count")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  createdById    String    @map("created_by")
+  updatedAt      DateTime  @updatedAt @map("updated_at")
+  deletedAt      DateTime? @map("deleted_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, ownerId])
+  @@map("drug_sets")
+}
+
+// ───────────── Imaging ─────────────
+model ImagingStudy {
+  id            String       @id @default(cuid())
+  clinicId      String       @map("clinic_id")
+  patientId     String       @map("patient_id")
+  encounterId   String?      @map("encounter_id")
+  surgeryCaseId String?      @map("surgery_case_id")
+  modality      Modality     @default(XRAY)
+  region        Region
+  side          Side
+  takenOn       DateTime     @map("taken_on") @db.Date
+  phase         ImagingPhase @default(OTHER)
+  view          String? // AP, Lateral, Skyline…
+  files         Json // [{ key, mime, bytes, width, height, pages }]
+  annotations   Json         @default("[]") // P1 UI; column ready
+  note          String?
+  createdAt     DateTime     @default(now()) @map("created_at")
+  createdById   String       @map("created_by")
+  deletedAt     DateTime?    @map("deleted_at")
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  encounter   Encounter?   @relation(fields: [encounterId], references: [id])
+  surgeryCase SurgeryCase? @relation(fields: [surgeryCaseId], references: [id])
+
+  @@index([clinicId, patientId, region, takenOn])
+  @@map("imaging_studies")
+}
+
+// ───────────── Surgery tracker ─────────────
+model SurgeryCase {
+  id                 String        @id @default(cuid())
+  clinicId           String        @map("clinic_id")
+  patientId          String        @map("patient_id")
+  surgeonId          String        @map("surgeon_id")
+  advisedEncounterId String?       @map("advised_encounter_id")
+  procedureCode      String        @map("procedure_code") // TKR | THR | ACL_RECON | ARTHROSCOPY | ORIF_PLATE | ORIF_NAIL | SPINE_FIXATION | OTHER
+  procedureName      String        @map("procedure_name")
+  side               Side
+  indication         String?
+  hospital           String
+  plannedDate        DateTime?     @map("planned_date") @db.Date
+  actualDate         DateTime?     @map("actual_date") @db.Date
+  estimateInr        Int?          @map("estimate_inr")
+  status             SurgeryStatus @default(ADVISED)
+  statusChangedAt    DateTime      @default(now()) @map("status_changed_at")
+  boardOrder         Float         @default(0) @map("board_order")
+  checklist          Json // [{ key, group: investigations|fitness|consent|insurance, label, status: PENDING|DONE|NA, note, fileKey, updatedAt, updatedBy }]
+  consentLanguage    String?       @map("consent_language") // en | hi
+  consentSignedAt    DateTime?     @map("consent_signed_at")
+  consentFileKey     String?       @map("consent_file_key") // scanned signed copy
+  notes              String?
+  complications      Json          @default("[]") // P1: [{ id, type, severity, on, note, by, at, removedAt? }]
+  createdAt          DateTime      @default(now()) @map("created_at")
+  createdById        String        @map("created_by")
+  updatedAt          DateTime      @updatedAt @map("updated_at")
+  deletedAt          DateTime?     @map("deleted_at")
+
+  clinic           Clinic           @relation(fields: [clinicId], references: [id])
+  patient          Patient          @relation(fields: [patientId], references: [id])
+  advisedEncounter Encounter?       @relation(fields: [advisedEncounterId], references: [id])
+  opNote           OpNote?
+  implants         Implant[]
+  imaging          ImagingStudy[]
+  followUps        FollowUp[]
+  outcomes         OutcomeScore[]
+  outcomeRequests  OutcomeRequest[]
+
+  @@index([clinicId, status])
+  @@index([clinicId, plannedDate])
+  @@map("surgery_cases")
+}
+
+model OpNote {
+  id              String    @id @default(cuid())
+  clinicId        String    @map("clinic_id")
+  surgeryCaseId   String    @unique @map("surgery_case_id")
+  templateId      String    @map("template_id") // tkr | thr | acl | arthroscopy | orif_plate | orif_nail | spine_fixation
+  templateVersion Int       @map("template_version")
+  answers         Json      @default("{}") // approach, tourniquet time, findings…
+  findings        String?
+  steps           String?
+  complications   String?
+  postOpPlan      String?   @map("post_op_plan")
+  signedAt        DateTime? @map("signed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  createdById     String    @map("created_by")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  surgeryCase SurgeryCase @relation(fields: [surgeryCaseId], references: [id])
+
+  @@map("op_notes")
+}
+
+model Implant {
+  id              String    @id @default(cuid())
+  clinicId        String    @map("clinic_id")
+  surgeryCaseId   String    @map("surgery_case_id")
+  component       String? // femoral, tibial tray, insert, plate, screw…
+  brand           String
+  model           String
+  size            String
+  lotNumber       String    @map("lot_number")
+  serialNumber    String?   @map("serial_number")
+  stickerPhotoKey String?   @map("sticker_photo_key")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  createdById     String    @map("created_by")
+  deletedAt       DateTime? @map("deleted_at")
+
+  clinic      Clinic      @relation(fields: [clinicId], references: [id])
+  surgeryCase SurgeryCase @relation(fields: [surgeryCaseId], references: [id])
+
+  @@index([clinicId, brand, model]) // future: outcome per implant
+  @@index([clinicId, lotNumber]) // recall lookup
+  @@map("implants")
+}
+
+model FollowUp {
+  id             String         @id @default(cuid())
+  clinicId       String         @map("clinic_id")
+  surgeryCaseId  String         @map("surgery_case_id")
+  patientId      String         @map("patient_id")
+  kind           FollowUpKind
+  dueOn          DateTime       @map("due_on") @db.Date
+  status         FollowUpStatus @default(DUE)
+  reminderSentAt DateTime?      @map("reminder_sent_at")
+  appointmentId  String?        @unique @map("appointment_id")
+  createdAt      DateTime       @default(now()) @map("created_at")
+  createdById    String         @map("created_by")
+  updatedAt      DateTime       @updatedAt @map("updated_at")
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  surgeryCase SurgeryCase  @relation(fields: [surgeryCaseId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@unique([surgeryCaseId, kind])
+  @@index([clinicId, dueOn, status])
+  @@map("follow_ups")
+}
+
+model OutcomeScore {
+  id            String    @id @default(cuid())
+  clinicId      String    @map("clinic_id")
+  patientId     String    @map("patient_id")
+  surgeryCaseId String?   @map("surgery_case_id")
+  instrument    String // VAS | OKS | OHS | KOOS | DASH
+  score         Float
+  answers       Json
+  recordedOn    DateTime  @map("recorded_on") @db.Date
+  createdAt     DateTime  @default(now()) @map("created_at")
+  createdById   String    @map("created_by")
+  deletedAt     DateTime? @map("deleted_at")
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  surgeryCase SurgeryCase? @relation(fields: [surgeryCaseId], references: [id])
+
+  @@index([clinicId, patientId])
+  @@map("outcome_scores")
+}
+
+// ───────────── Audit ─────────────
+model AuditLog {
+  id        BigInt      @id @default(autoincrement())
+  clinicId  String      @map("clinic_id")
+  actorId   String?     @map("actor_id")
+  action    AuditAction
+  entity    String // "Patient", "Encounter"…
+  entityId  String      @map("entity_id")
+  patientId String?     @map("patient_id") // answers "who accessed this patient?"
+  diff      Json? // { field: [before, after] } for UPDATE
+  ip        String?
+  userAgent String?     @map("user_agent")
+  createdAt DateTime    @default(now()) @map("created_at")
+
+  clinic Clinic @relation(fields: [clinicId], references: [id])
+
+  @@index([clinicId, patientId, createdAt])
+  @@index([clinicId, entity, entityId])
+  @@map("audit_log")
+}
+
+// ───────────── Messaging ─────────────
+model OutboundMessage {
+  id          String        @id @default(cuid())
+  clinicId    String        @map("clinic_id")
+  patientId   String        @map("patient_id")
+  channel     String        @default("WHATSAPP")
+  template    String // prescription | reminder_follow_up | consent_form …
+  toMasked    String        @map("to_masked") // never the full number in logs/UI
+  body        String
+  documentKey String?       @map("document_key")
+  entity      String? // "Encounter", "FollowUp" …
+  entityId    String?       @map("entity_id")
+  status      MessageStatus @default(QUEUED)
+  providerId  String?       @map("provider_id")
+  error       String?
+  createdAt   DateTime      @default(now()) @map("created_at")
+  createdById String        @map("created_by")
+  updatedAt   DateTime      @updatedAt @map("updated_at")
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([clinicId, createdAt])
+  @@index([clinicId, entity, entityId])
+  @@map("outbound_messages")
+}
+
+// ───────────── Fees (P1) ─────────────
+// A simple fee receipt, not a GST invoice (clinical consultations are GST-exempt). Never deleted: a wrong receipt is
+// voided with a reason and stays in the sequence, so numbering has no gaps.
+model Receipt {
+  id            String      @id @default(cuid())
+  clinicId      String      @map("clinic_id")
+  patientId     String      @map("patient_id")
+  appointmentId String?     @map("appointment_id")
+  receiptNo     String      @map("receipt_no") // per clinic and financial year, e.g. "2026-27/0042"
+  items         Json // [{ label, amountInr }]
+  totalInr      Int         @map("total_inr")
+  mode          PaymentMode
+  reference     String? // UPI ref / last 4 digits of card
+  paidAt        DateTime    @default(now()) @map("paid_at")
+  voidedAt      DateTime?   @map("voided_at")
+  voidReason    String?     @map("void_reason")
+  sharedAt      DateTime?   @map("shared_at") // WhatsApp
+  createdAt     DateTime    @default(now()) @map("created_at")
+  createdById   String      @map("created_by")
+  updatedAt     DateTime    @updatedAt @map("updated_at")
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  appointment Appointment? @relation(fields: [appointmentId], references: [id])
+
+  @@unique([clinicId, receiptNo])
+  @@index([clinicId, patientId])
+  @@index([clinicId, paidAt])
+  @@map("receipts")
+}
+
+// ───────────── Outcome questionnaires by link (P1) ─────────────
+// One row per questionnaire sent (WhatsApp) or opened in clinic. The patient answers on a public page reached by a
+// random single-use token; only its SHA-256 is stored, so a database leak can't be replayed into submissions.
+model OutcomeRequest {
+  id             String    @id @default(cuid())
+  clinicId       String    @map("clinic_id")
+  patientId      String    @map("patient_id")
+  surgeryCaseId  String?   @map("surgery_case_id")
+  followUpId     String?   @map("follow_up_id")
+  instrument     String // QUICK | OKS | OHS | QDASH
+  language       String    @default("en")
+  channel        String    @default("WHATSAPP") // WHATSAPP | IN_CLINIC
+  tokenHash      String    @unique @map("token_hash")
+  expiresAt      DateTime  @map("expires_at")
+  completedAt    DateTime? @map("completed_at")
+  outcomeScoreId String?   @unique @map("outcome_score_id")
+  createdAt      DateTime  @default(now()) @map("created_at")
+  createdById    String    @map("created_by")
+
+  clinic      Clinic       @relation(fields: [clinicId], references: [id])
+  patient     Patient      @relation(fields: [patientId], references: [id])
+  surgeryCase SurgeryCase? @relation(fields: [surgeryCaseId], references: [id])
+
+  @@index([clinicId, patientId])
+  @@index([clinicId, followUpId])
+  @@map("outcome_requests")
+}
+
+// ───────────── Platform ─────────────
+// Fixed-window rate limits shared by every app server (OTP send/verify, public endpoints). Keys are SHA-256 hashes,
+// so no mobile numbers or IPs are stored. Not clinic-scoped: limits apply before anyone is signed in.
+model RateLimit {
+  key        String   @id
+  count      Int
+  windowEnds DateTime @map("window_ends")
+
+  @@index([windowEnds])
+  @@map("rate_limits")
+}

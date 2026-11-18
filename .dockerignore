@@ -1,0 +1,20 @@
+# Never send secrets, patient data or local state into the build context.
+.env
+.env.*
+!.env.example
+.pgdata
+storage
+backups
+content/instruments/*.json
+
+# Build output and caches
+node_modules
+.next
+.next-*
+src/generated
+tsconfig.tsbuildinfo
+tests/e2e/.out
+*.log
+.git
+.github
+.claude

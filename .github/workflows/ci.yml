@@ -1,0 +1,70 @@
+# Every push and pull request: types, lint, unit tests, production build, then the browser suites
+# (full clinical flow at phone + laptop width, responsive sweep, WCAG audit) against a real Postgres.
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_USER: postgres
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: rf_ortho
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres"
+          --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgresql://postgres:postgres@localhost:5432/rf_ortho
+      SESSION_SECRET: ci-only-session-secret-0123456789abcdef
+      CRON_SECRET: ci-only-cron-secret-0123456789
+      APP_URL: http://localhost:3000
+      STORAGE_DRIVER: local
+      STORAGE_DIR: ./storage
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx prisma migrate deploy
+      - run: npm run db:seed
+      - run: npm run typecheck
+      - run: npm run lint
+      - run: npm test
+      - run: npm run build
+      # Same Playwright as the app (playwright-core), so the browser build always matches.
+      - run: node node_modules/playwright-core/cli.js install --with-deps chromium-headless-shell
+      - name: Start the production server
+        run: |
+          npm run start -- --port 3000 > server.log 2>&1 &
+          for i in $(seq 1 60); do curl -sf http://localhost:3000/api/health && exit 0; sleep 2; done; cat server.log; exit 1
+      - run: E2E_VIEWPORT=1440x900 npm run test:e2e
+      - run: E2E_VIEWPORT=375x812 npm run test:e2e
+      - run: npm run test:sweep
+      - run: npm run test:a11y
+      - run: npm run test:otp
+      - run: npm run test:uploads
+      - name: Keep screenshots and the server log on failure
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-output
+          path: |
+            tests/e2e/.out
+            server.log
+          retention-days: 7
