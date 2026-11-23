@@ -82,6 +82,7 @@ Set these separately for **Production** and **Preview**; Preview points at the s
 | `S3_BUCKET` | `patient-files` |
 | `S3_SSE` | `none` (Supabase encrypts stored files itself) |
 | `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` | The Supabase S3 access key (the S3 client reads these standard names) |
+| `EMAIL_PROVIDER`, `RESEND_API_KEY`, `EMAIL_FROM` | `resend`, your Resend API key (secret), and a sender on a domain you verified in Resend, e.g. `RF Health Ortho <no-reply@yourclinic.in>`. Enables email + password sign-in, sign-up, email verification and password reset |
 | `OTP_PROVIDER`, `MSG91_AUTH_KEY`, `MSG91_OTP_TEMPLATE_ID` | `msg91` + your MSG91 values (see [DEPLOYMENT.md §4a](DEPLOYMENT.md)) |
 | `ERROR_WEBHOOK_URL` | Optional: Slack/Teams webhook for error alerts |
 | `ALLOW_MOCK_OTP` | Preview only, and only if you want the demo code `123456` on staging: `yes` |
@@ -89,6 +90,10 @@ Set these separately for **Production** and **Preview**; Preview points at the s
 Simulated WhatsApp and ABDM are **switched off automatically** on Vercel: their buttons are hidden and nothing
 pretends to send. They come back when real providers are configured, or on staging with `ALLOW_MOCK_WHATSAPP=yes` /
 `ALLOW_MOCK_ABDM=yes`.
+
+**Sign-in methods:** email + password (needs Resend) and/or a mobile code (needs MSG91). You can go live with
+email only: set `OTP_PROVIDER=off` and the mobile-code option disappears. The server refuses to start if no real
+sign-in method is configured.
 
 The server **refuses to start** with an unsafe setup: the demo login code, a development secret, local file storage
 on Vercel, or missing MSG91 settings. The Vercel function log lists every `[config]` problem.

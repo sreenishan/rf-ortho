@@ -60,6 +60,7 @@ day you seed, so the dashboard always looks live. All X-rays are synthetic drawi
 | `npm run test:e2e` / `npm run test:sweep` / `npm run test:a11y` | Browser tests against a running server (see Testing) |
 | `npm run test:otp` | MSG91 login end to end against a fake MSG91 API (starts its own server on :3105; needs a build) |
 | `npm run test:uploads` | Direct browser → storage uploads end to end against a fake S3 (starts its own server on :3106; needs a build) |
+| `npm run test:auth` | Email + password sign-in, sign-up, verification and reset end to end (20 scenarios) against a fake Resend (own server on :3107; needs a build) |
 | `npm run otp:test -- 98XXXXXXXX` | Go-live check: send a real MSG91 code to a staff phone and verify it |
 | `npm run clinic:create -- …` | Create the real clinic and its first doctor on a fresh database (see DEPLOY-VERCEL.md) |
 | `npm run db:check` | Test the database connection (TLS, migrations, row-level security) before deploying |

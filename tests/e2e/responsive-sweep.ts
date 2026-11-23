@@ -52,13 +52,15 @@ async function ids() {
       const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: vp.touch, colorScheme: theme });
       // tsx (esbuild keepNames) wraps functions sent to page.evaluate with __name(); provide it in the page.
       await context.addInitScript({ content: "globalThis.__name = (f) => f;" });
-      // Logged-out login page first, then sign in for the rest.
-      const loginPage = await context.newPage();
-      const loginErrors = watchErrors(loginPage);
-      await loginPage.goto(`${BASE}/login`);
-      const lo = await overflow(loginPage);
-      if (lo.pageOverflow || loginErrors.length) problems.push(`[${theme}/${vp.name}] /login overflow=${lo.pageOverflow} errors=${loginErrors.length}`);
-      await loginPage.close();
+      // Logged-out sign-in screens first (no sideways scrolling, no errors), then sign in for the rest.
+      for (const route of ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy"]) {
+        const loginPage = await context.newPage();
+        const loginErrors = watchErrors(loginPage);
+        await loginPage.goto(`${BASE}${route}`);
+        const lo = await overflow(loginPage);
+        if (lo.pageOverflow || loginErrors.length) problems.push(`[${theme}/${vp.name}] ${route} overflow=${lo.pageOverflow} errors=${loginErrors.length}`);
+        await loginPage.close();
+      }
       await context.addCookies(session.cookies);
 
       for (const route of routes) {

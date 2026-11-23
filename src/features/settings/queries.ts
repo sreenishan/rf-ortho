@@ -61,7 +61,7 @@ export async function getUsers(ctx: Ctx) {
   const users = await db(ctx).user.findMany({
     where: { deletedAt: undefined },
     orderBy: [{ active: "desc" }, { role: "asc" }, { name: "asc" }],
-    select: { id: true, name: true, mobile: true, role: true, active: true, qualifications: true, registrationNo: true, hprId: true, createdAt: true },
+    select: { id: true, name: true, mobile: true, email: true, role: true, active: true, qualifications: true, registrationNo: true, hprId: true, createdAt: true },
   });
   return users.map((u) => ({ ...u, role: u.role as Role, createdAt: u.createdAt.toISOString() }));
 }

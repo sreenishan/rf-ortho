@@ -28,6 +28,22 @@ export function integrations(env: Record<string, string | undefined> = process.e
   };
 }
 
+/**
+ * Which sign-in methods the login page offers. Same rule as above: a mock (demo code 123456 / emails only printed
+ * to the server console) is off on a deployed server unless allowed for staging. OTP_PROVIDER=off hides the mobile code.
+ */
+export type LoginMethods = { email: boolean; mobile: boolean };
+
+export function loginMethods(env: Record<string, string | undefined> = process.env): LoginMethods {
+  const deployed = isDeployed(env);
+  const otp = env.OTP_PROVIDER ?? "mock";
+  const mail = env.EMAIL_PROVIDER ?? "mock";
+  return {
+    email: mail === "resend" || (mail === "mock" && (!deployed || env.ALLOW_MOCK_EMAIL === "yes")),
+    mobile: otp === "msg91" || (otp === "mock" && (!deployed || env.ALLOW_MOCK_OTP === "yes")),
+  };
+}
+
 export class IntegrationOffError extends Error {}
 
 export const WHATSAPP_OFF = "WhatsApp isn’t connected yet. Print the document or call the patient instead.";

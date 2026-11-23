@@ -121,7 +121,7 @@ async function step(name: string, fn: () => Promise<string | void>) {
     await waitFor(`${BASE}/api/health`);
     const ctx = await browser.newContext();
     const page = await ctx.newPage();
-    await page.goto(`${BASE}/login`);
+    await page.goto(`${BASE}/login?mode=mobile`);
     await page.getByLabel("Mobile number").fill("9800000003");
     await page.getByRole("button", { name: "Send code" }).click();
     await page.getByLabel("6-digit code").fill("123456");

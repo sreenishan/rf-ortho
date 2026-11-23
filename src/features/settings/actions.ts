@@ -176,7 +176,7 @@ export async function createUser(input: UserInput) {
     try {
       await db(ctx).user.create({ data: { ...stamp(ctx), ...v } });
     } catch (e) {
-      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number is already registered as a user");
+      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number or email is already used by another account");
       throw e;
     }
     revalidatePath("/settings/users");
@@ -195,7 +195,7 @@ export async function updateUser(userId: string, input: UserInput) {
     try {
       await d.user.update({ where: { id: uid }, data: v });
     } catch (e) {
-      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number is already registered as a user");
+      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number or email is already used by another account");
       throw e;
     }
     revalidatePath("/settings/users");

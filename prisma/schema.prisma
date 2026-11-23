@@ -163,27 +163,52 @@ model Clinic {
 }
 
 model User {
-  id             String    @id @default(cuid())
-  clinicId       String    @map("clinic_id")
-  name           String
-  mobile         String    @unique // OTP login key
-  email          String?
-  role           Role
-  hprId          String?   @map("hpr_id") // doctors
-  registrationNo String?   @map("registration_no") // State Medical Council no., printed on Rx
-  qualifications String?
-  signatureKey   String?   @map("signature_key")
-  preferences    Json      @default("{}") // favourite chips, diagnoses, investigations, default region
-  active         Boolean   @default(true)
-  createdAt      DateTime  @default(now()) @map("created_at")
-  createdById    String?   @map("created_by")
-  updatedAt      DateTime  @updatedAt @map("updated_at")
-  deletedAt      DateTime? @map("deleted_at")
+  id              String    @id @default(cuid())
+  clinicId        String    @map("clinic_id")
+  name            String
+  mobile          String    @unique // OTP login key
+  email           String? // stored lower-case; unique among live users (partial index in migration)
+  passwordHash    String?   @map("password_hash") // scrypt; null = no password set (mobile-code login only)
+  emailVerifiedAt DateTime? @map("email_verified_at")
+  sessionVersion  Int       @default(0) @map("session_version") // bumped on password reset: signs out every device
+  role            Role
+  hprId           String?   @map("hpr_id") // doctors
+  registrationNo  String?   @map("registration_no") // State Medical Council no., printed on Rx
+  qualifications  String?
+  signatureKey    String?   @map("signature_key")
+  preferences     Json      @default("{}") // favourite chips, diagnoses, investigations, default region
+  active          Boolean   @default(true)
+  createdAt       DateTime  @default(now()) @map("created_at")
+  createdById     String?   @map("created_by")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+  deletedAt       DateTime? @map("deleted_at")
 
-  clinic Clinic @relation(fields: [clinicId], references: [id])
+  clinic     Clinic      @relation(fields: [clinicId], references: [id])
+  authTokens AuthToken[]
 
   @@index([clinicId])
   @@map("users")
+}
+
+/// Email verification and password reset links. Only a SHA-256 of the token is stored; single use; short expiry.
+model AuthToken {
+  id        String        @id @default(cuid())
+  userId    String        @map("user_id")
+  kind      AuthTokenKind
+  tokenHash String        @unique @map("token_hash")
+  expiresAt DateTime      @map("expires_at")
+  usedAt    DateTime?     @map("used_at")
+  createdAt DateTime      @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id])
+
+  @@index([userId, kind])
+  @@map("auth_tokens")
+}
+
+enum AuthTokenKind {
+  VERIFY_EMAIL
+  RESET_PASSWORD
 }
 
 model Patient {

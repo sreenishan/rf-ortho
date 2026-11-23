@@ -61,8 +61,10 @@ async function ids() {
       // bypassCSP: axe is injected as an inline script, which our CSP (correctly) blocks.
       const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: vp.touch, colorScheme: theme, reducedMotion: "reduce", bypassCSP: true });
       await context.addInitScript({ content: "globalThis.__name = (f) => f;" });
-      for (const route of ["/login", ...routes]) {
-        if (route !== "/login" && !(await context.cookies()).length) await context.addCookies(session.cookies);
+      // Public sign-in screens first (no session), then the app.
+      const PUBLIC = ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy"];
+      for (const route of [...PUBLIC, ...routes]) {
+        if (!PUBLIC.includes(route) && !(await context.cookies()).length) await context.addCookies(session.cookies);
         const page = await context.newPage();
         await page.goto(`${BASE}${route}`, { waitUntil: "load" });
         await page.waitForTimeout(600);
