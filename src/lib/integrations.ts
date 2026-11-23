@@ -39,7 +39,7 @@ export function loginMethods(env: Record<string, string | undefined> = process.e
   const otp = env.OTP_PROVIDER ?? "mock";
   const mail = env.EMAIL_PROVIDER ?? "mock";
   return {
-    email: mail === "resend" || (mail === "mock" && (!deployed || env.ALLOW_MOCK_EMAIL === "yes")),
+    email: mail === "resend" || mail === "smtp" || (mail === "mock" && (!deployed || env.ALLOW_MOCK_EMAIL === "yes")),
     mobile: otp === "msg91" || (otp === "mock" && (!deployed || env.ALLOW_MOCK_OTP === "yes")),
   };
 }

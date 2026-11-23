@@ -91,6 +91,11 @@ Simulated WhatsApp and ABDM are **switched off automatically** on Vercel: their 
 pretends to send. They come back when real providers are configured, or on staging with `ALLOW_MOCK_WHATSAPP=yes` /
 `ALLOW_MOCK_ABDM=yes`.
 
+**Sign-in emails through Gmail (no domain needed):** on the Gmail account turn on 2-Step Verification, create an
+app password at myaccount.google.com/apppasswords, then run `npm run vercel:env -- staging email` (or `-- prod email`):
+it asks for the address and the app password (hidden). Gmail allows roughly 500 emails a day and free addresses are
+more likely to land in spam; move to a sending domain (Resend) when the clinic grows.
+
 **Doctor accounts:** doctors register at `/signup` (username, professional details), confirm their email, and wait for
 a platform admin to approve them at `/admin`. Create the first admin from your computer (password asked hidden):
 `npm run admin:create -- prod`. Set `ADMIN_NOTIFY_EMAIL` if approval alerts should go to one shared inbox.

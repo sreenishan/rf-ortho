@@ -49,7 +49,12 @@ export function checkEnvironment(env: Record<string, string | undefined> = proce
   }
   // Email + password sign-in (verification and reset links). The mock only prints links to the server console.
   const emailProvider = env.EMAIL_PROVIDER ?? "mock";
-  if (!["mock", "resend", "off"].includes(emailProvider)) errors.push(`EMAIL_PROVIDER "${emailProvider}" is not supported (mock | resend | off)`);
+  if (!["mock", "resend", "smtp", "off"].includes(emailProvider)) errors.push(`EMAIL_PROVIDER "${emailProvider}" is not supported (mock | resend | smtp | off)`);
+  if (emailProvider === "smtp") {
+    const missing = ["SMTP_USER", "SMTP_PASS"].filter((k) => !env[k]);
+    if (missing.length) (deployed ? errors : warnings).push(`EMAIL_PROVIDER=smtp needs ${missing.join(" and ")}`);
+    if ((env.SMTP_HOST ?? "smtp.gmail.com").includes("gmail")) warnings.push("Email is sent through Gmail: fine for a pilot (about 500 emails a day); use a sending domain for production volume");
+  }
   if (emailProvider === "resend") {
     const missing = ["RESEND_API_KEY", "EMAIL_FROM"].filter((k) => !env[k]);
     if (missing.length) (deployed ? errors : warnings).push(`EMAIL_PROVIDER=resend needs ${missing.join(" and ")}`);
@@ -57,7 +62,7 @@ export function checkEnvironment(env: Record<string, string | undefined> = proce
   if (emailProvider === "mock")
     warnings.push(deployed && env.ALLOW_MOCK_EMAIL !== "yes" ? "Email is not connected: email + password sign-in is hidden" : "Email is simulated: links are printed in the server log");
   const methods = loginMethods(env);
-  if (deployed && !methods.email && !methods.mobile) errors.push("No sign-in method: connect email (EMAIL_PROVIDER=resend) or SMS (OTP_PROVIDER=msg91)");
+  if (deployed && !methods.email && !methods.mobile) errors.push("No sign-in method: connect email (EMAIL_PROVIDER=smtp or resend) or SMS (OTP_PROVIDER=msg91)");
 
   if ((env.WHATSAPP_PROVIDER ?? "mock") === "mock")
     warnings.push(deployed && env.ALLOW_MOCK_WHATSAPP !== "yes" ? "WhatsApp is not connected: WhatsApp buttons are hidden and reminders are not sent" : "WhatsApp is simulated: messages only appear in the Outbox");

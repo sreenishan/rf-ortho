@@ -4,6 +4,7 @@
 //   npx vercel link             (once, in this folder)
 //   npm run vercel:env -- staging       → Vercel "Preview"    (from .env.supabase-staging)
 //   npm run vercel:env -- prod          → Vercel "Production" (from .env.supabase-prod)
+//   npm run vercel:env -- staging email → only the sign-in email settings (Gmail), nothing else changes
 //
 // Reads DATABASE_URL / DIRECT_URL / DATABASE_CA_CERT from .env.supabase-<name> (written by `npm run db:connect`),
 // asks for the Supabase S3 access key (hidden), generates SESSION_SECRET and CRON_SECRET, and adds everything with
@@ -13,9 +14,10 @@ import { randomBytes } from "node:crypto";
 import { readFileSync } from "node:fs";
 
 const name = process.argv[2];
+const emailOnly = process.argv[3] === "email";
 const target = { staging: "preview", prod: "production" }[name];
 if (!target) {
-  console.error("Usage: npm run vercel:env -- <staging|prod>");
+  console.error("Usage: npm run vercel:env -- <staging|prod> [email]");
   process.exit(2);
 }
 
@@ -62,6 +64,30 @@ if (!linked) {
 }
 console.log(`Vercel: ${who.stdout.trim().split("\n").pop()} · project ${linked.projectName ?? linked.projectId} · environment: ${target}`);
 
+/** Sign-in emails through a Gmail mailbox (2-Step Verification on, plus an app password). Returns false if skipped. */
+async function askGmail(into) {
+  const address = (await ask("Gmail address for sign-in emails (Enter to skip): ")).trim().toLowerCase();
+  if (!address) return false;
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(address)) throw new Error("That doesn't look like an email address");
+  const appPassword = (await ask("Gmail app password, 16 letters (hidden): ", true)).replace(/\s+/g, "");
+  if (appPassword.length !== 16) throw new Error("A Gmail app password has 16 letters. Create one at myaccount.google.com/apppasswords");
+  Object.assign(into, {
+    EMAIL_PROVIDER: "smtp",
+    SMTP_HOST: "smtp.gmail.com",
+    SMTP_PORT: "465",
+    SMTP_USER: address,
+    SMTP_PASS: appPassword,
+    EMAIL_FROM: `RF Health Ortho <${address}>`,
+  });
+  return true;
+}
+
+if (emailOnly) {
+  const vars = {};
+  if (!(await askGmail(vars))) throw new Error("Nothing to set");
+  save(vars);
+}
+
 const accessKeyId = (await ask("Supabase S3 Access key ID: ")).trim();
 const secretKey = (await ask("Supabase S3 Secret access key (hidden): ", true)).trim();
 if (!accessKeyId || !secretKey) throw new Error("Both S3 keys are needed");
@@ -85,9 +111,12 @@ if (target === "production") {
   const appUrl = (await ask("APP_URL (e.g. https://ortho.yourclinic.in): ")).trim().replace(/\/$/, "");
   if (!/^https:\/\/[^/]+$/.test(appUrl)) throw new Error("APP_URL must be https://your-domain");
   env.APP_URL = appUrl;
-  // Sign-in: email + password (Resend) and/or a mobile code (MSG91). At least one; press Enter to skip either.
-  const resendKey = (await ask("Resend API key for email sign-in (hidden; Enter to skip): ", true)).trim();
-  if (resendKey) {
+  // Sign-in: email + password (Gmail or Resend) and/or a mobile code (MSG91). At least one; press Enter to skip.
+  const gmail = await askGmail(env);
+  const resendKey = gmail ? "" : (await ask("Resend API key for email sign-in (hidden; Enter to skip): ", true)).trim();
+  if (gmail) {
+    // EMAIL_PROVIDER=smtp and the SMTP_* settings were set by askGmail
+  } else if (resendKey) {
     env.EMAIL_PROVIDER = "resend";
     env.RESEND_API_KEY = resendKey;
     env.EMAIL_FROM = (await ask('Sender, e.g. RF Health Ortho <no-reply@yourclinic.in>: ')).trim();
@@ -100,25 +129,31 @@ if (target === "production") {
     env.MSG91_OTP_TEMPLATE_ID = (await ask("MSG91 OTP template ID: ")).trim();
     if (!env.MSG91_OTP_TEMPLATE_ID) throw new Error("MSG91 needs the OTP template ID");
   } else env.OTP_PROVIDER = "off";
-  if (!resendKey && !msg91Key) throw new Error("Production needs at least one sign-in method: Resend (email) or MSG91 (mobile code)");
+  if (!gmail && !resendKey && !msg91Key) throw new Error("Production needs at least one sign-in method: Gmail or Resend (email), or MSG91 (mobile code)");
 } else {
   // Staging has no SMS yet: the demo code works there, and simulated WhatsApp/ABHA stay visible for testing.
+  await askGmail(env);
   env.OTP_PROVIDER = "mock";
   env.ALLOW_MOCK_OTP = "yes";
   env.ALLOW_MOCK_WHATSAPP = "yes";
   env.ALLOW_MOCK_ABDM = "yes";
 }
 
-const SECRET = new Set(["DATABASE_URL", "DIRECT_URL", "SESSION_SECRET", "CRON_SECRET", "AWS_SECRET_ACCESS_KEY", "MSG91_AUTH_KEY", "RESEND_API_KEY"]);
-let failed = 0;
-for (const [k, v] of Object.entries(env)) {
-  const r = vercel(["env", "add", k, "--environment", target, "--force", "--yes", SECRET.has(k) ? "--sensitive" : "--no-sensitive"], v);
-  const ok = r.status === 0;
-  if (!ok) failed++;
-  console.log(`${ok ? "✔" : "✘"} ${k}${SECRET.has(k) ? " (secret)" : ""}${ok ? "" : `  ${(r.stderr || r.stdout).trim().split("\n").pop()}`}`);
+save(env);
+
+/** Add each variable with `vercel env add` (value through stdin), then exit. */
+function save(vars) {
+  const SECRET = new Set(["DATABASE_URL", "DIRECT_URL", "SESSION_SECRET", "CRON_SECRET", "AWS_SECRET_ACCESS_KEY", "MSG91_AUTH_KEY", "RESEND_API_KEY", "SMTP_PASS"]);
+  let failed = 0;
+  for (const [k, v] of Object.entries(vars)) {
+    const r = vercel(["env", "add", k, "--environment", target, "--force", "--yes", SECRET.has(k) ? "--sensitive" : "--no-sensitive"], v);
+    const ok = r.status === 0;
+    if (!ok) failed++;
+    console.log(`${ok ? "✔" : "✘"} ${k}${SECRET.has(k) ? " (secret)" : ""}${ok ? "" : `  ${(r.stderr || r.stdout).trim().split("\n").pop()}`}`);
+  }
+  console.log(failed ? `\n✘ ${failed} variable(s) failed` : `\n✔ All ${Object.keys(vars).length} variables set for ${target}. Redeploy for them to take effect.`);
+  process.exit(failed ? 1 : 0);
 }
-console.log(failed ? `\n✘ ${failed} variable(s) failed` : `\n✔ All ${Object.keys(env).length} variables set for ${target}. Redeploy for them to take effect.`);
-process.exit(failed ? 1 : 0);
 
 function ask(prompt, hidden = false) {
   return new Promise((resolve, reject) => {
