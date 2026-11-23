@@ -3,6 +3,7 @@ import { createHash, randomBytes } from "node:crypto";
 import { basePrisma } from "@/lib/db";
 import { db, stamp, writeAudit, type Ctx } from "@/lib/scoped-db";
 import { istDay } from "@/lib/dates";
+import { appUrl } from "@/lib/app-url";
 import { maskMobile, whatsapp, WA_BODY } from "@/adapters/whatsapp";
 import { INSTRUMENTS, scoreOutcome, type Answers, type InstrumentId } from "@/clinical/outcomes";
 import { loadInstrument } from "./content";
@@ -12,8 +13,6 @@ const DAY = 86_400_000;
 
 /** Public path for a token. The token is random and single-use; it carries no patient data. */
 export const outcomePath = (token: string) => `/s/${token}`;
-const appUrl = () =>
-  (process.env.APP_URL ?? (process.env.VERCEL_URL ? `https://${process.env.VERCEL_URL}` : "http://localhost:3000")).replace(/\/$/, "");
 
 export async function createOutcomeRequest(
   ctx: Ctx,

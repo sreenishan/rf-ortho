@@ -59,6 +59,7 @@ jobs:
       - run: npm run test:a11y
       - run: npm run test:otp
       - run: npm run test:uploads
+      - run: npm run test:auth
       - name: Keep screenshots and the server log on failure
         if: failure()
         uses: actions/upload-artifact@v4

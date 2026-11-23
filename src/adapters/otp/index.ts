@@ -46,4 +46,16 @@ class Msg91Provider implements OtpProvider {
   }
 }
 
-export const otp: OtpProvider = process.env.OTP_PROVIDER === "msg91" ? new Msg91Provider() : new MockOtp();
+/** OTP_PROVIDER=off (email-only clinics): no code is ever sent or accepted. Never falls back to the mock. */
+class DisabledOtp implements OtpProvider {
+  readonly name = "mock" as const;
+  async send(): Promise<{ requestId: string }> {
+    throw new Error("Sign-in with a mobile code is not available. Use your email and password.");
+  }
+  async verify(): Promise<VerifyResult> {
+    return { ok: false, reason: "unavailable" };
+  }
+}
+
+export const otp: OtpProvider =
+  process.env.OTP_PROVIDER === "msg91" ? new Msg91Provider() : process.env.OTP_PROVIDER === "off" ? new DisabledOtp() : new MockOtp();

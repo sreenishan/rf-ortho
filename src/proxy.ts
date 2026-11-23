@@ -1,7 +1,7 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { directUploadOrigin } from "@/lib/storage-origin";
 
-const PUBLIC = ["/login", "/manifest.webmanifest", "/sw.js", "/icons", "/favicon.ico", "/xray-placeholders", "/api/cron/", "/api/health", "/api/client-errors", "/s/"];
+const PUBLIC = ["/login", "/signup", "/forgot-password", "/reset-password", "/verify-email", "/terms", "/privacy", "/manifest.webmanifest", "/sw.js", "/icons", "/favicon.ico", "/xray-placeholders", "/api/cron/", "/api/health", "/api/client-errors", "/s/"];
 
 /**
  * Per-request Content-Security-Policy with a fresh nonce for Next's inline scripts (every page is dynamic).

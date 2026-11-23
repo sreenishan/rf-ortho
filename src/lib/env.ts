@@ -1,5 +1,6 @@
 import "server-only";
 import { isSupabaseUrl } from "./pg-config.mjs";
+import { loginMethods } from "./integrations";
 
 /**
  * Startup configuration check (called from instrumentation.ts).
@@ -37,7 +38,7 @@ export function checkEnvironment(env: Record<string, string | undefined> = proce
 
   // The mock OTP accepts 123456 for every account: never on a real deployment unless explicitly allowed (staging demo).
   const otpProvider = env.OTP_PROVIDER ?? "mock";
-  if (!["mock", "msg91"].includes(otpProvider)) errors.push(`OTP_PROVIDER "${otpProvider}" is not supported (mock | msg91)`);
+  if (!["mock", "msg91", "off"].includes(otpProvider)) errors.push(`OTP_PROVIDER "${otpProvider}" is not supported (mock | msg91 | off)`);
   if (otpProvider === "msg91") {
     const missing = ["MSG91_AUTH_KEY", "MSG91_OTP_TEMPLATE_ID"].filter((k) => !env[k]);
     if (missing.length) (deployed ? errors : warnings).push(`OTP_PROVIDER=msg91 needs ${missing.join(" and ")}`);
@@ -46,6 +47,18 @@ export function checkEnvironment(env: Record<string, string | undefined> = proce
     if (deployed && env.ALLOW_MOCK_OTP !== "yes") errors.push("OTP_PROVIDER is the mock (anyone could sign in with 123456). Configure a real provider, or set ALLOW_MOCK_OTP=yes for a staging demo only");
     else warnings.push("OTP is mocked (code 123456)");
   }
+  // Email + password sign-in (verification and reset links). The mock only prints links to the server console.
+  const emailProvider = env.EMAIL_PROVIDER ?? "mock";
+  if (!["mock", "resend", "off"].includes(emailProvider)) errors.push(`EMAIL_PROVIDER "${emailProvider}" is not supported (mock | resend | off)`);
+  if (emailProvider === "resend") {
+    const missing = ["RESEND_API_KEY", "EMAIL_FROM"].filter((k) => !env[k]);
+    if (missing.length) (deployed ? errors : warnings).push(`EMAIL_PROVIDER=resend needs ${missing.join(" and ")}`);
+  }
+  if (emailProvider === "mock")
+    warnings.push(deployed && env.ALLOW_MOCK_EMAIL !== "yes" ? "Email is not connected: email + password sign-in is hidden" : "Email is simulated: links are printed in the server log");
+  const methods = loginMethods(env);
+  if (deployed && !methods.email && !methods.mobile) errors.push("No sign-in method: connect email (EMAIL_PROVIDER=resend) or SMS (OTP_PROVIDER=msg91)");
+
   if ((env.WHATSAPP_PROVIDER ?? "mock") === "mock")
     warnings.push(deployed && env.ALLOW_MOCK_WHATSAPP !== "yes" ? "WhatsApp is not connected: WhatsApp buttons are hidden and reminders are not sent" : "WhatsApp is simulated: messages only appear in the Outbox");
   if ((env.ABDM_PROVIDER ?? "mock") === "mock")

@@ -85,10 +85,22 @@ if (target === "production") {
   const appUrl = (await ask("APP_URL (e.g. https://ortho.yourclinic.in): ")).trim().replace(/\/$/, "");
   if (!/^https:\/\/[^/]+$/.test(appUrl)) throw new Error("APP_URL must be https://your-domain");
   env.APP_URL = appUrl;
-  env.OTP_PROVIDER = "msg91";
-  env.MSG91_AUTH_KEY = (await ask("MSG91 auth key (hidden): ", true)).trim();
-  env.MSG91_OTP_TEMPLATE_ID = (await ask("MSG91 OTP template ID: ")).trim();
-  if (!env.MSG91_AUTH_KEY || !env.MSG91_OTP_TEMPLATE_ID) throw new Error("Production needs the MSG91 keys");
+  // Sign-in: email + password (Resend) and/or a mobile code (MSG91). At least one; press Enter to skip either.
+  const resendKey = (await ask("Resend API key for email sign-in (hidden; Enter to skip): ", true)).trim();
+  if (resendKey) {
+    env.EMAIL_PROVIDER = "resend";
+    env.RESEND_API_KEY = resendKey;
+    env.EMAIL_FROM = (await ask('Sender, e.g. RF Health Ortho <no-reply@yourclinic.in>: ')).trim();
+    if (!/@/.test(env.EMAIL_FROM)) throw new Error("EMAIL_FROM must contain an email address on a domain verified in Resend");
+  } else env.EMAIL_PROVIDER = "off";
+  const msg91Key = (await ask("MSG91 auth key for mobile-code sign-in (hidden; Enter to skip): ", true)).trim();
+  if (msg91Key) {
+    env.OTP_PROVIDER = "msg91";
+    env.MSG91_AUTH_KEY = msg91Key;
+    env.MSG91_OTP_TEMPLATE_ID = (await ask("MSG91 OTP template ID: ")).trim();
+    if (!env.MSG91_OTP_TEMPLATE_ID) throw new Error("MSG91 needs the OTP template ID");
+  } else env.OTP_PROVIDER = "off";
+  if (!resendKey && !msg91Key) throw new Error("Production needs at least one sign-in method: Resend (email) or MSG91 (mobile code)");
 } else {
   // Staging has no SMS yet: the demo code works there, and simulated WhatsApp/ABHA stay visible for testing.
   env.OTP_PROVIDER = "mock";
@@ -97,7 +109,7 @@ if (target === "production") {
   env.ALLOW_MOCK_ABDM = "yes";
 }
 
-const SECRET = new Set(["DATABASE_URL", "DIRECT_URL", "SESSION_SECRET", "CRON_SECRET", "AWS_SECRET_ACCESS_KEY", "MSG91_AUTH_KEY"]);
+const SECRET = new Set(["DATABASE_URL", "DIRECT_URL", "SESSION_SECRET", "CRON_SECRET", "AWS_SECRET_ACCESS_KEY", "MSG91_AUTH_KEY", "RESEND_API_KEY"]);
 let failed = 0;
 for (const [k, v] of Object.entries(env)) {
   const r = vercel(["env", "add", k, "--environment", target, "--force", "--yes", SECRET.has(k) ? "--sensitive" : "--no-sensitive"], v);

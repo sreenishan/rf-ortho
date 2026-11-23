@@ -41,7 +41,7 @@ export function LoginForm({ demos }: { demos: Demo[] }) {
     });
 
   return (
-    <div className="mt-8">
+    <div>
       {step === "mobile" ? (
         <form
           onSubmit={(e) => {

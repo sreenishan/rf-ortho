@@ -10,7 +10,7 @@ export async function launch(): Promise<Browser> {
 /** Sign in through the real login form with the mock OTP (dev only). */
 export async function login(context: BrowserContext, mobile = "9800000001") {
   const page = await context.newPage();
-  await page.goto(`${BASE}/login`);
+  await page.goto(`${BASE}/login?mode=mobile`);
   await page.getByLabel("Mobile number").fill(mobile);
   await page.getByRole("button", { name: "Send code" }).click();
   await page.getByLabel("6-digit code").fill("123456");

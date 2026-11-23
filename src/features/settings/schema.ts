@@ -44,6 +44,14 @@ export const templateOverrideSchema = z.object({
 export const userSchema = z.object({
   name: z.string().trim().min(2, "Enter the name").max(80),
   mobile: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile"),
+  // Optional: lets the person sign in with email + password (they set it themselves via "Forgot password").
+  email: z
+    .string()
+    .trim()
+    .max(120)
+    .optional()
+    .transform((v) => (v ? v.toLowerCase() : null))
+    .refine((v) => !v || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v), "Enter a valid email address"),
   role: z.enum(["DOCTOR", "ASSISTANT", "FRONT_DESK"]),
   qualifications: opt(120),
   registrationNo: opt(40),

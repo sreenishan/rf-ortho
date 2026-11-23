@@ -9,6 +9,7 @@ import { createSession, destroySession } from "@/lib/auth/session";
 import { writeAudit } from "@/lib/scoped-db";
 import { otp } from "@/adapters/otp";
 import { hit, reset } from "@/lib/rate-limit";
+import { loginMethods } from "@/lib/integrations";
 
 const mobileSchema = z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
 const codeSchema = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code");
@@ -25,7 +26,10 @@ const ipKey = async () => {
   return createHash("sha256").update(ip).digest("hex");
 };
 
+const MOBILE_OFF = "Sign-in with a mobile code isn’t available here. Use your email and password.";
+
 export async function requestOtp(mobileRaw: string): Promise<OtpState> {
+  if (!loginMethods().mobile) return { ok: false, error: MOBILE_OFF };
   const parsed = mobileSchema.safeParse(mobileRaw.replace(/\D/g, "").slice(-10));
   if (!parsed.success) return { ok: false, error: parsed.error.issues[0].message };
   try {
@@ -50,6 +54,7 @@ export async function requestOtp(mobileRaw: string): Promise<OtpState> {
 }
 
 export async function verifyOtp(mobileRaw: string, requestId: string, codeRaw: string): Promise<OtpState> {
+  if (!loginMethods().mobile) return { ok: false, error: MOBILE_OFF };
   const mobile = mobileSchema.safeParse(mobileRaw.replace(/\D/g, "").slice(-10));
   const code = codeSchema.safeParse(codeRaw);
   if (!mobile.success) return { ok: false, error: mobile.error.issues[0].message };

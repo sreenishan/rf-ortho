@@ -9,24 +9,31 @@ import type { Ctx } from "@/lib/scoped-db";
 
 export const SESSION_COOKIE = "rfo_session";
 const TTL_SECONDS = 60 * 60 * 12; // one OPD day
+const REMEMBER_SECONDS = 60 * 60 * 24 * 30; // "Remember me" on a personal device
 
 const key = () => new TextEncoder().encode(process.env.SESSION_SECRET!);
 
-type Claims = { sub: string; cid: string; role: Role };
+// sv = the user's session version when signed in. A password reset bumps it, which signs out every device.
+type Claims = { sub: string; cid: string; role: Role; sv: number };
 
-export async function createSession(user: { id: string; clinicId: string; role: Role }) {
-  const token = await new SignJWT({ cid: user.clinicId, role: user.role })
+export async function createSession(
+  user: { id: string; clinicId: string; role: Role; sessionVersion?: number },
+  opts: { remember?: boolean } = {},
+) {
+  const ttl = opts.remember ? REMEMBER_SECONDS : TTL_SECONDS;
+  const token = await new SignJWT({ cid: user.clinicId, role: user.role, sv: user.sessionVersion ?? 0 })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(user.id)
     .setIssuedAt()
-    .setExpirationTime(`${TTL_SECONDS}s`)
+    .setExpirationTime(`${ttl}s`)
     .sign(key());
   (await cookies()).set(SESSION_COOKIE, token, {
     httpOnly: true,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
     path: "/",
-    maxAge: TTL_SECONDS,
+    // Without "Remember me" the cookie ends with the browser session (and the token itself after 12 hours).
+    ...(opts.remember ? { maxAge: ttl } : {}),
   });
 }
 
@@ -39,7 +46,7 @@ async function readClaims(): Promise<Claims | null> {
   if (!token) return null;
   try {
     const { payload } = await jwtVerify(token, key());
-    return { sub: payload.sub as string, cid: payload.cid as string, role: payload.role as Role };
+    return { sub: payload.sub as string, cid: payload.cid as string, role: payload.role as Role, sv: typeof payload.sv === "number" ? payload.sv : 0 };
   } catch {
     return null;
   }
@@ -50,7 +57,7 @@ export const getCurrentUser = cache(async () => {
   const claims = await readClaims();
   if (!claims) return null;
   const user = await basePrisma.user.findFirst({
-    where: { id: claims.sub, clinicId: claims.cid, active: true, deletedAt: null },
+    where: { id: claims.sub, clinicId: claims.cid, active: true, deletedAt: null, sessionVersion: claims.sv },
     select: { id: true, name: true, role: true, clinicId: true, mobile: true, qualifications: true, preferences: true,
       clinic: { select: { id: true, name: true, settings: true } } },
   });

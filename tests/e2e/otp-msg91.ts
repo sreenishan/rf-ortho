@@ -74,7 +74,7 @@ async function step(name: string, fn: () => Promise<string | void>) {
     const signIn = async (mobile: string) => {
       const ctx = await browser.newContext();
       const page = await ctx.newPage();
-      await page.goto(`${BASE}/login`);
+      await page.goto(`${BASE}/login?mode=mobile`);
       await page.getByLabel("Mobile number").fill(mobile);
       await page.getByRole("button", { name: "Send code" }).click();
       return { ctx, page };

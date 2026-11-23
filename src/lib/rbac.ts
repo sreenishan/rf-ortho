@@ -20,3 +20,10 @@ export const roleLabel: Record<Role, string> = {
   ASSISTANT: "Assistant",
   FRONT_DESK: "Front desk",
 };
+
+/** Where each role lands after signing in. Today is role-aware (queue for the front desk, consults for clinicians). */
+export const homePath: Record<Role, string> = {
+  DOCTOR: "/today",
+  ASSISTANT: "/today",
+  FRONT_DESK: "/today",
+};
