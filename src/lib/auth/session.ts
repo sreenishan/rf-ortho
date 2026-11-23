@@ -57,7 +57,8 @@ export const getCurrentUser = cache(async () => {
   const claims = await readClaims();
   if (!claims) return null;
   const user = await basePrisma.user.findFirst({
-    where: { id: claims.sub, clinicId: claims.cid, active: true, deletedAt: null, sessionVersion: claims.sv },
+    // Only approved accounts: suspending or rejecting a doctor ends their open sessions on the next request.
+    where: { id: claims.sub, clinicId: claims.cid, active: true, deletedAt: null, sessionVersion: claims.sv, accountStatus: "APPROVED" },
     select: { id: true, name: true, role: true, clinicId: true, mobile: true, qualifications: true, preferences: true,
       clinic: { select: { id: true, name: true, settings: true } } },
   });

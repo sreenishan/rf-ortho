@@ -53,7 +53,7 @@ async function ids() {
       // tsx (esbuild keepNames) wraps functions sent to page.evaluate with __name(); provide it in the page.
       await context.addInitScript({ content: "globalThis.__name = (f) => f;" });
       // Logged-out sign-in screens first (no sideways scrolling, no errors), then sign in for the rest.
-      for (const route of ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy"]) {
+      for (const route of ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy", "/admin/login"]) {
         const loginPage = await context.newPage();
         const loginErrors = watchErrors(loginPage);
         await loginPage.goto(`${BASE}${route}`);

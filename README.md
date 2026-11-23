@@ -60,11 +60,12 @@ day you seed, so the dashboard always looks live. All X-rays are synthetic drawi
 | `npm run test:e2e` / `npm run test:sweep` / `npm run test:a11y` | Browser tests against a running server (see Testing) |
 | `npm run test:otp` | MSG91 login end to end against a fake MSG91 API (starts its own server on :3105; needs a build) |
 | `npm run test:uploads` | Direct browser → storage uploads end to end against a fake S3 (starts its own server on :3106; needs a build) |
-| `npm run test:auth` | Email + password sign-in, sign-up, verification and reset end to end (20 scenarios) against a fake Resend (own server on :3107; needs a build) |
+| `npm run test:auth` | Doctor username sign-in, registration, email verification, admin approval / rejection / suspension, forgot + reset password end to end (22 checks) against a fake Resend (own server on :3107; needs a build) |
 | `npm run otp:test -- 98XXXXXXXX` | Go-live check: send a real MSG91 code to a staff phone and verify it |
 | `npm run clinic:create -- …` | Create the real clinic and its first doctor on a fresh database (see DEPLOY-VERCEL.md) |
 | `npm run db:check` | Test the database connection (TLS, migrations, row-level security) before deploying |
 | `npm run backup:setup` | One-time: clinic-owned encrypted production backup on this PC (key goes to your password manager, never printed); nightly via `scriptsbackup-prod.cmd` in Task Scheduler |
+| `npm run admin:create -- prod` | Create a platform admin (approves doctor registrations at /admin). The only way to make one; password asked hidden |
 | `npm run seed:staging` | Wipe STAGING and load the demo clinic (images to the staging bucket); refuses the production project |
 | `npm run db:connect -- staging "<pooler string>" <ca.crt>` | Build both Supabase connection strings (password asked hidden), save to a git-ignored `.env.supabase-*` file and test them |
 | `npm run backup` / `npm run restore` | Database + file backup, and restore into an empty DB (see Backups) |

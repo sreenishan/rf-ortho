@@ -35,7 +35,15 @@ function csp(nonce: string, https: boolean) {
 export function proxy(req: NextRequest) {
   const { pathname } = req.nextUrl;
   const isApi = pathname.startsWith("/api/");
-  if (!PUBLIC.some((p) => pathname.startsWith(p)) && !req.cookies.get("rfo_session")) {
+  // The platform admin area has its own sign-in and its own cookie (never the clinic session).
+  if (pathname === "/admin" || pathname.startsWith("/admin/")) {
+    if (pathname !== "/admin/login" && !req.cookies.get("rfo_admin")) {
+      const url = req.nextUrl.clone();
+      url.pathname = "/admin/login";
+      url.search = "";
+      return NextResponse.redirect(url);
+    }
+  } else if (!PUBLIC.some((p) => pathname.startsWith(p)) && !req.cookies.get("rfo_session")) {
     const url = req.nextUrl.clone();
     url.pathname = "/login";
     url.search = "";

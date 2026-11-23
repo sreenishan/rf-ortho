@@ -238,17 +238,17 @@ async function main() {
   const C = clinic.id;
 
   const drMehta = await prisma.user.create({ data: {
-    clinicId: C, name: "Dr. Arjun Mehta", mobile: "9800000001", email: "arjun@rfortho.example", role: "DOCTOR",
+    clinicId: C, name: "Dr. Arjun Mehta", username: "dr.mehta", mobile: "9800000001", email: "arjun@rfortho.example", role: "DOCTOR", medicalCouncil: "Maharashtra Medical Council", specialization: "Joint Replacement (Arthroplasty)", experienceYears: 14,
     hprId: "71-2345-6789-0012", registrationNo: "MMC 2009/04/1234", qualifications: "MS (Ortho), DNB (Ortho), Fellowship in Arthroplasty",
     preferences: { defaultRegion: "KNEE" } } });
   const drIyer = await prisma.user.create({ data: {
-    clinicId: C, name: "Dr. Kavya Iyer", mobile: "9800000002", email: "kavya@rfortho.example", role: "DOCTOR",
+    clinicId: C, name: "Dr. Kavya Iyer", username: "dr.iyer", mobile: "9800000002", email: "kavya@rfortho.example", role: "DOCTOR", medicalCouncil: "Maharashtra Medical Council", specialization: "Arthroscopy & Sports Medicine", experienceYears: 7,
     hprId: "71-9876-5432-1098", registrationNo: "MMC 2014/07/5678", qualifications: "MS (Ortho), Fellowship in Spine Surgery",
     preferences: { defaultRegion: "SPINE" } } });
   const assistant = await prisma.user.create({ data: {
-    clinicId: C, name: "Pooja Shinde", mobile: "9800000003", role: "ASSISTANT", createdById: drMehta.id } });
+    clinicId: C, name: "Pooja Shinde", username: "pooja.shinde", mobile: "9800000003", role: "ASSISTANT", createdById: drMehta.id } });
   const frontDesk = await prisma.user.create({ data: {
-    clinicId: C, name: "Rahul Patil", mobile: "9800000004", role: "FRONT_DESK", createdById: drMehta.id } });
+    clinicId: C, name: "Rahul Patil", username: "rahul.patil", mobile: "9800000004", role: "FRONT_DESK", createdById: drMehta.id } });
   const doctors = [drMehta, drIyer];
 
   // ── Drug sets (clinic-wide starters) ──

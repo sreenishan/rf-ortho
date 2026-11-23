@@ -2,6 +2,7 @@
 //
 //   npm run clinic:create -- --clinic "Sharma Ortho Clinic" --address "12 MG Road, Pune 411001" \
 //     --doctor "Dr. Anil Sharma" --mobile 98XXXXXXXX [--reg "MMC 2010/01/1234"] [--phone "+91 20 …"]
+//     [--username dr.sharma --email anil@clinic.in]   (then set a password with "Forgot password")
 //
 // Uses DIRECT_URL (or DATABASE_URL). Everything else (letterhead, fees, more users) is set up in the app:
 // Settings → Clinic and Settings → Users & roles. Refuses to run if the mobile number is already a user.
@@ -53,7 +54,7 @@ const { clinic, user } = await prisma.$transaction(async (tx) => {
     },
   });
   const user = await tx.user.create({
-    data: { clinicId: clinic.id, name: doctor, mobile, role: "DOCTOR", registrationNo: opt("reg") ?? null },
+    data: { clinicId: clinic.id, name: doctor, mobile, role: "DOCTOR", registrationNo: opt("reg") ?? null, username: opt("username")?.toLowerCase() ?? null, email: opt("email")?.toLowerCase() ?? null },
   });
   await tx.auditLog.create({ data: { clinicId: clinic.id, actorId: "system:clinic-create", action: "CREATE", entity: "Clinic", entityId: clinic.id } });
   return { clinic, user };

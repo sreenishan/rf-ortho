@@ -8,20 +8,28 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { FieldError, FormNotice } from "@/components/auth/auth-card";
 import { requestPasswordReset, resendVerification, type FormState } from "@/features/auth/password-actions";
-import { emailSchema } from "@/features/auth/password-schema";
+import { forgotSchema, usernameOnlySchema } from "@/features/auth/password-schema";
 
-/** "Send me a link" form: password reset (default) or a fresh email-confirmation link. */
-export function EmailRequestForm({ kind = "reset", initialEmail = "" }: { kind?: "reset" | "verify"; initialEmail?: string }) {
-  const [email, setEmail] = useState(initialEmail);
+/**
+ * "Send me a link" form. Password reset asks for the username AND the registered email (both must match one account);
+ * a fresh confirmation link needs only the username. Either way the reply is the same whether or not the account exists.
+ */
+export function EmailRequestForm({ kind = "reset" }: { kind?: "reset" | "verify" }) {
+  const [username, setUsername] = useState("");
+  const [email, setEmail] = useState("");
   const [state, setState] = useState<FormState>({ ok: false });
   const [pending, start] = useTransition();
   const fe = state.fieldErrors ?? {};
 
   const submit = () =>
     start(async () => {
-      const v = emailSchema.safeParse({ email });
-      if (!v.success) return setState({ ok: false, fieldErrors: { email: v.error.issues[0].message } });
-      setState(kind === "reset" ? await requestPasswordReset({ email }) : await resendVerification({ email }));
+      const v = kind === "reset" ? forgotSchema.safeParse({ username, email }) : usernameOnlySchema.safeParse({ username });
+      if (!v.success) {
+        const fieldErrors: Record<string, string> = {};
+        for (const i of v.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
+        return setState({ ok: false, fieldErrors });
+      }
+      setState(kind === "reset" ? await requestPasswordReset({ username, email }) : await resendVerification({ username }));
     });
 
   if (state.ok && state.message) {
@@ -47,21 +55,38 @@ export function EmailRequestForm({ kind = "reset", initialEmail = "" }: { kind?:
       className="grid gap-4"
     >
       <div className="grid gap-2">
-        <Label htmlFor="email">Email address</Label>
+        <Label htmlFor="username">Username</Label>
         <Input
-          id="email"
-          type="email"
-          inputMode="email"
-          autoComplete="email"
-          placeholder="name@clinic.in"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={!!fe.email}
-          aria-describedby={fe.email ? "email-error" : undefined}
+          id="username"
+          autoComplete="username"
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="e.g. dr.kumar"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          aria-invalid={!!fe.username}
+          aria-describedby={fe.username ? "username-error" : undefined}
           autoFocus
         />
-        <FieldError id="email-error">{fe.email}</FieldError>
+        <FieldError id="username-error">{fe.username}</FieldError>
       </div>
+      {kind === "reset" && (
+        <div className="grid gap-2">
+          <Label htmlFor="email">Registered email address</Label>
+          <Input
+            id="email"
+            type="email"
+            inputMode="email"
+            autoComplete="email"
+            placeholder="name@clinic.in"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            aria-invalid={!!fe.email}
+            aria-describedby={fe.email ? "email-error" : undefined}
+          />
+          <FieldError id="email-error">{fe.email}</FieldError>
+        </div>
+      )}
       {state.error && <FormNotice tone="error">{state.error}</FormNotice>}
       <Button type="submit" size="lg" disabled={pending}>
         {pending && <Loader2 className="animate-spin" />} {kind === "reset" ? "Send reset link" : "Send a new link"}

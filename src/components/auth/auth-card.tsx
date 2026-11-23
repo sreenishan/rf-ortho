@@ -15,11 +15,11 @@ export function AuthCard({
   subtitle?: React.ReactNode;
   children: React.ReactNode;
   footer?: React.ReactNode;
-  wide?: boolean;
+  wide?: boolean | "xl";
 }) {
   return (
     <main className="flex min-h-dvh flex-col items-center justify-center bg-muted/60 px-gutter py-6 pt-safe pb-safe sm:py-8">
-      <div className={cn("w-full", wide ? "max-w-lg" : "max-w-md")}>
+      <div className={cn("w-full", wide === "xl" ? "max-w-2xl" : wide ? "max-w-lg" : "max-w-md")}>
         <Link href="/login" className="mx-auto mb-4 flex w-fit items-center gap-3 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4">
           <Logo className="size-10" />
           <span className="text-left leading-tight">

@@ -21,18 +21,20 @@ export default async function LoginPage({ searchParams }: { searchParams: Promis
   const demos = mobile ? await demoAccounts() : [];
 
   const notice =
-    sp.verified === "1" ? "Email confirmed. You can sign in now." : sp.reset === "1" ? "Password updated. Sign in with your new password." : null;
+    sp.registered === "1"
+      ? "Registration received. Confirm your email using the link we sent; we’ll email you once your account is approved."
+      : sp.verified === "1" ? "Email confirmed. Our team will now verify your registration; we’ll email you when your account is approved." : sp.reset === "1" ? "Password updated. Sign in with your new password." : null;
 
   return (
     <AuthCard
       title="Sign in"
-      subtitle={mobile ? "We’ll send a one-time code to your registered mobile." : "Welcome back. Sign in to your clinic."}
+      subtitle={mobile ? "We’ll send a one-time code to your registered mobile." : "Welcome back, doctor. Sign in with your username."}
       footer={
         methods.email ? (
           <>
-            New clinic?{" "}
+            Orthopaedic surgeon?{" "}
             <Link href="/signup" className="font-medium text-brand underline-offset-4 hover:underline">
-              Create an account
+              Register as a doctor
             </Link>
           </>
         ) : undefined

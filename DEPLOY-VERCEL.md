@@ -91,6 +91,10 @@ Simulated WhatsApp and ABDM are **switched off automatically** on Vercel: their 
 pretends to send. They come back when real providers are configured, or on staging with `ALLOW_MOCK_WHATSAPP=yes` /
 `ALLOW_MOCK_ABDM=yes`.
 
+**Doctor accounts:** doctors register at `/signup` (username, professional details), confirm their email, and wait for
+a platform admin to approve them at `/admin`. Create the first admin from your computer (password asked hidden):
+`npm run admin:create -- prod`. Set `ADMIN_NOTIFY_EMAIL` if approval alerts should go to one shared inbox.
+
 **Sign-in methods:** email + password (needs Resend) and/or a mobile code (needs MSG91). You can go live with
 email only: set `OTP_PROVIDER=off` and the mobile-code option disappears. The server refuses to start if no real
 sign-in method is configured.
