@@ -49,7 +49,7 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
     <div className="grid grid-cols-1 gap-5">
       <FormSection
         title="Team"
-        description="People sign in with their mobile number (one-time code) or, if you add their email, with email and password: they set their own password using “Forgot password”. Deactivated users keep their name on past records."
+        description="People sign in with their mobile number (one-time code) or with a username and password: add a username and email, and they set their own password using “Forgot password”. A doctor’s username can only be changed by the RF Health Ortho team. Deactivated users keep their name on past records."
         aside={<Button size="sm" onClick={() => setEditing("new")}><Plus /> Add user</Button>}
       >
         <ul className="divide-y rounded-[10px] border">
@@ -115,7 +115,7 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
 function UserDialog({ user, onClose }: { user: UserRow | null; onClose: () => void }) {
   const router = useRouter();
   const [f, setF] = useState({
-    name: user?.name ?? "", mobile: user?.mobile ?? "", email: user?.email ?? "", role: (user?.role ?? "ASSISTANT") as Role,
+    name: user?.name ?? "", mobile: user?.mobile ?? "", username: user?.username ?? "", email: user?.email ?? "", role: (user?.role ?? "ASSISTANT") as Role,
     qualifications: user?.qualifications ?? "", registrationNo: user?.registrationNo ?? "", hprId: user?.hprId ?? "",
   });
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -152,6 +152,9 @@ function UserDialog({ user, onClose }: { user: UserRow | null; onClose: () => vo
         </Field>
         <Field label="Mobile (sign-in)" htmlFor="u-mobile" error={errors.mobile}>
           <Input id="u-mobile" inputMode="numeric" maxLength={10} value={f.mobile} onChange={(e) => set("mobile", e.target.value.replace(/\D/g, ""))} className="num" />
+        </Field>
+        <Field label="Username (for password sign-in)" htmlFor="u-username" error={errors.username} optional>
+          <Input id="u-username" autoCapitalize="none" spellCheck={false} autoComplete="off" value={f.username ?? ""} disabled={!!user && user.role === "DOCTOR" && !!user.username} onChange={(e) => set("username", e.target.value)} />
         </Field>
         <Field label="Email (for password sign-in)" htmlFor="u-email" error={errors.email} optional>
           <Input id="u-email" type="email" inputMode="email" autoComplete="off" value={f.email ?? ""} onChange={(e) => set("email", e.target.value)} />

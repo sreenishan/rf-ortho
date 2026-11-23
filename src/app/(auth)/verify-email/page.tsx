@@ -23,7 +23,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   if (check.state === "used") {
     return (
       <AuthCard title="Email already confirmed">
-        <FormNotice>This link has already been used, so your email is confirmed. You can sign in.</FormNotice>
+        <FormNotice>This link has already been used, so your email is confirmed. You can sign in once your account is approved.</FormNotice>
         <Button asChild size="lg" className="mt-5 w-full">
           <Link href="/login">Go to sign in</Link>
         </Button>
@@ -33,7 +33,7 @@ export default async function VerifyEmailPage({ searchParams }: { searchParams: 
   return (
     <AuthCard
       title={check.state === "expired" ? "This link has expired" : "This link isn’t valid"}
-      subtitle="Enter your email and we’ll send a new confirmation link (it works for 24 hours)."
+      subtitle="Enter your username and we’ll send a new confirmation link to your registered email (it works for 24 hours)."
       footer={
         <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
           Back to sign in

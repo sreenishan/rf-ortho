@@ -5,9 +5,9 @@ import { getCurrentUser } from "@/lib/auth/session";
 import { loginMethods } from "@/lib/integrations";
 import { homePath } from "@/lib/rbac";
 import { AuthCard, FormNotice } from "@/components/auth/auth-card";
-import { SignUpForm } from "./signup-form";
+import { DoctorRegistrationForm } from "./signup-form";
 
-export const metadata: Metadata = { title: "Create an account" };
+export const metadata: Metadata = { title: "Register as an Orthopaedic doctor" };
 
 export default async function SignUpPage() {
   const user = await getCurrentUser();
@@ -15,19 +15,19 @@ export default async function SignUpPage() {
   const { email } = loginMethods();
   return (
     <AuthCard
-      wide
-      title="Create your clinic account"
-      subtitle="Set up a new clinic. You’ll be its doctor and can add your staff afterwards."
+      wide="xl"
+      title="Register as an Orthopaedic doctor"
+      subtitle="For orthopaedic surgeons setting up their practice. We verify every medical registration before the account is activated."
       footer={
         <>
-          Already have an account?{" "}
+          Already registered?{" "}
           <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
             Sign in
           </Link>
         </>
       }
     >
-      {email ? <SignUpForm /> : <FormNotice tone="error">Creating accounts isn’t available on this server yet.</FormNotice>}
+      {email ? <DoctorRegistrationForm /> : <FormNotice tone="error">Registration isn’t available on this server yet.</FormNotice>}
     </AuthCard>
   );
 }

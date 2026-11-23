@@ -13,7 +13,7 @@ import { resendVerification, signInWithPassword, type FormState } from "@/featur
 import { signInSchema } from "@/features/auth/password-schema";
 
 export function PasswordLoginForm({ mobileAvailable }: { mobileAvailable: boolean }) {
-  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
   const [remember, setRemember] = useState(false);
   const [state, setState] = useState<FormState>({ ok: true });
@@ -25,20 +25,20 @@ export function PasswordLoginForm({ mobileAvailable }: { mobileAvailable: boolea
     start(async () => {
       setResent(undefined);
       // Same rules as the server, for instant feedback; the server checks again.
-      const v = signInSchema.safeParse({ email, password, remember });
+      const v = signInSchema.safeParse({ username, password, remember });
       if (!v.success) {
         const fieldErrors: Record<string, string> = {};
         for (const i of v.error.issues) fieldErrors[String(i.path[0])] ??= i.message;
         return setState({ ok: false, fieldErrors });
       }
-      const res = await signInWithPassword({ email, password, remember });
-      if (res) setState(res); // on success the action redirects
-      if (res && !res.ok) setPassword("");
+      const res = await signInWithPassword({ username, password, remember });
+      if (res) setState(res); // on success the action redirects to the dashboard
+      if (res && !res.ok && !res.status) setPassword("");
     });
 
   const resend = () =>
     start(async () => {
-      const res = await resendVerification({ email });
+      const res = await resendVerification({ username });
       setResent(res.ok ? res.message : res.error);
     });
 
@@ -52,20 +52,20 @@ export function PasswordLoginForm({ mobileAvailable }: { mobileAvailable: boolea
       className="grid gap-4"
     >
       <div className="grid gap-2">
-        <Label htmlFor="email">Email address</Label>
+        <Label htmlFor="username">Username</Label>
         <Input
-          id="email"
-          type="email"
-          inputMode="email"
+          id="username"
           autoComplete="username"
-          placeholder="name@clinic.in"
-          value={email}
-          onChange={(e) => setEmail(e.target.value)}
-          aria-invalid={!!fe.email}
-          aria-describedby={fe.email ? "email-error" : undefined}
+          autoCapitalize="none"
+          spellCheck={false}
+          placeholder="e.g. dr.kumar"
+          value={username}
+          onChange={(e) => setUsername(e.target.value)}
+          aria-invalid={!!fe.username}
+          aria-describedby={fe.username ? "username-error" : undefined}
           autoFocus
         />
-        <FieldError id="email-error">{fe.email}</FieldError>
+        <FieldError id="username-error">{fe.username}</FieldError>
       </div>
       <div className="grid gap-2">
         <div className="flex items-center justify-between">
@@ -92,7 +92,7 @@ export function PasswordLoginForm({ mobileAvailable }: { mobileAvailable: boolea
       {state.error && (
         <FormNotice tone="error" id="login-error">
           {state.error}
-          {state.unverified && (
+          {state.status === "PENDING_VERIFICATION" && (
             <button type="button" onClick={resend} disabled={pending} className="mt-1 block font-medium text-brand underline underline-offset-4">
               Send a new confirmation link
             </button>

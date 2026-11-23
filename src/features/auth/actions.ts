@@ -10,6 +10,7 @@ import { writeAudit } from "@/lib/scoped-db";
 import { otp } from "@/adapters/otp";
 import { hit, reset } from "@/lib/rate-limit";
 import { loginMethods } from "@/lib/integrations";
+import { homePath } from "@/lib/rbac";
 
 const mobileSchema = z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit Indian mobile number");
 const codeSchema = z.string().trim().regex(/^\d{6}$/, "Enter the 6-digit code");
@@ -41,7 +42,7 @@ export async function requestOtp(mobileRaw: string): Promise<OtpState> {
   }
   // Same response whether or not the number is registered (no account enumeration), but a real SMS goes only to
   // active users, so strangers can't make the clinic pay for texts to arbitrary numbers.
-  const registered = await basePrisma.user.findFirst({ where: { mobile: parsed.data, active: true, deletedAt: null }, select: { id: true } });
+  const registered = await basePrisma.user.findFirst({ where: { mobile: parsed.data, active: true, deletedAt: null, accountStatus: "APPROVED" }, select: { id: true } });
   try {
     const { requestId, devHint } = registered || otp.name === "mock"
       ? await otp.send(parsed.data)
@@ -64,7 +65,7 @@ export async function verifyOtp(mobileRaw: string, requestId: string, codeRaw: s
   } catch (e) {
     return { ok: false, error: (e as Error).message };
   }
-  const user = await basePrisma.user.findFirst({ where: { mobile: mobile.data, active: true, deletedAt: null } });
+  const user = await basePrisma.user.findFirst({ where: { mobile: mobile.data, active: true, deletedAt: null, accountStatus: "APPROVED" } });
   // Unregistered numbers never received a code; answer exactly like a wrong code.
   const result = user ? await otp.verify(requestId, mobile.data, code.data) : ({ ok: false, reason: "mismatch" } as const);
   if (!result.ok) {
@@ -81,7 +82,7 @@ export async function verifyOtp(mobileRaw: string, requestId: string, codeRaw: s
   await writeAudit({ clinicId: user!.clinicId, userId: user!.id, role: user!.role }, "LOGIN", "User", user!.id, null, null);
   // A successful sign-in clears this number's counters.
   await reset(`verify:${mobile.data}`, `send:${mobile.data}`);
-  redirect("/today");
+  redirect(homePath[user!.role]);
 }
 
 export async function signOut() {

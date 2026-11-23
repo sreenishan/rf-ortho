@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { username as usernameRule } from "@/features/auth/password-schema";
 import { storedFileSchema } from "@/features/imaging/schema";
 import { rxItemSchema } from "@/features/encounters/schema";
 
@@ -44,6 +45,8 @@ export const templateOverrideSchema = z.object({
 export const userSchema = z.object({
   name: z.string().trim().min(2, "Enter the name").max(80),
   mobile: z.string().trim().regex(/^[6-9]\d{9}$/, "Enter a valid 10-digit mobile"),
+  // Optional sign-in name for username + password sign-in (they set the password via "Forgot password").
+  username: z.string().trim().max(30).optional().transform((v) => v || null).pipe(z.union([z.null(), usernameRule])),
   // Optional: lets the person sign in with email + password (they set it themselves via "Forgot password").
   email: z
     .string()

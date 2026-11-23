@@ -29,9 +29,13 @@ export function verifyEmailMessage(to: string, name: string, url: string): Email
     subject: `Confirm your email for ${PRODUCT}`,
     ...layout(
       "Confirm your email",
-      [`Hello ${first(name)},`, "Please confirm this email address to finish setting up your account."],
+      [
+        `Hello ${first(name)},`,
+        "Thank you for registering as an orthopaedic doctor. Please confirm this email address.",
+        "After you confirm, our team checks your medical registration. We’ll email you as soon as your account is approved.",
+      ],
       { label: "Confirm email", url },
-      "This link works once and expires in 24 hours. If you didn’t create an account, ignore this email.",
+      "This link works once and expires in 24 hours. If you didn’t register, ignore this email.",
     ),
   };
 }
@@ -58,10 +62,65 @@ export function alreadyRegisteredMessage(to: string, loginUrl: string, resetUrl:
       "You already have an account",
       [
         "Someone (hopefully you) tried to create an account with this email address, but one already exists.",
-        `You can <a href="${esc(loginUrl)}" style="color:${TEAL}">sign in</a> or <a href="${esc(resetUrl)}" style="color:${TEAL}">reset your password</a>.`,
+        `You can <a href="${esc(loginUrl)}" style="color:${TEAL}">sign in with your username</a> or <a href="${esc(resetUrl)}" style="color:${TEAL}">reset your password</a>.`,
       ],
       undefined,
       "If this wasn’t you, no action is needed.",
+    ),
+  };
+}
+
+/** To platform admins: a doctor confirmed their email and is waiting for approval. Professional details only. */
+export function adminReviewMessage(to: string, d: { name: string; registrationNo: string; council: string; city: string }, url: string): Email {
+  return {
+    to,
+    subject: `New orthopaedic doctor to review: ${d.name}`,
+    ...layout(
+      "A doctor is waiting for approval",
+      [
+        `<strong>${esc(d.name)}</strong> · ${esc(d.city)}`,
+        `Registration no. ${esc(d.registrationNo)} · ${esc(d.council)}`,
+        "Check the registration with the council before approving.",
+      ],
+      { label: "Review in the admin area", url },
+    ),
+  };
+}
+
+export function accountApprovedMessage(to: string, name: string, username: string, loginUrl: string): Email {
+  return {
+    to,
+    subject: `Your ${PRODUCT} account is approved`,
+    ...layout(
+      "Your account is approved",
+      [`Hello ${first(name)},`, `You can now sign in with your username <strong>${esc(username)}</strong>.`],
+      { label: "Sign in", url: loginUrl },
+    ),
+  };
+}
+
+export function accountRejectedMessage(to: string, name: string, reason: string | null): Email {
+  return {
+    to,
+    subject: `About your ${PRODUCT} registration`,
+    ...layout(
+      "We couldn’t approve your registration",
+      [`Hello ${first(name)},`, "We weren’t able to verify your registration details.", ...(reason ? [`Reason: ${esc(reason)}`] : [])],
+      undefined,
+      "If you think this is a mistake, reply to this email with your registration certificate.",
+    ),
+  };
+}
+
+export function accountSuspendedMessage(to: string, name: string, reason: string | null): Email {
+  return {
+    to,
+    subject: `Your ${PRODUCT} account is suspended`,
+    ...layout(
+      "Your account is suspended",
+      [`Hello ${first(name)},`, "Sign-in to your account has been paused.", ...(reason ? [`Reason: ${esc(reason)}`] : [])],
+      undefined,
+      "Your clinic’s records are kept safely. Reply to this email to resolve it.",
     ),
   };
 }

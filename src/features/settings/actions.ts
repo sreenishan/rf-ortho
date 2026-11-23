@@ -176,7 +176,7 @@ export async function createUser(input: UserInput) {
     try {
       await db(ctx).user.create({ data: { ...stamp(ctx), ...v } });
     } catch (e) {
-      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number or email is already used by another account");
+      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number, username or email is already used by another account");
       throw e;
     }
     revalidatePath("/settings/users");
@@ -192,10 +192,12 @@ export async function updateUser(userId: string, input: UserInput) {
     const d = db(ctx);
     const cur = await d.user.findFirstOrThrow({ where: { id: uid } });
     if (cur.role === "DOCTOR" && v.role !== "DOCTOR") await assertDoctorRemains(ctx, uid);
+    // A doctor's username (and so their sign-in) can only be changed by the platform team, never inside the clinic.
+    if (cur.role === "DOCTOR" && cur.username && v.username !== cur.username) throw new Error("A doctor’s username can only be changed by the RF Health Ortho team");
     try {
       await d.user.update({ where: { id: uid }, data: v });
     } catch (e) {
-      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number or email is already used by another account");
+      if ((e as { code?: string }).code === "P2002") throw new Error("This mobile number, username or email is already used by another account");
       throw e;
     }
     revalidatePath("/settings/users");

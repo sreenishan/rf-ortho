@@ -15,7 +15,7 @@ export default async function ForgotPasswordPage() {
   return (
     <AuthCard
       title="Forgot your password?"
-      subtitle="Enter the email you sign in with. We’ll send you a link to choose a new password."
+      subtitle="Enter your username and the email address you registered with. We’ll email you a link to choose a new password."
       footer={
         <Link href="/login" className="font-medium text-brand underline-offset-4 hover:underline">
           Back to sign in

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { hashPassword, verifyPassword } from "@/lib/auth/password";
 import { passwordProblems, passwordStrength } from "@/lib/auth/password-rules";
-import { signInSchema, signUpSchema, resetSchema } from "@/features/auth/password-schema";
+import { doctorSignUpSchema, forgotSchema, resetSchema, signInSchema, username } from "@/features/auth/password-schema";
 import { loginMethods } from "@/lib/integrations";
 import { checkEnvironment } from "@/lib/env";
 import { appUrl } from "@/lib/app-url";
@@ -41,23 +41,42 @@ describe("password rules", () => {
 });
 
 describe("auth form validation", () => {
-  it("normalises email and checks sign-in input", () => {
-    expect(signInSchema.parse({ email: "  Dr.Kumar@Clinic.IN ", password: "x" }).email).toBe("dr.kumar@clinic.in");
-    expect(signInSchema.safeParse({ email: "not-an-email", password: "x" }).success).toBe(false);
-    expect(signInSchema.safeParse({ email: "a@b.in", password: "" }).success).toBe(false);
+  it("usernames: lower-cased, unique-friendly, never an email, no reserved names", () => {
+    expect(username.parse("  Dr.Kumar ")).toBe("dr.kumar");
+    for (const bad of ["ab", "kumar@clinic.in", "1kumar", "dr..kumar", "kumar.", "admin", "dr kumar", "x".repeat(31)])
+      expect(username.safeParse(bad).success, bad).toBe(false);
+    for (const good of ["dr.kumar", "s_kumar", "kumar-ortho", "kumar2026"]) expect(username.safeParse(good).success, good).toBe(true);
   });
 
-  it("sign-up: mobile, matching passwords and accepted terms", () => {
-    const base = { clinicName: "Sree Ortho", name: "Dr. S Kumar", email: "a@b.in", mobile: "+91 98765 43210", password: "Tr4ction-Splint!", confirm: "Tr4ction-Splint!", accept: true };
-    expect(signUpSchema.parse(base).mobile).toBe("9876543210");
-    expect(signUpSchema.safeParse({ ...base, mobile: "12345" }).success).toBe(false);
-    expect(signUpSchema.safeParse({ ...base, confirm: "different" }).error?.issues[0].path).toEqual(["confirm"]);
-    expect(signUpSchema.safeParse({ ...base, accept: false }).success).toBe(false);
-    // Nobody can choose a role at sign-up: unknown fields are dropped.
-    expect("role" in signUpSchema.parse({ ...base, role: "DOCTOR" })).toBe(false);
+  it("sign-in by username (case-insensitive)", () => {
+    expect(signInSchema.parse({ username: "  Dr.Kumar ", password: "x" }).username).toBe("dr.kumar");
+    expect(signInSchema.safeParse({ username: "", password: "x" }).success).toBe(false);
+    expect(signInSchema.safeParse({ username: "dr.kumar", password: "" }).success).toBe(false);
   });
 
-  it("reset: passwords must match", () => {
+  const doctor = {
+    name: "Dr. S Kumar", username: "dr.kumar", email: "Kumar@Clinic.in", mobile: "+91 98765 43210", password: "Tr4ction-Splint!", confirm: "Tr4ction-Splint!",
+    registrationNo: "TNMC 123456", medicalCouncil: "Tamil Nadu Medical Council", qualifications: ["MBBS", "MS (Orthopaedics)"],
+    specialization: "Spine Surgery", experienceYears: "8", clinicName: "Sree Ortho", city: "Chennai", acceptTerms: true, acceptPrivacy: true,
+  };
+  it("doctor registration: professional details, matching passwords, both consents", () => {
+    const v = doctorSignUpSchema.parse(doctor);
+    expect([v.mobile, v.email, v.experienceYears]).toEqual(["9876543210", "kumar@clinic.in", 8]);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, registrationNo: "" }).success).toBe(false);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, medicalCouncil: "Made-up Council" }).success).toBe(false);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, qualifications: [] }).success).toBe(false);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, experienceYears: "-1" }).success).toBe(false);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, confirm: "different" }).error?.issues[0].path).toEqual(["confirm"]);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, acceptPrivacy: false }).success).toBe(false);
+    expect(doctorSignUpSchema.safeParse({ ...doctor, mobile: "12345" }).success).toBe(false);
+    // Nobody can choose a role or status at registration: unknown fields are dropped.
+    const extra = doctorSignUpSchema.parse({ ...doctor, role: "DOCTOR", accountStatus: "APPROVED" });
+    expect("role" in extra || "accountStatus" in extra).toBe(false);
+  });
+
+  it("forgot password needs username and a valid email; reset passwords must match", () => {
+    expect(forgotSchema.safeParse({ username: "dr.kumar", email: "nope" }).success).toBe(false);
+    expect(forgotSchema.parse({ username: "Dr.Kumar", email: "K@Clinic.in" })).toEqual({ username: "dr.kumar", email: "k@clinic.in" });
     expect(resetSchema.safeParse({ token: "t", password: "Tr4ction-Splint!", confirm: "nope" }).success).toBe(false);
   });
 });

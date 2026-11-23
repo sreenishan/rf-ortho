@@ -62,7 +62,7 @@ async function ids() {
       const context = await browser.newContext({ viewport: { width: vp.w, height: vp.h }, hasTouch: vp.touch, colorScheme: theme, reducedMotion: "reduce", bypassCSP: true });
       await context.addInitScript({ content: "globalThis.__name = (f) => f;" });
       // Public sign-in screens first (no session), then the app.
-      const PUBLIC = ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy"];
+      const PUBLIC = ["/login", "/login?mode=mobile", "/signup", "/forgot-password", "/reset-password?token=invalid", "/verify-email?token=invalid", "/terms", "/privacy", "/admin/login"];
       for (const route of [...PUBLIC, ...routes]) {
         if (!PUBLIC.includes(route) && !(await context.cookies()).length) await context.addCookies(session.cookies);
         const page = await context.newPage();
