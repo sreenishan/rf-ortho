@@ -6,6 +6,7 @@
 //   npm run vercel:env -- prod          → Vercel "Production" (from .env.supabase-prod)
 //   npm run vercel:env -- staging email → only the sign-in email settings (Gmail), nothing else changes
 //   npm run vercel:env -- prod storage  → only the Supabase S3 key (checked against the bucket first)
+//                                          add --from-backup to reuse the key saved by npm run backup:setup
 //
 // Reads DATABASE_URL / DIRECT_URL / DATABASE_CA_CERT from .env.supabase-<name> (written by `npm run db:connect`),
 // asks for the Supabase S3 access key (hidden), generates SESSION_SECRET and CRON_SECRET, and adds everything with
@@ -91,8 +92,22 @@ if (emailOnly) {
 
 /** Ask for the S3 key and prove it works on THIS project's bucket before saving (catches a key from another project). */
 async function askStorageKey() {
-  const id = (await ask("Supabase S3 Access key ID: ")).trim();
-  const secret = (await ask("Supabase S3 Secret access key (hidden): ", true)).trim();
+  let id, secret;
+  if (process.argv.includes("--from-backup")) {
+    // Reuse the key already saved for the nightly backup (npm run backup:setup) instead of typing it again.
+    const b = Object.fromEntries(
+      readFileSync(".env.backup-prod", "utf8")
+        .split(/\r?\n/)
+        .filter((l) => /^[A-Z_]+=/.test(l))
+        .map((l) => [l.slice(0, l.indexOf("=")), JSON.parse(l.slice(l.indexOf("=") + 1))]),
+    );
+    [id, secret] = [b.AWS_ACCESS_KEY_ID, b.AWS_SECRET_ACCESS_KEY];
+    if (!id || !secret) throw new Error(".env.backup-prod has no S3 key (it was set up without the off-site copy)");
+    console.log(`Using the S3 key saved for backups (${id.slice(0, 8)}…)`);
+  } else {
+    id = (await ask("Supabase S3 Access key ID: ")).trim();
+    secret = (await ask("Supabase S3 Secret access key (hidden): ", true)).trim();
+  }
   if (!id || !secret) throw new Error("Both S3 keys are needed");
   const { S3Client, ListObjectsV2Command } = await import("@aws-sdk/client-s3");
   const s3 = new S3Client({
