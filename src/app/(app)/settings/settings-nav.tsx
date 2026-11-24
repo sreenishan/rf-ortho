@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Building2, LayoutTemplate, Star, Users, Dumbbell } from "lucide-react";
+import { Building2, LayoutTemplate, Star, Users, Dumbbell, KeyRound } from "lucide-react";
 import { cn } from "@/lib/utils";
 
 const ITEMS = [
@@ -11,6 +11,7 @@ const ITEMS = [
   { href: "/settings/templates", label: "Templates", icon: LayoutTemplate, doctorOnly: true },
   { href: "/settings/exercises", label: "Exercise handouts", icon: Dumbbell, doctorOnly: false },
   { href: "/settings/users", label: "Users & roles", icon: Users, doctorOnly: true },
+  { href: "/settings/account", label: "My account", icon: KeyRound, doctorOnly: false },
 ];
 
 export function SettingsNav({ isDoctor }: { isDoctor: boolean }) {

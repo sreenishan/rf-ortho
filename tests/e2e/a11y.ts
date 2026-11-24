@@ -44,7 +44,7 @@ async function ids() {
   const routes = [
     "/today", "/patients", "/patients/new", `/patients/${id.patient}`, `/patients/${id.patient}/imaging`,
     `/consult/${id.encounter}`, `/consult/${id.draft}`, "/surgeries", `/surgeries/${id.caseId}`, "/dashboard", "/outbox",
-    "/settings/clinic", "/settings/favourites", "/settings/templates", "/settings/exercises", "/settings/users",
+    "/settings/clinic", "/settings/favourites", "/settings/templates", "/settings/exercises", "/settings/users", "/settings/account",
     "/display", "/display/queue", "/display/ot", id.outcome,
   ];
   const axeSource = await readFile(createRequire(import.meta.url).resolve("axe-core/axe.min.js"), "utf8");

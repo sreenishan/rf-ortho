@@ -366,6 +366,37 @@ async function adminDecide(page: Page, doctorName: string, decision: "Approve" |
       await c2.close();
     });
 
+    await step("Change password in Settings → My account: needs the current one, signs out other devices", async () => {
+      const THIRD = "Patella#Brace-2028";
+      const a = await browser.newContext();
+      const b = await browser.newContext();
+      const pa = await a.newPage();
+      const pb = await b.newPage();
+      await signIn(pa, DOC.username, NEW_PASSWORD);
+      await pa.waitForURL(/\/today/);
+      await signIn(pb, DOC.username, NEW_PASSWORD);
+      await pb.waitForURL(/\/today/);
+      await pa.goto(`${BASE}/settings/account`);
+      await pa.getByLabel("Current password").fill("Not-My-Password-1");
+      await pa.getByLabel("New password", { exact: true }).fill(THIRD);
+      await pa.getByLabel("Confirm new password").fill(THIRD);
+      await pa.getByRole("button", { name: "Change password" }).click();
+      await pa.getByText("That isn’t your current password").waitFor();
+      await pa.getByLabel("Current password").fill(NEW_PASSWORD);
+      await pa.getByRole("button", { name: "Change password" }).click();
+      await pa.getByText(/Password changed/).waitFor();
+      await pa.goto(`${BASE}/today`); // this device stays signed in
+      await pa.waitForURL(/\/today/);
+      await pb.goto(`${BASE}/today`); // the other device is signed out
+      await pb.waitForURL(/\/login/);
+      await signIn(pb, DOC.username, NEW_PASSWORD);
+      assert(/don’t match/.test(await loginError(pb)), "old password still works");
+      await signIn(pb, DOC.username, THIRD);
+      await pb.waitForURL(/\/today/);
+      await a.close();
+      await b.close();
+    });
+
     await step("Admin decisions are audited (platform + clinic audit); reserved usernames refused", async () => {
       const u = await prisma.user.findFirstOrThrow({ where: { username: DOC.username } });
       const actions = (await prisma.platformAudit.findMany({ where: { targetId: u.id }, orderBy: { createdAt: "asc" } })).map((a) => a.action);
