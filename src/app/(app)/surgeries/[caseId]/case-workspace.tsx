@@ -5,7 +5,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import {
-  BellRing, Check, ChevronLeft, FileSignature, FileText, ImagePlus, Images, Loader2, MessageCircle, MoreHorizontal, Pencil, X,
+  BellRing, Check, ChevronLeft, FileText, ImagePlus, Images, Loader2, MessageCircle, MoreHorizontal, Pencil, X,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -70,24 +70,29 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
   return (
     <div className="pb-16 md:pb-0">
       <Link href="/surgeries" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
-        <ChevronLeft className="size-4" /> Surgery board
+        <ChevronLeft className="size-4" strokeWidth={1.75} /> Surgery board
       </Link>
 
-      <header className="mb-5 rounded-xl border bg-card p-4 md:p-6">
+      <header className="surface-soft mb-5 p-4 md:p-6">
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="text-2xl font-semibold">
-              {data.procedureName}{SIDE_SHORT[data.side] ? <span className="text-muted-foreground"> · {SIDE_SHORT[data.side]}</span> : null}
+            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+              {data.procedureName}{SIDE_SHORT[data.side] ? <span className="font-medium text-muted-foreground"> · {SIDE_SHORT[data.side]}</span> : null}
             </h1>
-            <p className="mt-1 text-muted-foreground">
-              <Link href={`/patients/${data.patient.id}`} className="font-medium text-foreground hover:underline">{data.patient.name}</Link>{" "}
-              <span className="num">{data.patient.age ?? "—"}{SEX_SHORT[data.patient.sex]} · {data.patient.uhid}</span> · {data.surgeonName} · {data.hospital}
+            <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
+              <Link href={`/patients/${data.patient.id}`} className="text-base font-semibold text-foreground hover:underline">{data.patient.name}</Link>
+              <span className="num font-medium">{data.patient.age ?? "—"}{SEX_SHORT[data.patient.sex]}</span>
+              <span className="num rounded-md bg-navy-subtle px-2 py-0.5 text-caption font-semibold tracking-wide text-navy">{data.patient.uhid}</span>
+              <span aria-hidden className="text-subtle-foreground">·</span>
+              <span>{data.surgeonName}</span>
+              <span aria-hidden className="text-subtle-foreground">·</span>
+              <span>{data.hospital}</span>
             </p>
           </div>
           {canEdit && (
             <DropdownMenu>
               <DropdownMenuTrigger asChild>
-                <Button variant="ghost" size="icon-sm" aria-label="Case actions"><MoreHorizontal /></Button>
+                <Button variant="ghost" size="icon-sm" aria-label="Case actions"><MoreHorizontal strokeWidth={1.75} /></Button>
               </DropdownMenuTrigger>
               <DropdownMenuContent align="end" className="w-52">
                 <DropdownMenuItem onSelect={() => setEditOpen(true)}><Pencil /> Edit details</DropdownMenuItem>
@@ -102,12 +107,12 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
 
         {/* Status stepper */}
         {data.status === "CLOSED" || data.status === "CANCELLED" ? (
-          <div className="mt-4 flex items-center gap-2">
-            <Pill tone={data.status === "CLOSED" ? "success" : "danger"}>{SURGERY_STATUS_LABEL[data.status]}</Pill>
+          <div className="mt-4 flex items-center gap-2 border-t pt-4">
+            <Pill tone={data.status === "CLOSED" ? "success" : "danger"} dot>{SURGERY_STATUS_LABEL[data.status]}</Pill>
             {canEdit && <Button size="sm" variant="ghost" onClick={() => move("FOLLOW_UP")}>Re-open</Button>}
           </div>
         ) : (
-          <ol className="mt-5 grid grid-cols-5 gap-1" aria-label="Case stage">
+          <ol className="mt-5 grid grid-cols-5 gap-1.5 border-t pt-4" aria-label="Case stage">
             {BOARD_COLUMNS.map((c, i) => {
               const done = i < stepIdx;
               const current = i === stepIdx;
@@ -118,7 +123,7 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
                     disabled={!canEdit}
                     onClick={() => requestMove(c.status)}
                     aria-current={current ? "step" : undefined}
-                    className="group w-full py-1 text-left disabled:cursor-default coarse:min-h-11"
+                    className="group w-full rounded-md py-1 text-left outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-default coarse:min-h-11"
                   >
                     <span className={cn("block h-1.5 rounded-full transition-colors", done || current ? "bg-brand" : "bg-muted group-hover:bg-border-strong")} />
                     <span
@@ -128,7 +133,7 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
                         current ? "flex text-brand" : done ? "max-md:sr-only text-foreground" : "max-md:sr-only text-subtle-foreground",
                       )}
                     >
-                      {done && <Check className="size-3.5 shrink-0" />} {c.label}
+                      {done && <Check className="size-3.5 shrink-0" strokeWidth={1.75} />} {c.label}
                     </span>
                   </button>
                 </li>
@@ -185,11 +190,11 @@ function DetailsCard({ data, onEdit }: { data: CaseData; onEdit?: () => void }) 
       action={onEdit ? <Button size="sm" variant="ghost" onClick={onEdit}><Pencil /> Edit</Button> : undefined}
     >
       <div className="grid gap-2.5 px-4 py-4 text-[0.9375rem] md:px-5">
-        <dl className="grid gap-2.5">
+        <dl className="grid gap-3">
           {rows.map(([k, v]) => (
-            <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] gap-2">
-              <dt className="text-muted-foreground">{k}</dt>
-              <dd className="break-words">{v}</dd>
+            <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-2">
+              <dt className="kv-label">{k}</dt>
+              <dd className="kv-value break-words">{v}</dd>
             </div>
           ))}
         </dl>
@@ -233,7 +238,7 @@ function ConsentCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) {
   return (
     <SectionCard
       title="Consent"
-      action={signed ? <Pill tone="success"><FileSignature className="size-3" /> Signed {fmtDay(data.consent.signedAt)}</Pill> : <Pill tone="warning">Not signed</Pill>}
+      action={signed ? <Pill tone="success" dot className="num">Signed {fmtDay(data.consent.signedAt)}</Pill> : <Pill tone="warning" dot>Not signed</Pill>}
       mobileAction={false}
       bodyClassName="grid gap-4 p-4 md:p-5"
     >
@@ -282,7 +287,7 @@ function FollowUpsCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) 
   return (
     <SectionCard title="Follow-ups" count={data.followUps.filter((f) => f.status !== "DONE").length || undefined}>
       {live.whatsapp && !data.patient.consentWhatsApp && data.followUps.some((f) => f.status !== "DONE") && (
-        <p className="border-b bg-warning-subtle/60 px-4 py-2 text-sm text-warning md:px-5">
+        <p className="border-b bg-warning-subtle px-4 py-2 text-sm text-warning md:px-5">
           No WhatsApp consent: call the patient for reminders, or update consent on the profile.
         </p>
       )}
@@ -297,9 +302,9 @@ function FollowUpsCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) 
             return (
               <li key={f.id} className="px-4 py-3 md:px-5">
                 <div className="flex items-center gap-2">
-                  <span className="font-medium">{FOLLOW_UP_LABEL[f.kind]}</span>
+                  <span className="text-sm font-medium">{FOLLOW_UP_LABEL[f.kind]}</span>
                   <span className="num text-sm text-muted-foreground">{fmtDay(f.dueOn)}</span>
-                  <Pill tone={tone} className="ml-auto">
+                  <Pill tone={tone} dot className="ml-auto">
                     {f.status === "DONE" ? "Seen" : f.status === "MISSED" ? "Missed" : f.overdue ? "Overdue" : f.status === "REMINDED" ? "Reminded" : "Due"}
                   </Pill>
                 </div>
@@ -342,7 +347,7 @@ function ImagingCard({ data }: { data: CaseData }) {
             <li key={im.id}>
               <Link href={`/patients/${data.patient.id}/imaging?study=${im.id}`}>
                 {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                <img src={im.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-md bg-black object-cover" />
+                <img src={im.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-[10px] border bg-black object-cover" />
                 <span className="block truncate text-center text-caption text-subtle-foreground">{PHASE_LABEL[im.phase as keyof typeof PHASE_LABEL]}</span>
               </Link>
             </li>

@@ -98,7 +98,7 @@ export function BodyDiagram({
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div role="radiogroup" aria-label="Body view" className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">
+        <div role="radiogroup" aria-label="Body view" className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
           {(["front", "back"] as View[]).map((v) => (
             <button
               key={v}
@@ -106,7 +106,7 @@ export function BodyDiagram({
               role="radio"
               aria-checked={view === v}
               onClick={() => setView(v)}
-              className={cn("h-9 rounded-md px-3 text-sm font-medium capitalize coarse:h-11", view === v ? "bg-card shadow-sm ring-1 ring-border-strong" : "text-muted-foreground")}
+              className={cn("h-9 rounded-md px-3 text-sm font-medium capitalize transition-colors duration-150 coarse:h-11", view === v ? "bg-card text-foreground shadow-card ring-1 ring-border" : "text-muted-foreground hover:text-foreground")}
             >
               {v}
             </button>
@@ -167,7 +167,7 @@ export function BodyDiagram({
         <ul className="flex flex-wrap gap-1.5" aria-label="Marked sites">
           {marks.map((m, i) => (
             <li key={m.id}>
-              <span className="inline-flex h-8 items-center gap-1 rounded-full bg-danger-subtle pr-1 pl-2.5 text-sm text-danger coarse:h-11">
+              <span className="inline-flex h-8 items-center gap-1 rounded-full bg-danger-subtle pr-1 pl-2.5 text-sm font-medium text-danger coarse:h-11">
                 {m.label ?? `Mark ${marks.filter((x) => x.view === m.view).indexOf(m) + 1} (${m.view})`}
                 {!disabled && (
                   <button
@@ -176,7 +176,7 @@ export function BodyDiagram({
                     className="flex size-6 items-center justify-center rounded-full hover:bg-danger/15 coarse:size-10"
                     aria-label={`Remove mark ${i + 1}`}
                   >
-                    <X className="size-3.5" />
+                    <X className="size-3.5" strokeWidth={1.75} />
                   </button>
                 )}
               </span>

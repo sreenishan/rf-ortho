@@ -43,7 +43,7 @@ export function FavouritesManager({ sets, prefs }: { sets: DrugSetRow[]; prefs: 
       <FormSection
         title="Favourite drug sets"
         description="One tap in the consult adds the medicines, investigations and advice. Most-used sets appear first."
-        aside={<Button size="sm" onClick={() => setEditing("new")}><Plus /> New set</Button>}
+        aside={<Button size="sm" onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> New set</Button>}
       >
         <ChipGroup
           size="sm"
@@ -57,23 +57,23 @@ export function FavouritesManager({ sets, prefs }: { sets: DrugSetRow[]; prefs: 
         ) : (
           <ul className="grid gap-2">
             {shown.map((s) => (
-              <li key={s.id} className="rounded-[10px] border p-3">
+              <li key={s.id} className="rounded-[10px] border bg-card p-3 transition-colors hover:border-border-strong">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{s.name}</span>
+                  <span className="text-sm font-semibold">{s.name}</span>
                   {s.region && <Pill>{REGION_LABEL[s.region]}</Pill>}
-                  {s.shared ? <Pill tone="brand"><Users className="size-3" /> Clinic</Pill> : <Pill><Star className="size-3" /> Mine</Pill>}
+                  {s.shared ? <Pill tone="brand"><Users className="size-3" strokeWidth={1.75} /> Clinic</Pill> : <Pill><Star className="size-3" strokeWidth={1.75} /> Mine</Pill>}
                   <span className="num text-caption text-subtle-foreground">used {s.usageCount}×</span>
                   <span className="ml-auto flex gap-1">
-                    <Button size="icon-sm" variant="ghost" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`}><Pencil /></Button>
+                    <Button size="icon-sm" variant="ghost" onClick={() => setEditing(s)} aria-label={`Edit ${s.name}`}><Pencil strokeWidth={1.75} /></Button>
                     <Button
                       size="icon-sm"
                       variant="ghost"
                       onClick={() => setEditing({ ...s, id: "", name: `${s.name} (copy)`, shared: false })}
                       aria-label={`Duplicate ${s.name}`}
                     >
-                      <Copy />
+                      <Copy strokeWidth={1.75} />
                     </Button>
-                    <Button size="icon-sm" variant="ghost" onClick={() => remove(s)} aria-label={`Delete ${s.name}`}><Trash2 /></Button>
+                    <Button size="icon-sm" variant="ghost" onClick={() => remove(s)} aria-label={`Delete ${s.name}`}><Trash2 strokeWidth={1.75} /></Button>
                   </span>
                 </div>
                 <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{s.items.map((i) => `${i.drug} ${i.strength ?? ""} ${i.frequency}`).join(" · ")}</p>
@@ -116,7 +116,7 @@ function PreferencesCard({ prefs }: { prefs: Prefs }) {
                 <span className="inline-flex h-8 items-center gap-1 rounded-full bg-brand-subtle pr-1 pl-3 text-sm text-brand">
                   <span className="font-mono">{c}</span> {ICD_BY_CODE[c]?.label}
                   <button type="button" onClick={() => setPinned(pinned.filter((x) => x !== c))} className="flex size-6 items-center justify-center rounded-full hover:bg-brand/15" aria-label={`Unpin ${c}`}>
-                    <X className="size-3.5" />
+                    <X className="size-3.5" strokeWidth={1.75} />
                   </button>
                 </span>
               </li>
@@ -124,7 +124,7 @@ function PreferencesCard({ prefs }: { prefs: Prefs }) {
           </ul>
         )}
         <div className="relative max-w-md">
-          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+          <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a diagnosis: code or name" className="pl-9" aria-label="Search diagnosis to pin" />
           {hits.length > 0 && (
             <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-[10px] border bg-popover p-1 shadow-float">

@@ -35,7 +35,7 @@ export function ImplantsCard({ data, canEdit }: { data: CaseData; canEdit: boole
     <SectionCard
       title="Implant log"
       count={data.implants.length || undefined}
-      action={canEdit ? <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Plus /> Add implant</Button> : undefined}
+      action={canEdit ? <Button size="sm" variant="outline" onClick={() => setOpen(true)}><Plus strokeWidth={1.75} /> Add implant</Button> : undefined}
     >
       {data.implants.length === 0 ? (
         <EmptyState icon={Package} title="No implants logged">Photograph each sticker in theatre; brand, size and lot are kept for recalls.</EmptyState>
@@ -46,20 +46,20 @@ export function ImplantsCard({ data, canEdit }: { data: CaseData; canEdit: boole
               {i.stickerUrl ? (
                 <button type="button" onClick={() => setZoom(i.stickerUrl)} className="shrink-0" aria-label={`View sticker for ${i.brand} ${i.model}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                  <img src={i.stickerUrl} alt="" className="h-12 w-20 rounded-md border object-cover" loading="lazy" />
+                  <img src={i.stickerUrl} alt="" className="h-12 w-20 rounded-lg border object-cover" loading="lazy" />
                 </button>
               ) : (
-                <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-md border border-dashed text-subtle-foreground"><Camera className="size-4" /></span>
+                <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed bg-surface-sunken text-subtle-foreground"><Camera className="size-4" strokeWidth={1.75} /></span>
               )}
               <div className="min-w-0 flex-1">
-                <p className="truncate font-medium">{i.component ? `${i.component} · ` : ""}{i.brand} {i.model}</p>
-                <p className="num truncate text-sm text-muted-foreground">
+                <p className="truncate text-sm font-medium">{i.component ? `${i.component} · ` : ""}{i.brand} {i.model}</p>
+                <p className="num mt-0.5 truncate text-caption text-muted-foreground">
                   Size {i.size} · Lot <span className="font-mono">{i.lotNumber}</span>{i.serialNumber ? ` · SN ${i.serialNumber}` : ""}
                 </p>
               </div>
               {canEdit && (
                 <Button variant="ghost" size="icon-sm" onClick={() => remove(i.id, `${i.brand} ${i.model}`)} aria-label={`Remove ${i.brand} ${i.model}`}>
-                  <Trash2 />
+                  <Trash2 strokeWidth={1.75} />
                 </Button>
               )}
             </li>

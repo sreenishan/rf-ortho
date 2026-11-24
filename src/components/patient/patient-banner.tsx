@@ -51,11 +51,11 @@ export function PatientBanner({
               </span>
             ))}
             {alerts.length > 0 && (
-              <ul className="flex flex-wrap items-center gap-1.5" aria-label={urgent.length ? `${urgent.length} clinical alert${urgent.length === 1 ? "" : "s"}` : "Patient notes"}>
+              <ul className="flex min-w-0 max-w-full flex-wrap items-center gap-1.5" aria-label={urgent.length ? `${urgent.length} clinical alert${urgent.length === 1 ? "" : "s"}` : "Patient notes"}>
                 {urgent.length > 0 && <AlertTriangle aria-hidden className="size-4 text-warning" strokeWidth={1.75} />}
                 {alerts.map((a) => (
-                  <li key={a.label}>
-                    <Pill tone={a.tone} dot>
+                  <li key={a.label} className="max-w-full">
+                    <Pill tone={a.tone} dot className="h-auto min-h-6 max-w-full py-0.5 whitespace-normal">
                       {a.label}
                     </Pill>
                   </li>

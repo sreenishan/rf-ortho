@@ -1,5 +1,5 @@
 import type { AccountStatus } from "@/generated/prisma/client";
-import { cn } from "@/lib/utils";
+import { Pill, type Tone } from "@/components/patterns/misc";
 
 export const STATUS_LABEL: Record<AccountStatus, string> = {
   PENDING_VERIFICATION: "Pending verification",
@@ -9,14 +9,18 @@ export const STATUS_LABEL: Record<AccountStatus, string> = {
   SUSPENDED: "Suspended",
 };
 
-const TONE: Record<AccountStatus, string> = {
-  PENDING_VERIFICATION: "bg-muted text-muted-foreground",
-  PENDING_APPROVAL: "bg-warning-subtle text-foreground",
-  APPROVED: "bg-brand/10 text-brand",
-  REJECTED: "bg-danger-subtle text-danger",
-  SUSPENDED: "bg-danger-subtle text-danger",
+const TONE: Record<AccountStatus, Tone> = {
+  PENDING_VERIFICATION: "neutral",
+  PENDING_APPROVAL: "warning",
+  APPROVED: "success",
+  REJECTED: "danger",
+  SUSPENDED: "danger",
 };
 
 export function StatusBadge({ status }: { status: AccountStatus }) {
-  return <span className={cn("inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium whitespace-nowrap", TONE[status])}>{STATUS_LABEL[status]}</span>;
+  return (
+    <Pill tone={TONE[status]} dot>
+      {STATUS_LABEL[status]}
+    </Pill>
+  );
 }

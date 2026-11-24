@@ -49,11 +49,11 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
       {value.length > 0 && (
-        <ul className="grid gap-2">
+        <ul className="divide-y overflow-hidden rounded-[10px] border">
           {value.map((d) => {
             const cls = formatClassification(d.classificationSystem, d.classificationCode);
             return (
-              <li key={d.icd10Code} className="flex flex-wrap items-center gap-2 rounded-[10px] border bg-card px-3 py-2">
+              <li key={d.icd10Code} className={cn("flex flex-wrap items-center gap-2 px-3 py-1.5", d.isPrimary ? "bg-brand-subtle/40" : "bg-card")}>
                 <button
                   type="button"
                   onClick={() => update(d.icd10Code, { isPrimary: true })}
@@ -62,10 +62,10 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                   className="-ml-1 flex size-9 items-center justify-center rounded-md hover:bg-muted coarse:size-11"
                   disabled={disabled}
                 >
-                  <Star className={cn("size-4", d.isPrimary ? "fill-warning text-warning" : "text-subtle-foreground")} />
+                  <Star className={cn("size-4", d.isPrimary ? "fill-brand text-brand" : "text-subtle-foreground")} strokeWidth={1.75} />
                 </button>
-                <span className="font-mono text-sm text-brand">{d.icd10Code}</span>
-                <span className="min-w-0 flex-1">{d.icd10Label}</span>
+                <span className="num w-14 shrink-0 font-mono text-sm font-medium text-navy">{d.icd10Code}</span>
+                <span className="min-w-0 flex-1 font-medium">{d.icd10Label}</span>
                 {classifications.length > 0 && (
                   <button
                     type="button"
@@ -73,15 +73,15 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                     disabled={disabled}
                     className={cn(
                       "inline-flex h-9 items-center gap-1.5 rounded-full border px-3 text-sm font-medium coarse:h-10",
-                      cls ? "border-brand/50 bg-brand-subtle text-brand" : "border-dashed text-muted-foreground hover:bg-muted",
+                      cls ? "border-brand/50 bg-brand-subtle text-brand" : "border-dashed border-border-strong text-muted-foreground hover:bg-muted hover:text-foreground",
                     )}
                   >
-                    <Layers className="size-3.5" /> {cls ?? "Classify"}
+                    <Layers className="size-3.5" strokeWidth={1.75} aria-hidden /> {cls ?? "Classify"}
                   </button>
                 )}
                 {!disabled && (
                   <button type="button" onClick={() => remove(d.icd10Code)} aria-label={`Remove ${d.icd10Label}`} className="flex size-9 items-center justify-center rounded-md text-muted-foreground hover:bg-muted coarse:size-11">
-                    <X className="size-4" />
+                    <X className="size-4" strokeWidth={1.75} />
                   </button>
                 )}
               </li>
@@ -93,7 +93,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
       {!disabled && (
         <>
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
             <Input
               ref={ref}
               value={q}
@@ -122,7 +122,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                       onClick={() => add(r.code)}
                       className="flex min-h-11 w-full items-baseline gap-2 rounded-md px-3 py-2 text-left hover:bg-muted"
                     >
-                      <span className="w-14 shrink-0 font-mono text-sm text-brand">{r.code}</span>
+                      <span className="num w-14 shrink-0 font-mono text-sm font-medium text-navy">{r.code}</span>
                       <span>{r.label}</span>
                     </button>
                   </li>
@@ -137,10 +137,10 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                   key={c}
                   type="button"
                   onClick={() => add(c)}
-                  className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border bg-card px-3 text-sm hover:bg-muted coarse:h-10"
+                  className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors duration-150 hover:border-border-strong hover:bg-muted coarse:h-10"
                   title={ICD_BY_CODE[c].label}
                 >
-                  <span className="font-mono text-caption text-brand">{c}</span>
+                  <span className="num font-mono text-caption font-medium text-navy">{c}</span>
                   <span className="truncate">{ICD_BY_CODE[c].label}</span>
                 </button>
               ))}

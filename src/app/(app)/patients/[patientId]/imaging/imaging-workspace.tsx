@@ -17,7 +17,8 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip
 import { ResponsiveDialog } from "@/components/patterns/responsive-dialog";
 import { ChipGroup } from "@/components/patterns/chip-group";
 import { Field } from "@/components/patterns/field";
-import { EmptyState, Pill, SEX_SHORT } from "@/components/patterns/misc";
+import { EmptyState, SEX_SHORT } from "@/components/patterns/misc";
+import { PatientBanner } from "@/components/patient/patient-banner";
 import { ZoomPane, IDENTITY, type Transform } from "@/components/imaging/zoom-pane";
 import { UploadDialog } from "@/components/imaging/upload-dialog";
 import { AnnotationLayer } from "@/components/imaging/annotation-layer";
@@ -158,30 +159,44 @@ export function ImagingWorkspace({
 
   return (
     <div className="pb-20 md:pb-0">
-      <div className="mb-4 flex flex-wrap items-center gap-3">
-        <Link href={`/patients/${data.patient.id}`} className="flex min-h-11 items-center gap-1 text-muted-foreground hover:text-foreground">
-          <ChevronLeft className="size-5" />
-          <span className="font-semibold text-foreground">{data.patient.name}</span>
-          <span className="num text-sm">{data.patient.age ?? "—"}{SEX_SHORT[data.patient.sex]} · {data.patient.uhid}</span>
+      <div className="mb-4 flex items-center gap-2">
+        <Link
+          href={`/patients/${data.patient.id}`}
+          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
+        >
+          <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
+          <span className="sr-only">{data.patient.name}, back to profile</span>
         </Link>
-        <div className="ml-auto flex items-center gap-2">
-          {prePost && (
-            <Button variant="outline" size="sm" onClick={() => setSlots(prePost.map((s) => ({ studyId: s.id, fileIdx: 0 })))}>
-              Pre-op vs latest
-            </Button>
-          )}
-          {canEdit && (
-            <Button size="sm" onClick={() => setUploadOpen(true)}>
-              <Plus /> Add imaging
-            </Button>
-          )}
-        </div>
+        <PatientBanner
+          compact
+          className="min-w-0 flex-1"
+          name={data.patient.name}
+          ageSex={`${data.patient.age ?? "—"} ${SEX_SHORT[data.patient.sex] ?? ""}`.trim()}
+          uhid={data.patient.uhid}
+          meta={data.studies.length ? [`${data.studies.length} ${data.studies.length === 1 ? "study" : "studies"}`] : undefined}
+          actions={
+            prePost || canEdit ? (
+              <>
+                {prePost && (
+                  <Button variant="outline" size="sm" onClick={() => setSlots(prePost.map((s) => ({ studyId: s.id, fileIdx: 0 })))}>
+                    Pre-op vs latest
+                  </Button>
+                )}
+                {canEdit && (
+                  <Button size="sm" onClick={() => setUploadOpen(true)}>
+                    <Plus strokeWidth={1.75} /> Add imaging
+                  </Button>
+                )}
+              </>
+            ) : undefined
+          }
+        />
       </div>
 
       {data.studies.length === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <div className="surface">
           <EmptyState icon={Images} title="No imaging yet">
-            Photograph an X-ray film or upload JPEG / PDF reports. {canEdit && <Button size="sm" className="mt-3" onClick={() => setUploadOpen(true)}><Plus /> Add imaging</Button>}
+            Photograph an X-ray film or upload JPEG / PDF reports. {canEdit && <Button size="sm" className="mt-3" onClick={() => setUploadOpen(true)}><Plus strokeWidth={1.75} /> Add imaging</Button>}
           </EmptyState>
         </div>
       ) : (
@@ -215,13 +230,13 @@ export function ImagingWorkspace({
               onShowAnn={() => setShowAnn((v) => !v)}
             />
             {tool && (
-              <p className="mb-2 flex flex-wrap items-center gap-2 rounded-lg bg-brand-subtle px-3 py-2 text-sm text-brand" role="status">
+              <p className="mb-2 flex flex-wrap items-center gap-2 rounded-[10px] border border-brand/30 bg-brand-subtle px-3 py-1.5 text-sm text-brand" role="status">
                 <b>{TOOL_LABEL[tool]}:</b> {TOOL_HINT[tool]} Pinch or use the zoom buttons to zoom.
                 <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setTool(null)}>Done</Button>
               </p>
             )}
             {activeSlots.length === 0 ? (
-              <div className="flex h-64 items-center justify-center rounded-xl border bg-card text-muted-foreground">
+              <div className="surface flex h-64 items-center justify-center px-4 text-center text-muted-foreground">
                 Tap images below to view and compare
               </div>
             ) : (
@@ -231,20 +246,20 @@ export function ImagingWorkspace({
                   const imgs = s.files.filter((f) => f.mime.startsWith("image/"));
                   const f = imgs[slot.fileIdx] ?? imgs[0];
                   return (
-                    <figure key={slot.studyId} className="m-0 min-w-0 overflow-hidden rounded-xl border bg-black">
-                      <figcaption className="flex items-center gap-2 bg-card px-3 py-2 text-sm">
+                    <figure key={slot.studyId} className="m-0 min-w-0 overflow-hidden rounded-xl border bg-black shadow-card">
+                      <figcaption className="flex min-h-11 items-center gap-2 border-b bg-card px-3 py-1.5 text-sm">
                         <span className="num font-semibold">{dayFmt.format(new Date(`${s.takenOn}T00:00:00Z`))}</span>
                         <span className="truncate text-muted-foreground">
                           {REGION_LABEL[s.region]} {SIDE_SHORT[s.side]}{s.view ? ` · ${s.view}` : ""}
                         </span>
-                        {s.phase !== "OTHER" && <Pill tone="brand">{PHASE_LABEL[s.phase]}</Pill>}
+                        {s.phase !== "OTHER" && <PhaseTag>{PHASE_LABEL[s.phase]}</PhaseTag>}
                         <button
                           type="button"
                           onClick={() => setSlots((cur) => cur.filter((x) => x.studyId !== s.id))}
-                          className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted coarse:size-11"
+                          className="ml-auto flex size-8 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
                           aria-label="Close this image"
                         >
-                          <X className="size-4" />
+                          <X className="size-4" strokeWidth={1.75} />
                         </button>
                       </figcaption>
                       <ZoomPane
@@ -297,13 +312,13 @@ export function ImagingWorkspace({
                         onDelete={canEdit ? (id) => removeAnnotation(s.id, id) : undefined}
                       />
                       {imgs.length > 1 && (
-                        <div className="flex gap-1 bg-card p-1.5">
+                        <div className="flex gap-1 border-t bg-card p-1.5">
                           {imgs.map((_, i) => (
                             <button
                               key={i}
                               type="button"
                               onClick={() => setSlots((cur) => cur.map((x) => (x.studyId === s.id ? { ...x, fileIdx: i } : x)))}
-                              className={cn("num h-8 min-w-8 rounded-md px-2 text-sm", i === slot.fileIdx ? "bg-brand text-brand-foreground" : "bg-muted")}
+                              className={cn("num h-8 min-w-8 rounded-md px-2 text-sm font-medium coarse:h-10 coarse:min-w-10", i === slot.fileIdx ? "bg-brand text-brand-foreground" : "bg-muted text-muted-foreground hover:text-foreground")}
                             >
                               {i + 1}
                             </button>
@@ -344,22 +359,27 @@ export function ImagingWorkspace({
                             onClick={() => toggle(s)}
                             aria-pressed={sel >= 0}
                             className={cn(
-                              "block w-full overflow-hidden rounded-lg border-2 text-left transition-colors",
-                              sel >= 0 ? "border-brand" : "border-transparent hover:border-border-strong",
+                              "block w-full overflow-hidden rounded-[10px] border bg-card text-left shadow-card transition-colors duration-150",
+                              sel >= 0 ? "border-brand ring-2 ring-brand" : "border-border hover:border-border-strong",
                             )}
                           >
                             {img ? (
                               // eslint-disable-next-line @next/next/no-img-element -- private signed thumbnail
                               <img src={img.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full bg-black object-cover" />
                             ) : (
-                              <span className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-muted text-sm text-muted-foreground">
-                                <FileText className="size-6 text-danger" /> PDF
+                              <span className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-surface-sunken text-sm font-medium text-muted-foreground">
+                                <FileText className="size-6" strokeWidth={1.75} aria-hidden /> PDF
                               </span>
                             )}
-                            <span className="block truncate bg-card px-1.5 py-1 text-caption">
-                              {SIDE_SHORT[s.side] && <b>{SIDE_SHORT[s.side]} </b>}
-                              {s.phase !== "OTHER" ? PHASE_LABEL[s.phase] : s.view ?? MODALITY_LABEL[s.modality]}
-                              <span className="sr-only">{`, ${MODALITY_LABEL[s.modality]} ${REGION_LABEL[s.region]}${s.view ? ` ${s.view}` : ""}`}</span>
+                            <span className="block border-t px-2 py-1.5 leading-tight">
+                              <span className="block truncate text-caption font-medium text-foreground">
+                                {SIDE_SHORT[s.side] && <b className="font-semibold text-navy">{SIDE_SHORT[s.side]} </b>}
+                                {s.phase !== "OTHER" ? PHASE_LABEL[s.phase] : s.view ?? MODALITY_LABEL[s.modality]}
+                                <span className="sr-only">{`, ${MODALITY_LABEL[s.modality]} ${REGION_LABEL[s.region]}${s.view ? ` ${s.view}` : ""}`}</span>
+                              </span>
+                              <span aria-hidden className="mt-0.5 block truncate text-caption text-subtle-foreground">
+                                {REGION_LABEL[s.region]}{s.phase !== "OTHER" && s.view ? ` · ${s.view}` : ""}
+                              </span>
                             </span>
                           </button>
                           {sel >= 0 && (
@@ -372,10 +392,10 @@ export function ImagingWorkspace({
                               <DropdownMenuTrigger asChild>
                                 <button
                                   type="button"
-                                  className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/55 text-white coarse:size-10"
+                                  className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75 coarse:size-10"
                                   aria-label="Image options"
                                 >
-                                  <MoreVertical className="size-4" />
+                                  <MoreVertical className="size-4" strokeWidth={1.75} />
                                 </button>
                               </DropdownMenuTrigger>
                               <DropdownMenuContent align="end">
@@ -427,7 +447,17 @@ function Tool({ label, onClick, active, children }: { label: string; onClick: ()
   return (
     <Tooltip>
       <TooltipTrigger asChild>
-        <Button variant={active ? "secondary" : "ghost"} size="icon-sm" onClick={onClick} aria-label={label} aria-pressed={active}>
+        <Button
+          variant="ghost"
+          size="icon-sm"
+          onClick={onClick}
+          aria-label={label}
+          aria-pressed={active}
+          className={cn(
+            "text-muted-foreground hover:bg-card hover:text-foreground [&_svg]:stroke-[1.75]",
+            active && "bg-brand-subtle text-brand shadow-pressed hover:bg-brand-subtle hover:text-brand",
+          )}
+        >
           {children}
         </Button>
       </TooltipTrigger>
@@ -445,15 +475,15 @@ function MeasurementList({ list, scale, selectedId, onSelect, onDelete }: {
 }) {
   if (!list.length) return null;
   return (
-    <ul className="flex flex-wrap gap-1.5 bg-card px-2 py-1.5" aria-label="Measurements">
+    <ul className="flex flex-wrap gap-1.5 border-t bg-card px-2 py-1.5" aria-label="Measurements">
       {list.map((a) => (
-        <li key={a.id} className={cn("flex items-center rounded-full border text-sm", a.id === selectedId ? "border-brand bg-brand-subtle text-brand" : "bg-card")}>
+        <li key={a.id} className={cn("flex items-center rounded-full border text-sm", a.id === selectedId ? "border-brand/50 bg-brand-subtle text-brand" : "border-border bg-card")}>
           <button type="button" className="num flex min-h-8 items-center gap-1 px-2.5 coarse:min-h-11" onClick={() => onSelect(a.id === selectedId ? null : a.id)} aria-pressed={a.id === selectedId}>
             <span className="text-muted-foreground">{KIND_NAME[a.kind]}</span> {measureLabel(a, scale)}
           </button>
           {onDelete && (
             <button type="button" className="flex size-8 items-center justify-center rounded-full text-muted-foreground hover:text-foreground coarse:size-11" aria-label={`Delete ${KIND_NAME[a.kind].toLowerCase()} ${measureLabel(a, scale)}`} onClick={() => onDelete(a.id)}>
-              <X className="size-3.5" />
+              <X className="size-3.5" strokeWidth={1.75} />
             </button>
           )}
         </li>
@@ -468,33 +498,51 @@ function Toolbar(p: {
   canMeasure: boolean; tool: AnnotationKind | null; onTool: (t: AnnotationKind | null) => void; showAnn: boolean; onShowAnn: () => void;
 }) {
   return (
-    <div className="mb-2 flex flex-wrap items-center gap-1 rounded-xl border bg-card px-2 py-1">
-      <Tool label="Zoom in" onClick={() => p.onZoom(1.25)}><ZoomIn /></Tool>
-      <Tool label="Zoom out" onClick={() => p.onZoom(0.8)}><ZoomOut /></Tool>
-      <Tool label="Reset view" onClick={p.onReset}><RotateCcw /></Tool>
-      {p.count > 1 && (
-        <Tool label={p.linked ? "Zoom linked across images" : "Zoom each image separately"} onClick={p.onLinked} active={p.linked}>
-          {p.linked ? <Link2 /> : <Link2Off />}
-        </Tool>
-      )}
-      <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-      <Tool label="Invert" onClick={p.onInvert} active={p.invert}><Contrast /></Tool>
-      <label className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground">
-        <Contrast className="size-4" aria-hidden />
-        <span className="sr-only">Contrast</span>
-        <input type="range" min={0.6} max={2.2} step={0.05} value={p.contrast} onChange={(e) => p.onContrast(Number(e.target.value))} className="h-10 w-20 accent-[var(--brand)] md:w-28" aria-label="Contrast" />
-      </label>
-      <label className="flex items-center gap-1.5 px-1 text-sm text-muted-foreground">
-        <SunMedium className="size-4" aria-hidden />
-        <input type="range" min={0.5} max={1.8} step={0.05} value={p.brightness} onChange={(e) => p.onBrightness(Number(e.target.value))} className="h-10 w-20 accent-[var(--brand)] md:w-28" aria-label="Brightness" />
-      </label>
-      <span className="mx-1 h-6 w-px bg-border" aria-hidden />
-      {p.canMeasure && (["line", "angle", "cobb", "calibration"] as const).map((k) => (
-        <Tool key={k} label={`Measure: ${TOOL_LABEL[k]}`} onClick={() => p.onTool(k)} active={p.tool === k}>{TOOL_ICON[k]}</Tool>
-      ))}
-      <Tool label={p.showAnn ? "Hide measurements" : "Show measurements"} onClick={p.onShowAnn} active={!p.showAnn}>{p.showAnn ? <Eye /> : <EyeOff />}</Tool>
+    <div className="surface mb-2 flex items-center gap-1.5 p-1.5 max-md:scrollbar-none max-md:overflow-x-auto md:flex-wrap">
+      <ToolGroup label="View">
+        <Tool label="Zoom in" onClick={() => p.onZoom(1.25)}><ZoomIn /></Tool>
+        <Tool label="Zoom out" onClick={() => p.onZoom(0.8)}><ZoomOut /></Tool>
+        <Tool label="Reset view" onClick={p.onReset}><RotateCcw /></Tool>
+        {p.count > 1 && (
+          <Tool label={p.linked ? "Zoom linked across images" : "Zoom each image separately"} onClick={p.onLinked} active={p.linked}>
+            {p.linked ? <Link2 /> : <Link2Off />}
+          </Tool>
+        )}
+      </ToolGroup>
+      <ToolGroup label="Image adjustments">
+        <Tool label="Invert" onClick={p.onInvert} active={p.invert}><Contrast /></Tool>
+        <label className="flex items-center gap-1.5 px-1.5 text-sm text-muted-foreground">
+          <Contrast className="size-4" strokeWidth={1.75} aria-hidden />
+          <span className="sr-only">Contrast</span>
+          <input type="range" min={0.6} max={2.2} step={0.05} value={p.contrast} onChange={(e) => p.onContrast(Number(e.target.value))} className="h-9 w-20 accent-[var(--brand)] coarse:h-11 md:w-28" aria-label="Contrast" />
+        </label>
+        <label className="flex items-center gap-1.5 px-1.5 text-sm text-muted-foreground">
+          <SunMedium className="size-4" strokeWidth={1.75} aria-hidden />
+          <input type="range" min={0.5} max={1.8} step={0.05} value={p.brightness} onChange={(e) => p.onBrightness(Number(e.target.value))} className="h-9 w-20 accent-[var(--brand)] coarse:h-11 md:w-28" aria-label="Brightness" />
+        </label>
+      </ToolGroup>
+      <ToolGroup label="Measure">
+        {p.canMeasure && (["line", "angle", "cobb", "calibration"] as const).map((k) => (
+          <Tool key={k} label={`Measure: ${TOOL_LABEL[k]}`} onClick={() => p.onTool(k)} active={p.tool === k}>{TOOL_ICON[k]}</Tool>
+        ))}
+        <Tool label={p.showAnn ? "Hide measurements" : "Show measurements"} onClick={p.onShowAnn} active={!p.showAnn}>{p.showAnn ? <Eye /> : <EyeOff />}</Tool>
+      </ToolGroup>
     </div>
   );
+}
+
+/** A cluster of related toolbar buttons in a sunken well, so each group reads as one control. */
+function ToolGroup({ label, children }: { label: string; children: React.ReactNode }) {
+  return (
+    <div role="group" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 md:flex-wrap">
+      {children}
+    </div>
+  );
+}
+
+/** Surgical stage of a film (Pre-op, Post-op, 6 weeks...): an identity label, not a status. */
+function PhaseTag({ children }: { children: React.ReactNode }) {
+  return <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-navy-subtle px-2.5 text-caption font-medium whitespace-nowrap text-navy">{children}</span>;
 }
 
 const PHASES = (["OTHER", "PRE_OP", "POST_OP", "WEEK_6", "MONTH_3", "MONTH_6", "YEAR_1"] as const).map((v) => ({

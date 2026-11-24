@@ -57,10 +57,10 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
       defaultOpen={!notStarted}
       action={
         <span className="flex items-center gap-2">
-          {signed ? <Pill tone="success"><Lock className="size-3" /> Signed</Pill> : status === "saving" ? (
+          {signed ? <Pill tone="success"><Lock className="size-3" strokeWidth={1.75} /> Signed</Pill> : status === "saving" ? (
             <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground"><Loader2 className="size-3.5 animate-spin" /> Saving…</span>
           ) : data.opNote || status === "saved" ? (
-            <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground"><Cloud className="size-3.5" /> Saved</span>
+            <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground"><Cloud className="size-3.5" strokeWidth={1.75} /> Saved</span>
           ) : null}
         </span>
       }
@@ -68,7 +68,7 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
       bodyClassName="p-4 md:p-5"
     >
       {notStarted && !data.opNote && (
-        <p className="mb-4 rounded-[10px] bg-muted/60 px-3 py-2 text-sm text-muted-foreground">
+        <p className="mb-4 rounded-[10px] bg-surface-sunken px-3 py-2 text-sm text-muted-foreground">
           Usually written on the day of surgery. Fields are ready whenever you are.
         </p>
       )}
@@ -126,9 +126,9 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
           />
         </div>
       </fieldset>
-      <div className="mt-5 flex flex-wrap gap-2">
+      <div className="mt-5 flex flex-wrap gap-2 border-t pt-4">
         <Button variant="outline" asChild>
-          <a href={`/api/pdf/op-note/${data.id}`} target="_blank" rel="noopener"><FileText /> Op note PDF</a>
+          <a href={`/api/pdf/op-note/${data.id}`} target="_blank" rel="noopener"><FileText strokeWidth={1.75} /> Op note PDF</a>
         </Button>
         {isDoctor && !signed && (
           <Button onClick={() => sign(true)} disabled={busy}>
@@ -136,7 +136,7 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
           </Button>
         )}
         {isDoctor && signed && (
-          <Button variant="ghost" onClick={() => sign(false)} disabled={busy}><PenLine /> Amend</Button>
+          <Button variant="ghost" onClick={() => sign(false)} disabled={busy}><PenLine strokeWidth={1.75} /> Amend</Button>
         )}
       </div>
     </SectionCard>

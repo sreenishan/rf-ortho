@@ -94,7 +94,7 @@ export function AdviseSurgeryDialog({
         </div>
         <div className="flex flex-wrap gap-2">
           {ESTIMATES.map((e) => (
-            <button key={e} type="button" onClick={() => setEstimate(String(e))} className="num h-8 rounded-full border bg-card px-3 text-sm hover:bg-muted coarse:h-10">
+            <button key={e} type="button" onClick={() => setEstimate(String(e))} className="num h-8 rounded-full border border-border bg-card px-3 text-sm transition-colors duration-150 hover:border-border-strong hover:bg-muted coarse:h-10">
               {inr.format(e)}
             </button>
           ))}

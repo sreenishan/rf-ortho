@@ -107,13 +107,13 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                     if (card) requestMove(card, col.status);
                   }}
                   className={cn(
-                    "flex min-h-[60dvh] min-w-0 flex-col rounded-xl border bg-muted/40 transition-colors",
-                    dragOver === col.status && "border-brand bg-brand-subtle/50",
+                    "flex min-h-[60dvh] min-w-0 flex-col rounded-xl border border-transparent bg-surface-sunken transition-colors",
+                    dragOver === col.status && "border-brand bg-brand-subtle/60",
                   )}
                 >
-                  <header className="flex items-center justify-between px-3 py-2.5">
-                    <h2 className="font-semibold">{col.label}</h2>
-                    <span className="num rounded-full bg-card px-2 text-caption font-semibold text-muted-foreground">{items.length}</span>
+                  <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
+                    <h2 className="text-sm font-semibold tracking-tight">{col.label}</h2>
+                    <span className="num rounded-full bg-navy-subtle px-2 py-0.5 text-caption font-semibold text-navy">{items.length}</span>
                   </header>
                   <ul className="grid grid-cols-1 gap-2 px-2 pb-2">
                     {items.map((c) => (
@@ -128,7 +128,9 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                         <CaseCard card={c} onMove={canEdit ? (to) => requestMove(c, to) : undefined} />
                       </li>
                     ))}
-                    {items.length === 0 && <li className="px-2 py-6 text-center text-sm text-subtle-foreground">Drop a case here</li>}
+                    {items.length === 0 && (
+                      <li className="rounded-[10px] border border-dashed px-2 py-6 text-center text-sm text-subtle-foreground">Drop a case here</li>
+                    )}
                   </ul>
                 </section>
               );
@@ -149,11 +151,18 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                 onClick={() => setMobileCol(col.status)}
                 className={cn(
                   "flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 font-medium",
-                  mobileCol === col.status ? "border-brand bg-brand text-brand-foreground" : "bg-card",
+                  mobileCol === col.status ? "border-brand bg-brand text-brand-foreground" : "bg-card text-foreground",
                 )}
               >
                 {col.label}
-                <span className="num text-sm opacity-80">{byCol(col.status).length}</span>
+                <span
+                  className={cn(
+                    "num rounded-full px-1.5 text-caption font-semibold",
+                    mobileCol === col.status ? "bg-brand-foreground/20" : "bg-navy-subtle text-navy",
+                  )}
+                >
+                  {byCol(col.status).length}
+                </span>
               </button>
             ))}
           </div>
@@ -163,7 +172,7 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
               <li key={c.id}><CaseCard card={c} onMove={canEdit ? (to) => requestMove(c, to) : undefined} /></li>
             ))}
             {byCol(mobileCol).length === 0 && (
-              <li className="rounded-xl border bg-card"><EmptyState icon={Stethoscope} title={`No cases in ${SURGERY_STATUS_LABEL[mobileCol]}`} /></li>
+              <li className="surface"><EmptyState icon={Stethoscope} title={`No cases in ${SURGERY_STATUS_LABEL[mobileCol]}`} /></li>
             )}
           </ul>
           </div>
@@ -189,16 +198,16 @@ function CaseCard({ card: c, onMove }: { card: BoardCard; onMove?: (to: SurgeryS
   const progTone: Tone = c.checklist.pct === 100 ? "success" : c.checklist.pct >= 60 ? "warning" : "danger";
   const date = c.actualDate ?? c.plannedDate;
   return (
-    <article className="group relative rounded-[10px] border bg-card p-3 shadow-sm transition-shadow hover:shadow-float">
-      <Link href={`/surgeries/${c.id}`} className="block pr-8 after:absolute after:inset-0">
-        <p className="font-semibold leading-snug break-words">{c.patient.name}</p>
-        <p className="line-clamp-2 text-sm">
+    <article className="group relative rounded-[10px] border bg-card p-3 shadow-card transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-float focus-within:border-brand/40">
+      <Link href={`/surgeries/${c.id}`} className="block rounded-md pr-8 outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:ring-2 focus-visible:after:ring-ring">
+        <p className="leading-snug font-semibold break-words">{c.patient.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-sm text-foreground/90">
           <span className="num text-muted-foreground">{ageSex(c.patient.age, c.patient.sex)} · </span>
           {c.procedureName}{SIDE_SHORT[c.side] ? ` · ${SIDE_SHORT[c.side]}` : ""}
         </p>
-        <p className="mt-0.5 flex items-center gap-1 truncate text-sm text-muted-foreground">
-          <CalendarDays className="size-3.5 shrink-0" />
-          {date ? dayFmt.format(new Date(date)) : "Date not set"} · {c.hospital}
+        <p className="mt-1 flex items-center gap-1 truncate text-caption text-muted-foreground">
+          <CalendarDays className="size-3.5 shrink-0" strokeWidth={1.75} />
+          <span className="num">{date ? dayFmt.format(new Date(date)) : "Date not set"}</span> · {c.hospital}
         </p>
       </Link>
       {preop && (
@@ -207,20 +216,21 @@ function CaseCard({ card: c, onMove }: { card: BoardCard; onMove?: (to: SurgeryS
           <span className="num shrink-0 text-caption text-muted-foreground">{c.checklist.done}/{c.checklist.total}</span>
         </div>
       )}
-      <div className="mt-2 flex flex-wrap gap-1">
-        {c.consentSigned && <Pill tone="success"><FileSignature className="size-3" /> Consent</Pill>}
-        {c.implants > 0 && <Pill><Package className="size-3" /> {c.implants}</Pill>}
-        {c.opNoteSigned && <Pill tone="success"><Check className="size-3" /> Op note</Pill>}
+      <div className="mt-2 flex flex-wrap gap-1 empty:hidden">
+        {c.consentSigned && <Pill tone="success"><FileSignature className="size-3" strokeWidth={1.75} /> Consent</Pill>}
+        {c.implants > 0 && <Pill className="num"><Package className="size-3" strokeWidth={1.75} /> {c.implants}</Pill>}
+        {c.opNoteSigned && <Pill tone="success"><Check className="size-3" strokeWidth={1.75} /> Op note</Pill>}
         {c.nextFollowUp && (
-          <Pill tone={c.nextFollowUp.overdue ? "danger" : "brand"}>
+          <Pill tone={c.nextFollowUp.overdue ? "danger" : "brand"} dot className="num h-auto min-h-6 max-w-full py-0.5 whitespace-normal">
+            {c.nextFollowUp.overdue && "Overdue · "}
             {FOLLOW_UP_LABEL[c.nextFollowUp.kind]} · {dayFmt.format(new Date(c.nextFollowUp.dueOn))}
           </Pill>
         )}
       </div>
       {onMove && <DropdownMenu>
         <DropdownMenuTrigger asChild>
-          <Button variant="ghost" size="icon-sm" className="absolute top-1.5 right-1.5 z-10" aria-label={`Move ${c.patient.name}`}>
-            <ArrowRightLeft />
+          <Button variant="ghost" size="icon-sm" className="absolute top-1.5 right-1.5 z-10 text-muted-foreground hover:text-foreground" aria-label={`Move ${c.patient.name}`}>
+            <ArrowRightLeft strokeWidth={1.75} />
           </Button>
         </DropdownMenuTrigger>
         <DropdownMenuContent align="end" className="w-48">

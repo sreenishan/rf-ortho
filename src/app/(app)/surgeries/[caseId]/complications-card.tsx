@@ -44,7 +44,7 @@ export function ComplicationsCard({ caseId, list, surgeryDate, canEdit }: { case
     <SectionCard
       title="Complications"
       count={list.length || undefined}
-      action={canEdit ? <Button size="sm" variant="ghost" onClick={() => setOpen(true)}><Plus /> Record</Button> : undefined}
+      action={canEdit ? <Button size="sm" variant="ghost" onClick={() => setOpen(true)}><Plus strokeWidth={1.75} /> Record</Button> : undefined}
     >
       <div className="px-4 py-4 md:px-5">
         {list.length === 0 ? (
@@ -52,19 +52,19 @@ export function ComplicationsCard({ caseId, list, surgeryDate, canEdit }: { case
         ) : (
           <ul className="grid gap-2" aria-label="Recorded complications">
             {list.map((c) => (
-              <li key={c.id} className="flex items-start gap-2 rounded-[10px] border px-3 py-2">
+              <li key={c.id} className="flex items-start gap-2 rounded-[10px] border bg-card px-3 py-2.5">
                 <div className="min-w-0 flex-1">
-                  <p className="flex flex-wrap items-center gap-2 font-medium">
+                  <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {COMPLICATION_LABEL[c.type]}
-                    <Pill tone={c.severity === "major" ? "danger" : "warning"}>{c.severity === "major" ? "Major" : "Minor"}</Pill>
+                    <Pill tone={c.severity === "major" ? "danger" : "warning"} dot>{c.severity === "major" ? "Major" : "Minor"}</Pill>
                   </p>
-                  <p className="text-sm text-muted-foreground">
+                  <p className="num mt-0.5 text-caption text-muted-foreground">
                     {day.format(new Date(`${c.on}T00:00:00Z`))}{c.note ? ` · ${c.note}` : ""} · {c.by}
                   </p>
                 </div>
                 {canEdit && (
                   <Button variant="ghost" size="icon-sm" aria-label={`Remove ${COMPLICATION_LABEL[c.type]}`} onClick={() => remove(c)}>
-                    <X />
+                    <X strokeWidth={1.75} />
                   </Button>
                 )}
               </li>

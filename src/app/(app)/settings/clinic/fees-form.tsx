@@ -46,7 +46,7 @@ export function FeesForm({ initial, canEdit }: { initial: FeeItem[]; canEdit: bo
                 />
               </div>
               <Button variant="ghost" size="icon" aria-label={`Remove fee ${i + 1}`} onClick={() => setItems(items.filter((x) => x.key !== f.key))}>
-                <X />
+                <X strokeWidth={1.75} />
               </Button>
             </li>
           ))}
@@ -54,7 +54,7 @@ export function FeesForm({ initial, canEdit }: { initial: FeeItem[]; canEdit: bo
         {canEdit && (
           <div className="flex flex-wrap items-center gap-2">
             <Button variant="ghost" size="sm" disabled={items.length >= 12} onClick={() => setItems([...items, { label: "", amountInr: 0, key: Math.max(0, ...items.map((x) => x.key)) + 1 }])}>
-              <Plus /> Add fee
+              <Plus strokeWidth={1.75} /> Add fee
             </Button>
             <span className="flex-1" />
             {error && <span className="text-sm text-danger" role="alert">{error}</span>}

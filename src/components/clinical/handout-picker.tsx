@@ -60,15 +60,15 @@ export function HandoutPicker({
                 type="button"
                 onClick={() => add(p.id)}
                 disabled={value.length >= 4}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border bg-card px-3.5 text-[0.9375rem] font-medium hover:border-border-strong hover:bg-muted disabled:opacity-50 coarse:h-11"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.9375rem] font-medium transition-colors duration-150 hover:border-border-strong hover:bg-muted disabled:opacity-50 coarse:h-11"
               >
-                {suggestedIds.has(p.id) && <Sparkles className="size-3.5 text-brand" aria-label="Suggested" />}
+                {suggestedIds.has(p.id) && <Sparkles className="size-3.5 text-brand" strokeWidth={1.75} aria-label="Suggested" />}
                 {p.title.en}
               </button>
             ))}
             {!showAll && offer.length === 0 && <span className="text-sm text-muted-foreground">No suggestion for these diagnoses.</span>}
             <Button variant="ghost" size="sm" onClick={() => setShowAll((s) => !s)} aria-expanded={showAll}>
-              <ChevronDown className={cn("transition-transform", showAll && "rotate-180")} /> {showAll ? "Suggested only" : "All handouts"}
+              <ChevronDown strokeWidth={1.75} className={cn("transition-transform", showAll && "rotate-180")} /> {showAll ? "Suggested only" : "All handouts"}
             </Button>
           </div>
         </div>
@@ -78,16 +78,16 @@ export function HandoutPicker({
         const p = PROTOCOL_BY_ID[h.protocolId];
         if (!p) return null;
         return (
-          <section key={h.protocolId} aria-label={`${p.title.en} handout`} className="min-w-0 rounded-[10px] border">
-            <header className="flex items-start gap-2 border-b px-3 py-2">
-              <Dumbbell className="mt-0.5 size-4 shrink-0 text-brand" />
+          <section key={h.protocolId} aria-label={`${p.title.en} handout`} className="min-w-0 overflow-hidden rounded-[10px] border">
+            <header className="flex items-start gap-2 border-b bg-surface-sunken px-3 py-2">
+              <Dumbbell className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} aria-hidden />
               <div className="min-w-0 flex-1">
                 <p className="font-medium">{p.title.en}</p>
-                <p className="text-sm text-muted-foreground">{h.exercises.length} of {p.exercises.length} exercises</p>
+                <p className="num text-sm text-muted-foreground">{h.exercises.length} of {p.exercises.length} exercises</p>
               </div>
               {!disabled && (
                 <Button variant="ghost" size="icon-sm" aria-label={`Remove ${p.title.en} handout`} onClick={() => remove(h.protocolId)}>
-                  <X />
+                  <X strokeWidth={1.75} />
                 </Button>
               )}
             </header>
@@ -103,7 +103,7 @@ export function HandoutPicker({
                       aria-checked={on}
                       disabled={disabled}
                       onClick={() => toggle(h.protocolId, id)}
-                      className={cn("flex w-full items-center gap-3 px-3 py-2 text-left transition-opacity", !on && "opacity-60")}
+                      className={cn("flex w-full items-center gap-3 px-3 py-2 text-left transition-[opacity,background-color] hover:bg-muted/60", !on && "opacity-60")}
                     >
                       <span
                         className={cn("block shrink-0 overflow-hidden rounded-md [&_svg]:block [&_svg]:h-auto [&_svg]:w-full", e.frames.length === 1 ? "w-14" : "w-28")}
@@ -115,7 +115,7 @@ export function HandoutPicker({
                         <span className="block text-sm font-medium">{e.name.en}</span>
                         <span className="block text-sm text-muted-foreground">{e.dose.en}</span>
                       </span>
-                      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded border", on ? "border-brand bg-brand text-brand-foreground" : "border-border-strong")}>
+                      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px] border", on ? "border-brand bg-brand text-brand-foreground" : "border-border-strong bg-card")}>
                         {on && <Check className="size-3.5" strokeWidth={3} />}
                       </span>
                     </button>
@@ -132,7 +132,7 @@ export function HandoutPicker({
           <span>Prints after the prescription, in the patient’s language, and goes with it on WhatsApp.</span>
           {onPrintExercises && (
             <Button variant="ghost" size="sm" onClick={onPrintExercises}>
-              <Printer /> Print exercises only
+              <Printer strokeWidth={1.75} /> Print exercises only
             </Button>
           )}
         </p>

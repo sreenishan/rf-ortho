@@ -43,21 +43,21 @@ export function Timeline({ events, patientId }: { events: TimelineEvent[]; patie
   return (
     <section aria-label="Patient timeline" className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-semibold">Timeline</h2>
+        <h2 className="text-lg font-semibold tracking-tight md:text-xl">Timeline</h2>
         <ChipGroup options={FILTERS} value={filter} onChange={(v) => setFilter(v ?? "all")} size="sm" aria-label="Filter timeline" />
       </div>
       {groups.length === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <div className="surface">
           <EmptyState icon={Activity} title="Nothing here yet">The first consult will appear here.</EmptyState>
         </div>
       ) : (
-        <ol className="grid gap-6">
+        <ol className="grid gap-5">
           {groups.map(([month, items]) => (
             <li key={month}>
-              <h3 className="eyebrow mb-3">{month}</h3>
-              <ol className="relative grid gap-3 before:absolute before:top-2 before:bottom-2 before:left-[19px] before:w-px before:bg-border">
+              <h3 className="eyebrow mb-2.5">{month}</h3>
+              <ol className="relative grid gap-2.5 before:absolute before:top-2 before:bottom-2 before:left-[17px] before:w-px before:bg-border">
                 {items.map((e) => (
-                  <li key={`${e.type}-${e.id}`} className="relative grid grid-cols-[40px_minmax(0,1fr)] gap-3">
+                  <li key={`${e.type}-${e.id}`} className="relative grid grid-cols-[36px_minmax(0,1fr)] gap-3">
                     <DateDot event={e} />
                     <EventCard event={e} patientId={patientId} />
                   </li>
@@ -77,13 +77,17 @@ function DateDot({ event }: { event: TimelineEvent }) {
   const Icon = ICON[event.type];
   const d = new Date(event.at);
   const tone =
-    event.type === "surgery" ? "bg-brand text-brand-foreground" : event.type === "imaging" ? "bg-card text-foreground border" : "bg-card text-brand border";
+    event.type === "surgery"
+      ? "border-brand/30 bg-brand-subtle text-brand"
+      : event.type === "imaging"
+        ? "bg-card text-navy"
+        : "bg-card text-brand";
   return (
     <div className="flex flex-col items-center gap-1 pt-1">
-      <span className={cn("relative z-10 flex size-10 items-center justify-center rounded-full", tone)}>
-        <Icon className="size-[18px]" />
+      <span className={cn("relative z-10 flex size-9 items-center justify-center rounded-full border", tone)}>
+        <Icon className="size-4" strokeWidth={1.75} aria-hidden />
       </span>
-      <span className="num text-center text-caption leading-tight text-subtle-foreground">
+      <span className="num text-center text-caption leading-tight font-medium text-muted-foreground">
         {dayFmt.format(d)}
         <br />
         {monFmt.format(d)}
@@ -93,7 +97,7 @@ function DateDot({ event }: { event: TimelineEvent }) {
 }
 
 function Card({ href, children, className }: { href?: string; children: React.ReactNode; className?: string }) {
-  const cls = cn("block min-w-0 rounded-xl border bg-card p-4 transition-colors", href && "hover:border-border-strong", className);
+  const cls = cn("surface block min-w-0 p-4 transition-colors", href && "hover:border-border-strong hover:bg-muted/30", className);
   return href ? <Link href={href} className={cls}>{children}</Link> : <div className={cls}>{children}</div>;
 }
 
@@ -111,14 +115,14 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
               {e.side && SIDE_SHORT[e.side] ? ` · ${SIDE_SHORT[e.side]}` : ""}
             </span>
             {e.complaint && <span className="text-muted-foreground">— {e.complaint}</span>}
-            {e.status === "DRAFT" && <Pill tone="warning">Draft</Pill>}
+            {e.status === "DRAFT" && <Pill tone="warning" dot>Draft</Pill>}
             <span className="ml-auto text-sm text-subtle-foreground">{e.doctorName}</span>
           </div>
           {e.diagnoses.length > 0 && (
             <ul className="mt-2 grid gap-1">
               {e.diagnoses.map((dx) => (
                 <li key={dx.code} className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="font-mono text-sm text-brand">{dx.code}</span>
+                  <span className="num text-sm font-semibold text-navy">{dx.code}</span>
                   <span>{dx.label}</span>
                   {dx.classification && <Pill tone="brand">{dx.classification}</Pill>}
                 </li>
@@ -131,7 +135,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
                 <span
                   key={`${f.label}-${i}`}
                   className={cn(
-                    "rounded-md px-2 py-1 text-sm",
+                    "rounded-md px-2 py-0.5 text-sm",
                     f.abnormal ? "bg-warning-subtle text-warning" : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -145,7 +149,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
           )}
           {(e.rxCount > 0 || e.advice) && (
             <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">
-              {e.rxCount > 0 && <span className="font-medium text-foreground">Rx {e.rxCount} items. </span>}
+              {e.rxCount > 0 && <span className="font-medium text-foreground">Rx <span className="num">{e.rxCount}</span> items. </span>}
               {e.advice}
             </p>
           )}
@@ -171,10 +175,10 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
                   src={t.url}
                   alt={`${REGION_LABEL[e.region]} ${e.view ?? ""} image ${i + 1}`}
                   loading="lazy"
-                  className="h-24 w-20 shrink-0 rounded-lg bg-black object-cover"
+                  className="h-20 w-16 shrink-0 rounded-lg bg-black object-cover"
                 />
               ) : (
-                <span key={i} className="flex h-24 w-20 shrink-0 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">PDF</span>
+                <span key={i} className="flex h-20 w-16 shrink-0 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">PDF</span>
               ),
             )}
           </div>
@@ -183,9 +187,9 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
     case "surgery": {
       const tone: Tone = e.event === "done" ? "success" : "brand";
       return (
-        <Card href={`/surgeries/${e.id.replace(/-(adv|done)$/, "")}`} className={e.event === "done" ? "border-success/30" : "border-brand/30"}>
+        <Card href={`/surgeries/${e.id.replace(/-(adv|done)$/, "")}`} className="py-3">
           <div className="flex flex-wrap items-center gap-2">
-            <Pill tone={tone}>{e.event === "done" ? "Surgery done" : "Surgery advised"}</Pill>
+            <Pill tone={tone} dot>{e.event === "done" ? "Surgery done" : "Surgery advised"}</Pill>
             <span className="font-semibold">{e.procedureName}</span>
             {SIDE_SHORT[e.side] && <span className="text-muted-foreground">· {SIDE_SHORT[e.side]}</span>}
           </div>
@@ -202,7 +206,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-medium">{FOLLOW_UP_LABEL[e.kind]} follow-up</span>
             <span className="text-sm text-muted-foreground">· {e.procedureName}</span>
-            <Pill tone={tone} className="ml-auto">{e.status === "DONE" ? "Seen" : e.status === "MISSED" ? "Missed" : "Due"}</Pill>
+            <Pill tone={tone} dot className="ml-auto">{e.status === "DONE" ? "Seen" : e.status === "MISSED" ? "Missed" : "Due"}</Pill>
           </div>
         </Card>
       );

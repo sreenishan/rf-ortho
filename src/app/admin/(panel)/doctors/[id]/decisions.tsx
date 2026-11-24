@@ -38,8 +38,8 @@ export function DoctorDecisions({ userId, status, username }: { userId: string; 
     });
 
   return (
-    <section className="rounded-2xl border bg-card p-5">
-      <h2 className="font-semibold">Decision</h2>
+    <section className="surface p-4 md:p-5">
+      <h2 className="text-base font-semibold tracking-tight md:text-[1.0625rem]">Decision</h2>
       {status === "PENDING_VERIFICATION" && <p className="mt-1 text-sm text-muted-foreground">Waiting for the doctor to confirm their email. You can approve after that.</p>}
       {askReason && (
         <div className="mt-3 grid gap-2">
@@ -70,7 +70,7 @@ export function DoctorDecisions({ userId, status, username }: { userId: string; 
             Change
           </Button>
         </div>
-        <p className="text-xs text-muted-foreground">Only admins can change a doctor’s username. Tell the doctor the new one.</p>
+        <p className="text-caption text-subtle-foreground">Only admins can change a doctor’s username. Tell the doctor the new one.</p>
       </form>
     </section>
   );

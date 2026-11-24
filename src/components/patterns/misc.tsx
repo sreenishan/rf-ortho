@@ -63,7 +63,7 @@ export function EmptyState({ icon: Icon, title, children, className }: { icon?: 
     <div className={cn("flex flex-col items-center justify-center px-6 py-10 text-center", className)}>
       {Icon && (
         <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <Icon className="size-5" />
+          <Icon className="size-5" strokeWidth={1.75} />
         </span>
       )}
       <p className="font-medium">{title}</p>

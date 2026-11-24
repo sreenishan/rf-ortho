@@ -109,9 +109,9 @@ function SurgeryItem({ s, today }: { s: SurgeryRow; today: number }) {
   const tone: Tone = s.checklist.pct === 100 ? "success" : s.checklist.pct >= 60 ? "warning" : "danger";
   return (
     <li>
-      <Link href={`/surgeries/${s.id}`} className="flex gap-3 px-4 py-3 hover:bg-muted/50 md:px-5">
+      <Link href={`/surgeries/${s.id}`} className="flex gap-3 px-4 py-2.5 hover:bg-muted/50 md:px-5">
         <div className="w-14 shrink-0 text-center">
-          <div className={isToday ? "text-sm font-semibold text-brand" : "text-sm font-medium"}>
+          <div className={isToday ? "num text-sm font-semibold text-brand" : "num text-sm font-medium"}>
             {s.plannedDate ? relativeDays(new Date(s.plannedDate)) : "TBD"}
           </div>
           {s.plannedDate && !isToday && <div className="num text-caption text-subtle-foreground">{formatDayShort(new Date(s.plannedDate))}</div>}
@@ -139,7 +139,7 @@ function FollowUpItem({ f, today }: { f: FollowUpRow; today: number }) {
   const tone: Tone = due < today ? "danger" : due === today ? "warning" : "neutral";
   return (
     <li>
-      <Link href={`/surgeries/${f.caseId}`} className="flex items-center gap-3 px-4 py-3 hover:bg-muted/50 md:px-5">
+      <Link href={`/surgeries/${f.caseId}`} className="flex min-h-14 items-center gap-3 px-4 py-2.5 hover:bg-muted/50 md:px-5">
         <div className="min-w-0 flex-1">
           <div className="truncate font-semibold">{f.patient.name}</div>
           <div className="truncate text-sm text-muted-foreground">
@@ -147,7 +147,7 @@ function FollowUpItem({ f, today }: { f: FollowUpRow; today: number }) {
           </div>
         </div>
         <div className="flex shrink-0 flex-col items-end gap-1">
-          <Pill tone={tone}>{due < today ? `Overdue · ${formatDayShort(new Date(f.dueOn))}` : relativeDays(new Date(f.dueOn))}</Pill>
+          <Pill tone={tone} dot>{due < today ? `Overdue · ${formatDayShort(new Date(f.dueOn))}` : relativeDays(new Date(f.dueOn))}</Pill>
           {f.status === "REMINDED" && <span className="text-caption text-subtle-foreground">Reminder sent</span>}
         </div>
       </Link>
@@ -161,7 +161,7 @@ function PreOpList({ rows }: { rows: SurgeryRow[] }) {
     <ul className="divide-y">
       {rows.map((s) => (
         <li key={s.id}>
-          <Link href={`/surgeries/${s.id}`} className="block px-4 py-3 hover:bg-muted/50 md:px-5">
+          <Link href={`/surgeries/${s.id}`} className="block px-4 py-2.5 hover:bg-muted/50 md:px-5">
             <div className="flex items-center justify-between gap-2">
               <span className="truncate font-semibold">{s.patient.name}</span>
               <span className="num shrink-0 text-sm text-muted-foreground">{s.checklist.pct}%</span>

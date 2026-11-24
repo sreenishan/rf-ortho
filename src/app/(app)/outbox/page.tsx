@@ -29,29 +29,29 @@ export default async function OutboxPage() {
         subtitle="Mock provider: messages are logged here instead of being sent. Connect Gupshup / Interakt / Meta Cloud API to go live."
       />
       {messages.length === 0 ? (
-        <div className="rounded-xl border bg-card">
+        <div className="surface">
           <EmptyState icon={MessageCircle} title="No messages yet">Send a prescription from a consult to see it here.</EmptyState>
         </div>
       ) : (
         <ul className="grid gap-3">
           {messages.map((m) => (
-            <li key={m.id} className="rounded-xl border bg-card p-4">
+            <li key={m.id} className="surface p-4">
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/patients/${m.patient.id}`} className="inline-flex min-h-10 items-center font-semibold hover:underline">{m.patient.name}</Link>
                 <span className="num text-sm text-muted-foreground">{m.toMasked}</span>
                 <Pill>{TEMPLATE_LABEL[m.template] ?? m.template}</Pill>
-                <Pill tone={TONE[m.status]} className="ml-auto">{m.status.toLowerCase()}</Pill>
+                <Pill tone={TONE[m.status]} dot className="ml-auto">{m.status.toLowerCase()}</Pill>
               </div>
-              <div className="mt-3 max-w-xl rounded-2xl rounded-tl-sm bg-success-subtle px-4 py-3 text-[0.9375rem]">
-                <p>{m.body}</p>
+              <div className="mt-3 max-w-xl rounded-[14px] rounded-tl-sm border bg-surface-sunken px-4 py-3 text-[0.9375rem]">
+                <p className="whitespace-pre-line">{m.body}</p>
                 {m.documentKey && (
                   <a
                     href={storage.signedUrl(m.documentKey)}
                     target="_blank"
                     rel="noopener"
-                    className="mt-2 flex min-h-11 items-center gap-2 rounded-lg bg-card px-3 py-2 text-sm font-medium hover:underline"
+                    className="mt-2 flex min-h-11 items-center gap-2 rounded-[10px] border bg-card px-3 py-2 text-sm font-medium hover:underline"
                   >
-                    <FileText className="size-4 text-danger" /> PDF attachment
+                    <FileText className="size-4 text-navy" strokeWidth={1.75} /> PDF attachment
                   </a>
                 )}
               </div>

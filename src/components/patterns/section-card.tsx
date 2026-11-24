@@ -16,6 +16,7 @@ export function SectionCard({
   className,
   bodyClassName,
   mobileAction = true,
+  variant = "default",
 }: {
   title: string;
   count?: number;
@@ -26,11 +27,13 @@ export function SectionCard({
   bodyClassName?: string;
   /** Repeat the header action at the bottom of the card on phones */
   mobileAction?: boolean;
+  /** "soft" = subtle soft-UI depth, for the one key panel on a screen. */
+  variant?: "default" | "soft";
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
   return (
-    <section className={cn("surface min-w-0", className)}>
+    <section className={cn(variant === "soft" ? "surface-soft" : "surface", "min-w-0", className)}>
       <header className="flex min-h-13 items-center gap-2 px-4 md:px-5">
         <button
           type="button"

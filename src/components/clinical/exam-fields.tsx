@@ -78,14 +78,14 @@ function ScaleField({ label, min, max, low, high, value, onChange }: {
               aria-checked={on}
               onClick={() => onChange(on ? undefined : n)}
               className={cn(
-                "num flex h-10 items-center justify-center rounded-md border text-sm font-semibold transition-colors coarse:h-11",
+                "num flex h-10 items-center justify-center rounded-md border text-sm font-semibold transition-colors duration-150 coarse:h-11",
                 on
                   ? tone === "danger"
                     ? "border-danger bg-danger text-status-foreground"
                     : tone === "warning"
                       ? "border-warning bg-warning text-status-foreground"
                       : "border-success bg-success text-status-foreground"
-                  : "bg-card hover:bg-muted",
+                  : "border-border bg-card hover:border-border-strong hover:bg-muted",
               )}
             >
               {n}
@@ -117,7 +117,7 @@ function RomField({ field, value, sides, onChange }: {
   return (
     <FieldShell label={field.label}>
       <div className="overflow-hidden rounded-[10px] border">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-muted/40 px-3 py-1.5 text-caption text-subtle-foreground">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase">
           <span>Movement · normal</span>
           <span className="flex gap-2">
             {sides.map((s) => <span key={s} className="w-[104px] text-center">{SIDE_NAME[s]}</span>)}
@@ -216,7 +216,7 @@ function GridField({ field, value, sides, onChange }: {
     >
       <div className="overflow-hidden rounded-[10px] border">
         {field.sided && (
-          <div className="hidden grid-cols-[minmax(0,1fr)_auto] gap-3 border-b bg-muted/40 px-3 py-1.5 text-caption text-subtle-foreground sm:grid">
+          <div className="hidden grid-cols-[minmax(0,1fr)_auto] gap-3 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase sm:grid">
             <span>{field.label}</span>
             <span className="flex gap-3">
               {cols.map((s) => (
@@ -261,7 +261,7 @@ function Segmented({ label, options, abnormal, value, onChange }: {
   label: string; options: string[]; abnormal: Set<string>; value: string | undefined; onChange: (v: string | undefined) => void;
 }) {
   return (
-    <span role="radiogroup" aria-label={label} className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">
+    <span role="radiogroup" aria-label={label} className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
       {options.map((o) => {
         const on = value === o;
         const bad = abnormal.has(o);
@@ -275,7 +275,7 @@ function Segmented({ label, options, abnormal, value, onChange }: {
             onClick={() => onChange(on ? undefined : o)}
             className={cn(
               "num flex h-9 min-w-10 items-center justify-center rounded-md px-1.5 text-sm font-semibold transition-colors coarse:h-11",
-              on ? (bad ? (o === "Absent" || o === "+" || Number(o) <= 2 ? "bg-danger text-status-foreground" : "bg-warning text-status-foreground") : "bg-card text-foreground shadow-sm ring-1 ring-border-strong") : "text-muted-foreground hover:text-foreground",
+              on ? (bad ? (o === "Absent" || o === "+" || Number(o) <= 2 ? "bg-danger text-status-foreground" : "bg-warning text-status-foreground") : "bg-brand-subtle text-brand ring-1 ring-brand/40") : "text-muted-foreground hover:bg-card hover:text-foreground",
             )}
           >
             {o.length > 3 ? o.slice(0, 3) : o}
