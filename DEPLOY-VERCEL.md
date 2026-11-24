@@ -143,8 +143,11 @@ on Vercel, or missing MSG91 settings. The Vercel function log lists every `[conf
   ```
   It writes an AES-256-GCM encrypted copy locally and to the private `backups` bucket. It refuses to upload an
   unencrypted backup. Keep `BACKUP_KEY` somewhere other than Supabase.
-- **Patient files:** stay in the `patient-files` bucket. Supabase Storage is not versioned, so periodically copying
-  the bucket to a second location in India is recommended.
+- **Patient files (X-rays):** Supabase Free has no backups of Storage files. The nightly job on the office PC
+  (`scripts\backup-prod.cmd`) runs `npm run backup:files` after the database backup. It copies every new file in
+  `patient-files` to `<BACKUP_DIR>\files`, encrypted with `BACKUP_KEY`. Files deleted from the bucket stay in the
+  backup. To get them back: `npm run restore:files -- --to-dir <folder>`, or into a new project's bucket with
+  `npm run restore:files -- --to-bucket --yes-overwrite-bucket`.
 
 ## 7. What changes on Vercel (for developers)
 
