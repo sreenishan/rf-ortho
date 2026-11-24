@@ -3,6 +3,7 @@ import { createHash, timingSafeEqual } from "node:crypto";
 import { sendAppointmentReminders, sendDueReminders } from "@/features/surgery/reminders";
 import { purgeExpired } from "@/lib/rate-limit";
 import { checkUsageAndAlert } from "@/features/ops/usage";
+import { cleanUpUnconfirmedRegistrations } from "@/features/ops/cleanup";
 
 /**
  * Daily WhatsApp reminders: post-op follow-ups due in the next 2 days, and appointments booked for tomorrow. Call once a day (≈ 9:00 IST) from any scheduler:
@@ -26,9 +27,10 @@ async function handle(req: Request) {
   const followUps = await sendDueReminders();
   const appointments = await sendAppointmentReminders();
   const rateLimitsPurged = await purgeExpired(); // daily housekeeping
+  const unconfirmedRemoved = await cleanUpUnconfirmedRegistrations().catch((e) => (console.error("[cleanup] failed:", e instanceof Error ? e.message : e), null));
   // Free-plan headroom (emails the admins at 70% / 90%). Never blocks the reminders above.
   const usage = await checkUsageAndAlert().catch((e) => (console.error("[usage] check failed:", e instanceof Error ? e.message : e), null));
-  return NextResponse.json({ ok: true, ranAt: new Date().toISOString(), followUps, appointments, rateLimitsPurged, usage }, { headers: { "Cache-Control": "no-store" } });
+  return NextResponse.json({ ok: true, ranAt: new Date().toISOString(), followUps, appointments, rateLimitsPurged, unconfirmedRemoved, usage }, { headers: { "Cache-Control": "no-store" } });
 }
 
 export const GET = handle; // Vercel Cron uses GET
