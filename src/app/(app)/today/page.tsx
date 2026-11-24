@@ -3,6 +3,8 @@ import Link from "next/link";
 import { CalendarClock, ClipboardCheck, HeartPulse, Hourglass, IndianRupee, Stethoscope, UserCheck } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getTodayData, type FollowUpRow, type SurgeryRow } from "@/features/today/queries";
+import { getClinicSetup } from "@/features/today/setup";
+import { SetupCard } from "./setup-card";
 import { formatDayShort, formatToday, istDay, relativeDays } from "@/lib/dates";
 import { FOLLOW_UP_LABEL } from "@/clinical/procedures";
 import { SectionCard } from "@/components/patterns/section-card";
@@ -23,7 +25,9 @@ function greeting() {
 
 export default async function TodayPage() {
   const { user, ctx } = await requireUser();
-  const [data, fees, collections] = await Promise.all([getTodayData(ctx), getFees(ctx), todayCollections(ctx)]);
+  const [data, fees, collections, setup] = await Promise.all([
+    getTodayData(ctx), getFees(ctx), todayCollections(ctx), user.role === "DOCTOR" ? getClinicSetup(ctx) : Promise.resolve(null),
+  ]);
 
   const mine = user.role === "DOCTOR" ? data.queue.filter((q) => q.doctorId === user.id) : data.queue;
   const waiting = mine.filter((q) => q.status === "WAITING").length;
@@ -40,6 +44,7 @@ export default async function TodayPage() {
         title={`${greeting()}, ${user.role === "DOCTOR" ? `Dr. ${parts.at(-1)}` : parts[0]}`}
         subtitle={formatToday()}
       />
+      {setup && <SetupCard steps={setup} />}
 
       <div className="mb-5 grid grid-cols-2 gap-3 md:mb-6 md:gap-4 lg:grid-cols-5">
         <StatTile label="Waiting" value={waiting} icon={Hourglass} tone={waiting > 6 ? "warning" : "neutral"} hint={user.role === "DOCTOR" ? "In your queue" : "All doctors"} />
