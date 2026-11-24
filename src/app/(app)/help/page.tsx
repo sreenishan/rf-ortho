@@ -105,7 +105,7 @@ const GUIDES: Guide[] = [
     roles: ALL,
     steps: [
       <>Issue a fee receipt from Today or the patient record (<b>Receipt</b>). Choose the fee and payment mode (cash, UPI or card); it prints as a PDF.</>,
-      <>Book the next visit with <b>Book</b> on the patient record. Once WhatsApp is connected, a reminder goes out the day before.</>,
+      <>Book the next visit with <b>Book</b> on the patient record, or <b>Book appointment</b> on the <L href="/appointments">Appointments</L> calendar. Once WhatsApp is connected, a reminder goes out the day before.</>,
       <>A wrong receipt is voided, never deleted, so the day’s totals stay auditable.</>,
     ],
   },
@@ -116,6 +116,7 @@ const SHORTCUTS: [string, string][] = [
   ["N", "New patient"],
   ["G then T", "Today"],
   ["G then P", "Patients"],
+  ["G then A", "Appointments"],
   ["G then S", "Surgeries"],
   ["G then D", "Dashboard (doctors)"],
   ["G then O", "WhatsApp outbox"],

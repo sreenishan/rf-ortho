@@ -1,5 +1,5 @@
 import {
-  BarChart3, CalendarCheck2, Users, Stethoscope, Settings, MonitorPlay, MessageCircle, LifeBuoy, type LucideIcon,
+  BarChart3, CalendarCheck2, CalendarDays, Users, Stethoscope, Settings, MonitorPlay, MessageCircle, LifeBuoy, type LucideIcon,
 } from "lucide-react";
 
 export type NavGroup = "Clinical" | "Practice" | "Administration";
@@ -8,6 +8,7 @@ export type NavItem = { href: string; label: string; icon: LucideIcon; shortcut?
 export const NAV: NavItem[] = [
   { href: "/today", label: "Today", icon: CalendarCheck2, shortcut: "G T", mobileTab: true, group: "Clinical" },
   { href: "/patients", label: "Patients", icon: Users, shortcut: "G P", mobileTab: true, group: "Clinical" },
+  { href: "/appointments", label: "Appointments", icon: CalendarDays, shortcut: "G A", group: "Clinical" },
   { href: "/surgeries", label: "Surgeries", icon: Stethoscope, shortcut: "G S", mobileTab: true, group: "Clinical" },
   { href: "/dashboard", label: "Dashboard", icon: BarChart3, shortcut: "G D", doctorOnly: true, group: "Practice" },
   { href: "/outbox", label: "WhatsApp outbox", icon: MessageCircle, group: "Practice" },

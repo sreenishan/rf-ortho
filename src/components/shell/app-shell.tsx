@@ -41,6 +41,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
     n: () => router.push("/patients/new"),
     "g t": () => router.push("/today"),
     "g p": () => router.push("/patients"),
+    "g a": () => router.push("/appointments"),
     "g s": () => router.push("/surgeries"),
     ...(user.isDoctor ? { "g d": () => router.push("/dashboard") } : {}),
     "g o": () => router.push("/outbox"),
