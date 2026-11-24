@@ -43,7 +43,7 @@ async function ids() {
   const id = await ids();
   const routes = [
     "/today", "/patients", "/patients/new", `/patients/${id.patient}`, `/patients/${id.patient}/imaging`,
-    `/consult/${id.encounter}`, `/consult/${id.draft}`, "/surgeries", `/surgeries/${id.caseId}`, "/dashboard", "/outbox",
+    `/consult/${id.encounter}`, `/consult/${id.draft}`, "/surgeries", `/surgeries/${id.caseId}`, "/dashboard", "/outbox", "/help",
     "/settings/clinic", "/settings/favourites", "/settings/templates", "/settings/exercises", "/settings/users", "/settings/account",
     "/display", "/display/queue", "/display/ot", id.outcome,
   ];
