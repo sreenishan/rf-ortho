@@ -64,7 +64,9 @@ day you seed, so the dashboard always looks live. All X-rays are synthetic drawi
 | `npm run otp:test -- 98XXXXXXXX` | Go-live check: send a real MSG91 code to a staff phone and verify it |
 | `npm run clinic:create -- …` | Create the real clinic and its first doctor on a fresh database (see DEPLOY-VERCEL.md) |
 | `npm run db:check` | Test the database connection (TLS, migrations, row-level security) before deploying |
-| `npm run backup:setup` | One-time: clinic-owned encrypted production backup on this PC (key goes to your password manager, never printed); nightly via `scriptsbackup-prod.cmd` in Task Scheduler |
+| `npm run backup:setup` | One-time: clinic-owned encrypted production backup on this PC (key goes to your password manager, never printed); nightly via `scripts\backup-prod.cmd` in Task Scheduler |
+| `npm run backup:files` | Encrypted copy of the patient files (X-rays, logos, implant stickers) in `<BACKUP_DIR>/files`. Only new files are downloaded. Runs nightly after the database backup |
+| `npm run restore:files -- --to-dir <dir>` | Decrypt the file backup into a folder (checks every SHA-256). `--to-bucket --yes-overwrite-bucket` uploads it to `S3_BUCKET` instead (skips files already there unless `--force`) |
 | `npm run admin:create -- prod` | Create a platform admin (approves doctor registrations at /admin). The only way to make one; password asked hidden |
 | `npm run seed:staging` | Wipe STAGING and load the demo clinic (images to the staging bucket); refuses the production project |
 | `npm run db:connect -- staging "<pooler string>" <ca.crt>` | Build both Supabase connection strings (password asked hidden), save to a git-ignored `.env.supabase-*` file and test them |

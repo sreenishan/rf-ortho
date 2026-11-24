@@ -124,3 +124,12 @@ export function accountSuspendedMessage(to: string, name: string, reason: string
     ),
   };
 }
+
+/** To platform admins: the free-plan database or file storage is filling up. */
+export function usageWarningMessage(to: string, lines: string[], url: string): Email {
+  return {
+    to,
+    subject: `${PRODUCT}: storage is filling up`,
+    ...layout("Storage is filling up", [...lines.map(esc), "Upgrade the Supabase plan, or free up space, before it runs out: the app stops saving new records and X-rays when it does."], { label: "Open Supabase usage", url }),
+  };
+}
