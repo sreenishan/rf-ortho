@@ -22,6 +22,7 @@ const LABEL: Record<string, string> = {
   favourites: "My favourites",
   templates: "Templates",
   users: "Users & roles",
+  help: "Help & guide",
 };
 const RECORD: Record<string, string> = { patients: "Patient record", surgeries: "Surgery case", consult: "Consultation" };
 /** Segments that have no page of their own: link to where they are reached from instead. */
