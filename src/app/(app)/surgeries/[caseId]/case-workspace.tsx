@@ -69,20 +69,20 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
 
   return (
     <div className="pb-16 md:pb-0">
-      <Link href="/surgeries" className="mb-3 inline-flex min-h-11 items-center gap-1 text-sm text-muted-foreground hover:text-foreground">
+      <Link href="/surgeries" className="mb-2 -ml-1 inline-flex min-h-11 items-center gap-1 rounded-md px-1 text-sm text-muted-foreground hover:text-foreground">
         <ChevronLeft className="size-4" strokeWidth={1.75} /> Surgery board
       </Link>
 
-      <header className="surface-soft mb-5 p-4 md:p-6">
+      <header className="surface mb-5 p-4 md:p-5">
         <div className="flex flex-wrap items-start gap-3">
           <div className="min-w-0 flex-1">
-            <h1 className="text-xl font-semibold tracking-tight md:text-2xl">
+            <h1 className="text-2xl font-semibold tracking-tight">
               {data.procedureName}{SIDE_SHORT[data.side] ? <span className="font-medium text-muted-foreground"> · {SIDE_SHORT[data.side]}</span> : null}
             </h1>
             <p className="mt-2 flex flex-wrap items-center gap-x-2.5 gap-y-1 text-sm text-muted-foreground">
-              <Link href={`/patients/${data.patient.id}`} className="text-base font-semibold text-foreground hover:underline">{data.patient.name}</Link>
+              <Link href={`/patients/${data.patient.id}`} className="text-sm font-semibold text-foreground underline-offset-4 hover:text-brand hover:underline">{data.patient.name}</Link>
               <span className="num font-medium">{data.patient.age ?? "—"}{SEX_SHORT[data.patient.sex]}</span>
-              <span className="num rounded-md bg-navy-subtle px-2 py-0.5 text-caption font-semibold tracking-wide text-navy">{data.patient.uhid}</span>
+              <span className="num rounded-md bg-ink-subtle px-2 py-0.5 text-caption font-semibold tracking-wide text-ink">{data.patient.uhid}</span>
               <span aria-hidden className="text-subtle-foreground">·</span>
               <span>{data.surgeonName}</span>
               <span aria-hidden className="text-subtle-foreground">·</span>
@@ -128,7 +128,7 @@ export function CaseWorkspace({ data, outcomes, role }: { data: CaseData; outcom
                     <span className={cn("block h-1.5 rounded-full transition-colors", done || current ? "bg-brand" : "bg-muted group-hover:bg-border-strong")} />
                     <span
                       className={cn(
-                        "mt-1.5 items-center gap-1 text-caption font-medium whitespace-nowrap md:flex md:truncate md:text-sm",
+                        "mt-1.5 items-center gap-1 text-caption font-medium whitespace-nowrap md:flex md:truncate",
                         // Phones: only the current stage is labelled visibly; the bars show progress (others stay readable to screen readers).
                         current ? "flex text-brand" : done ? "max-md:sr-only text-foreground" : "max-md:sr-only text-subtle-foreground",
                       )}
@@ -189,7 +189,7 @@ function DetailsCard({ data, onEdit }: { data: CaseData; onEdit?: () => void }) 
       title="Details"
       action={onEdit ? <Button size="sm" variant="ghost" onClick={onEdit}><Pencil /> Edit</Button> : undefined}
     >
-      <div className="grid gap-2.5 px-4 py-4 text-[0.9375rem] md:px-5">
+      <div className="grid gap-2.5 px-4 py-4 text-sm md:px-5">
         <dl className="grid gap-3">
           {rows.map(([k, v]) => (
             <div key={k} className="grid grid-cols-[96px_minmax(0,1fr)] items-baseline gap-2">
@@ -267,7 +267,7 @@ function ConsentCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) {
           </Button>
         )}
       </div>
-      {lastSent && <p className="text-sm text-subtle-foreground">Last sent on WhatsApp {fmtDay(lastSent.createdAt)} · {lastSent.status.toLowerCase()}</p>}
+      {lastSent && <p className="text-caption text-subtle-foreground">Last sent on WhatsApp {fmtDay(lastSent.createdAt)} · {lastSent.status.toLowerCase()}</p>}
     </SectionCard>
   );
 }
@@ -287,7 +287,7 @@ function FollowUpsCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) 
   return (
     <SectionCard title="Follow-ups" count={data.followUps.filter((f) => f.status !== "DONE").length || undefined}>
       {live.whatsapp && !data.patient.consentWhatsApp && data.followUps.some((f) => f.status !== "DONE") && (
-        <p className="border-b bg-warning-subtle px-4 py-2 text-sm text-warning md:px-5">
+        <p className="border-b bg-warning-subtle px-4 py-2 text-caption font-medium text-warning md:px-5">
           No WhatsApp consent: call the patient for reminders, or update consent on the profile.
         </p>
       )}
@@ -303,7 +303,7 @@ function FollowUpsCard({ data, canEdit }: { data: CaseData; canEdit: boolean }) 
               <li key={f.id} className="px-4 py-3 md:px-5">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-medium">{FOLLOW_UP_LABEL[f.kind]}</span>
-                  <span className="num text-sm text-muted-foreground">{fmtDay(f.dueOn)}</span>
+                  <span className="num text-caption text-muted-foreground">{fmtDay(f.dueOn)}</span>
                   <Pill tone={tone} dot className="ml-auto">
                     {f.status === "DONE" ? "Seen" : f.status === "MISSED" ? "Missed" : f.overdue ? "Overdue" : f.status === "REMINDED" ? "Reminded" : "Due"}
                   </Pill>
@@ -345,10 +345,10 @@ function ImagingCard({ data }: { data: CaseData }) {
         <ul className="grid grid-cols-3 gap-2 p-3">
           {data.imaging.map((im) => (
             <li key={im.id}>
-              <Link href={`/patients/${data.patient.id}/imaging?study=${im.id}`}>
+              <Link href={`/patients/${data.patient.id}/imaging?study=${im.id}`} className="block rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring">
                 {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                <img src={im.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-[10px] border bg-black object-cover" />
-                <span className="block truncate text-center text-caption text-subtle-foreground">{PHASE_LABEL[im.phase as keyof typeof PHASE_LABEL]}</span>
+                <img src={im.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full rounded-md border bg-black object-cover" />
+                <span className="mt-1 block truncate text-center text-meta text-subtle-foreground">{PHASE_LABEL[im.phase as keyof typeof PHASE_LABEL]}</span>
               </Link>
             </li>
           ))}

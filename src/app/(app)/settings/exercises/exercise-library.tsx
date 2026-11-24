@@ -32,8 +32,8 @@ export function ExerciseLibrary() {
               onClick={() => setOpen(x.id)}
               className={
                 x.id === open
-                  ? "h-9 rounded-full border border-brand/50 bg-brand-subtle px-3.5 text-sm font-medium text-brand outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
-                  : "h-9 rounded-full border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
+                  ? "h-9 rounded-md border border-brand/50 bg-brand-subtle px-3.5 text-sm font-medium text-brand outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
+                  : "h-9 rounded-md border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
               }
             >
               {lang === "hi" ? x.title.hi : x.title.en}
@@ -43,16 +43,16 @@ export function ExerciseLibrary() {
       </FormSection>
 
       <section role="tabpanel" aria-label={p.title.en} className="surface min-w-0 p-4 md:p-6" lang={lang}>
-        <h2 className="text-lg font-semibold">{lang === "hi" ? p.title.hi : p.title.en}</h2>
-        <p className="mt-1 text-sm text-muted-foreground md:text-base">{lang === "hi" ? p.intro.hi : p.intro.en}</p>
-        <p className="mt-1 text-sm text-subtle-foreground">
+        <h2 className="text-base font-semibold">{lang === "hi" ? p.title.hi : p.title.en}</h2>
+        <p className="mt-1 text-sm text-muted-foreground">{lang === "hi" ? p.intro.hi : p.intro.en}</p>
+        <p className="mt-1 text-caption text-subtle-foreground">
           Suggested for {[...p.icd, ...(p.procedures ?? []).map((c) => `${c} (post-op)`)].join(", ") || "manual selection"} · v{p.version}
         </p>
         <ul className="mt-4 grid grid-cols-1 gap-3 lg:grid-cols-2 tv:grid-cols-3">
           {p.exercises.map((id) => {
             const e = EXERCISES[id];
             return (
-              <li key={id} className="min-w-0 rounded-[10px] border bg-card p-3">
+              <li key={id} className="min-w-0 rounded-lg border p-3">
                 <div
                   className={e.frames.length === 1 ? "w-1/2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" : "[&_svg]:block [&_svg]:h-auto [&_svg]:w-full"}
                   // Our own generated SVG (no user input).
@@ -68,7 +68,7 @@ export function ExerciseLibrary() {
             );
           })}
         </ul>
-        <p className="mt-4 rounded-[10px] bg-warning-subtle px-3 py-2 text-sm text-warning">{lang === "hi" ? SAFETY_NOTE.hi : SAFETY_NOTE.en}</p>
+        <p className="mt-4 rounded-md border border-warning/30 bg-warning-subtle px-3 py-2 text-sm text-warning">{lang === "hi" ? SAFETY_NOTE.hi : SAFETY_NOTE.en}</p>
       </section>
     </div>
   );

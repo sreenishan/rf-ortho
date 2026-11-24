@@ -58,9 +58,9 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
       action={
         <span className="flex items-center gap-2">
           {signed ? <Pill tone="success"><Lock className="size-3" strokeWidth={1.75} /> Signed</Pill> : status === "saving" ? (
-            <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground"><Loader2 className="size-3.5 animate-spin" /> Saving…</span>
+            <span className="inline-flex items-center gap-1 text-caption text-subtle-foreground"><Loader2 className="size-3.5 animate-spin" /> Saving…</span>
           ) : data.opNote || status === "saved" ? (
-            <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground"><Cloud className="size-3.5" strokeWidth={1.75} /> Saved</span>
+            <span className="inline-flex items-center gap-1 text-caption text-subtle-foreground"><Cloud className="size-3.5" strokeWidth={1.75} /> Saved</span>
           ) : null}
         </span>
       }
@@ -68,7 +68,7 @@ export function OpNoteCard({ data, templateId, isDoctor, canEdit }: { data: Case
       bodyClassName="p-4 md:p-5"
     >
       {notStarted && !data.opNote && (
-        <p className="mb-4 rounded-[10px] bg-surface-sunken px-3 py-2 text-sm text-muted-foreground">
+        <p className="mb-4 rounded-md bg-muted px-3 py-2 text-sm text-muted-foreground">
           Usually written on the day of surgery. Fields are ready whenever you are.
         </p>
       )}

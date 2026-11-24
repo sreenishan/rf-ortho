@@ -19,7 +19,7 @@ export default async function AccountPage() {
   return (
     <div className="grid gap-5">
       <section className="surface min-w-0 p-4 md:p-6">
-        <h2 className="text-lg font-semibold">Your sign-in details</h2>
+        <h2 className="text-base font-semibold">Your sign-in details</h2>
         <dl className="mt-4 grid gap-x-6 gap-y-1 sm:grid-cols-[140px_minmax(0,1fr)] sm:gap-y-3">
           {rows.map(([k, v]) => (
             <div key={k} className="contents">
@@ -35,7 +35,7 @@ export default async function AccountPage() {
         </p>
       </section>
       <section className="surface min-w-0 p-4 md:p-6">
-        <h2 className="text-lg font-semibold">Change password</h2>
+        <h2 className="text-base font-semibold">Change password</h2>
         {me.passwordHash ? (
           <ChangePasswordForm context={[user.name, me.email ?? "", me.mobile, me.username ?? ""]} />
         ) : (

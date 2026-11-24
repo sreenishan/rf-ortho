@@ -93,9 +93,9 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
             <div className="flex flex-wrap items-center gap-3">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- signed URL or local preview
-                <img src={logoUrl} alt="Clinic logo" className="h-14 w-auto max-w-40 rounded-[10px] border bg-white object-contain p-1" />
+                <img src={logoUrl} alt="Clinic logo" className="h-14 w-auto max-w-40 rounded-md border bg-white object-contain p-1" />
               ) : (
-                <span className="flex h-14 w-24 items-center justify-center rounded-[10px] border border-dashed bg-surface-sunken text-sm text-subtle-foreground">No logo</span>
+                <span className="flex h-14 w-24 items-center justify-center rounded-md border border-dashed bg-surface-sunken text-caption text-subtle-foreground">No logo</span>
               )}
               {canEdit && (
                 <>
@@ -134,7 +134,7 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
         </FormSection>
 
         {canEdit && (
-          <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 flex items-center justify-end gap-3 surface px-4 py-3 shadow-float md:bottom-0">
+          <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 glass flex items-center justify-end gap-3 rounded-2xl px-4 py-3 md:bottom-3">
             <span className="mr-auto text-sm text-muted-foreground">{dirty ? "Unsaved changes" : "All changes saved"}</span>
             <Button variant="ghost" disabled={!dirty || saving} onClick={() => { setF(initial); setLogo({ mode: "keep" }); setErrors({}); }}>Reset</Button>
             <Button onClick={save} disabled={!dirty || saving || (logo.mode === "new" && !logo.upload)}>
@@ -144,7 +144,7 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
         )}
       </fieldset>
 
-      <section aria-label="Letterhead preview" className="surface-soft min-w-0 p-3 md:p-4 xl:sticky xl:top-24">
+      <section aria-label="Letterhead preview" className="surface min-w-0 p-3 md:p-4 xl:sticky xl:top-24">
         <h2 className="eyebrow mb-2.5 px-1">Preview · sample prescription</h2>
         <PaperPreview html={html} />
       </section>
@@ -164,7 +164,7 @@ function PaperPreview({ html }: { html: string }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={box} className="overflow-hidden rounded-[10px] border bg-white" style={{ height: 1123 * scale * 0.62 }}>
+    <div ref={box} className="overflow-hidden rounded-md border bg-white" style={{ height: 1123 * scale * 0.62 }}>
       <iframe
         title="Letterhead preview"
         // Page margins as in the PDF (14 mm).

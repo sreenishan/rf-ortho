@@ -217,12 +217,12 @@ export function ConsultWorkspace({
         </Button>
       )}
       {isDoctor && !locked && (
-        <Button onClick={sign} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
+        <Button onClick={sign} disabled={busy} className={layout === "stack" ? "order-first w-full" : ""}>
           {busy ? <Loader2 className="animate-spin" /> : <Check />} Sign &amp; finish
         </Button>
       )}
       {isDoctor && locked && (
-        <Button variant="ghost" onClick={amend} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
+        <Button variant="outline" onClick={amend} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
           <PenLine strokeWidth={1.75} /> Amend
         </Button>
       )}
@@ -232,11 +232,11 @@ export function ConsultWorkspace({
   return (
     <div className="pb-24 md:pb-0">
       {/* Consult header: patient identity stays visible while scrolling the form */}
-      <div className="sticky top-14 z-20 -mx-[var(--gutter)] mb-4 bg-background px-gutter pt-2 pb-3 md:top-16 md:mb-5">
+      <div className="sticky top-[var(--header-h)] z-20 mb-4 md:mb-5">
         <div className="flex items-center gap-2">
           <Link
             href={`/patients/${data.patient.id}`}
-            className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
+            className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
           >
             <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
             <span className="sr-only">{data.patient.name}, back to profile</span>
@@ -277,11 +277,14 @@ export function ConsultWorkspace({
           )}
 
           {/* Region, side, complaint, body diagram */}
-          <section className="surface p-4 md:p-5">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-6">
-              <div className="grid min-w-0 content-start gap-4">
+          <section className="surface min-w-0" aria-labelledby="consult-complaint">
+            <header className="flex min-h-13 items-center border-b px-4 md:px-5">
+              <h2 id="consult-complaint" className="text-base font-semibold tracking-tight">Presenting complaint</h2>
+            </header>
+            <div className="grid grid-cols-1 gap-5 p-4 md:p-5 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-6">
+              <div className="grid min-w-0 content-start gap-5">
                 <div className="grid gap-2">
-                  <span className="kv-label">Region</span>
+                  <span className="text-sm font-medium">Region</span>
                   {/* Scrolls sideways on phones while editing; wraps when the visit is signed (read-only, nothing to scroll to). */}
                   <div className={cn("-mx-1 flex gap-2 px-1 pb-1", locked ? "flex-wrap" : "overflow-x-auto scrollbar-none md:flex-wrap")} role="radiogroup" aria-label="Region">
                     {REGIONS.map((r) => (
@@ -292,9 +295,9 @@ export function ConsultWorkspace({
                         aria-checked={draft.region === r}
                         onClick={() => setRegion(r)}
                         className={cn(
-                          "h-10 shrink-0 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors duration-150 coarse:h-11",
+                          "h-9 shrink-0 rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 coarse:h-11",
                           draft.region === r
-                            ? "border-brand bg-brand text-brand-foreground"
+                            ? "border-brand/50 bg-brand-subtle text-brand"
                             : "border-border bg-card text-foreground hover:border-border-strong hover:bg-muted",
                         )}
                       >
@@ -305,12 +308,12 @@ export function ConsultWorkspace({
                 </div>
                 {draft.region !== "SPINE" && (
                   <div className="grid gap-2">
-                    <span className="kv-label">Side</span>
+                    <span className="text-sm font-medium">Side</span>
                     <ChipGroup options={SIDES} value={draft.side} onChange={(v) => patch({ side: (v as ConsultDraft["side"]) ?? null })} aria-label="Side" />
                   </div>
                 )}
                 <div className="grid gap-2">
-                  <label htmlFor="cc" className="kv-label">Chief complaint</label>
+                  <label htmlFor="cc" className="text-sm font-medium">Chief complaint</label>
                   <ChipGroup
                     options={tmpl.complaints}
                     value={tmpl.complaints.includes(draft.chiefComplaint) ? draft.chiefComplaint : null}
@@ -418,7 +421,7 @@ export function ConsultWorkspace({
       </div>
 
       {/* Phone action bar */}
-      <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t bg-card px-4 py-3 md:hidden">
+      <div className="glass fixed inset-x-3 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom)+0.5rem)] z-30 flex gap-2 rounded-2xl px-3 py-2.5 md:hidden">
         <Button variant="outline" className="h-12! flex-1" onClick={() => setPreviewOpen(true)}>
           <FileText strokeWidth={1.75} /> Summary
         </Button>

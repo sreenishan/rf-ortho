@@ -68,7 +68,7 @@ export function ConsentDialog({
       }
     >
       <div className="grid grid-cols-1 gap-5">
-        <div className="grid gap-1 rounded-[10px] border p-3">
+        <div className="grid gap-1 rounded-lg border p-3">
           <p className="eyebrow">Required for care</p>
           {(["consentTreatment", "consentDataProcessing"] as const).map((k) => {
             const given = patient.consent[k === "consentTreatment" ? "treatment" : "dataProcessing"];
@@ -101,7 +101,7 @@ export function ConsentDialog({
           ) : null}
         </div>
 
-        <div className="rounded-[10px] bg-muted/50 p-3 text-sm text-muted-foreground">
+        <div className="rounded-lg bg-muted/50 p-3 text-sm text-muted-foreground">
           <p className="font-medium text-foreground">Requests to correct or erase data</p>
           <p className="mt-1">
             Use <span className="font-medium">Edit details</span> to correct demographics. Clinical records are kept for at least 3 years under

@@ -50,7 +50,7 @@ function FieldShell({ label, children, aside }: { label: string; children: React
   return (
     <div className="grid min-w-0 grid-cols-1 gap-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm font-medium text-muted-foreground">{label}</span>
+        <span className="text-sm font-medium text-foreground">{label}</span>
         {aside}
       </div>
       {children}
@@ -116,8 +116,8 @@ function RomField({ field, value, sides, onChange }: {
   };
   return (
     <FieldShell label={field.label}>
-      <div className="overflow-hidden rounded-[10px] border">
-        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase">
+      <div className="overflow-hidden rounded-lg border">
+        <div className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-2 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold text-muted-foreground">
           <span>Movement · normal</span>
           <span className="flex gap-2">
             {sides.map((s) => <span key={s} className="w-[104px] text-center">{SIDE_NAME[s]}</span>)}
@@ -214,9 +214,9 @@ function GridField({ field, value, sides, onChange }: {
         )
       }
     >
-      <div className="overflow-hidden rounded-[10px] border">
+      <div className="overflow-hidden rounded-lg border">
         {field.sided && (
-          <div className="hidden grid-cols-[minmax(0,1fr)_auto] gap-3 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase sm:grid">
+          <div className="hidden grid-cols-[minmax(0,1fr)_auto] gap-3 border-b bg-surface-sunken px-3 py-1.5 text-caption font-semibold text-muted-foreground sm:grid">
             <span>{field.label}</span>
             <span className="flex gap-3">
               {cols.map((s) => (
@@ -261,7 +261,7 @@ function Segmented({ label, options, abnormal, value, onChange }: {
   label: string; options: string[]; abnormal: Set<string>; value: string | undefined; onChange: (v: string | undefined) => void;
 }) {
   return (
-    <span role="radiogroup" aria-label={label} className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
+    <span role="radiogroup" aria-label={label} className="inline-flex gap-0.5 rounded-lg bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
       {options.map((o) => {
         const on = value === o;
         const bad = abnormal.has(o);

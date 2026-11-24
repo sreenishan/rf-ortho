@@ -77,7 +77,7 @@ export function VisitsFeesCard({
         <section aria-label="Upcoming appointments">
           <h3 className="eyebrow mb-1.5">Upcoming</h3>
           {upcoming.length ? (
-            <ul className="divide-y overflow-hidden rounded-[10px] border">
+            <ul className="divide-y overflow-hidden rounded-lg border">
               {upcoming.map((a) => (
                 <li key={a.id} className="flex min-h-11 items-center gap-2 py-1.5 pr-1 pl-3">
                   <div className="min-w-0 flex-1">
@@ -105,7 +105,7 @@ export function VisitsFeesCard({
         <section aria-label="Receipts">
           <h3 className="eyebrow mb-1.5">Receipts</h3>
           {receipts.length ? (
-            <ul className="divide-y overflow-hidden rounded-[10px] border">
+            <ul className="divide-y overflow-hidden rounded-lg border">
               {receipts.map((r) => (
                 <li key={r.id} className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 py-1.5 pr-1 pl-3">
                   <div className="min-w-0 flex-1">

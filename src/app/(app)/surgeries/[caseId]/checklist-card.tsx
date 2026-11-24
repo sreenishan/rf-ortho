@@ -46,7 +46,7 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
     <SectionCard
       title="Pre-op checklist"
       count={prog.total - prog.done || undefined}
-      action={<span className="num text-sm text-muted-foreground">{prog.done}/{prog.total} done</span>}
+      action={<span className="num text-caption text-muted-foreground">{prog.done}/{prog.total} done</span>}
       mobileAction={false}
     >
       <div className="px-4 pt-4 md:px-5">
@@ -72,7 +72,7 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
                   <span className={cn("min-w-0 flex-1 text-sm", i.status === "DONE" && "text-muted-foreground line-through decoration-border-strong", i.status === "NA" && "text-subtle-foreground")}>
                     {i.label}
                   </span>
-                  <span role="radiogroup" aria-label={i.label} className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5">
+                  <span role="radiogroup" aria-label={i.label} className="inline-flex gap-0.5 rounded-md bg-muted p-0.5">
                     {OPTIONS.map((o) => (
                       <button
                         key={o.value}
@@ -82,7 +82,7 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
                         disabled={disabled}
                         onClick={() => set(i.key, o.value)}
                         className={cn(
-                          "h-8 rounded-lg px-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-10",
+                          "h-8 rounded-sm px-2.5 text-caption font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-10",
                           i.status === o.value
                             ? o.value === "DONE"
                               ? "bg-success-subtle text-success ring-1 ring-success/30"

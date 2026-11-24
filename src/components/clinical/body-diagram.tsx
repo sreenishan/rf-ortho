@@ -98,7 +98,7 @@ export function BodyDiagram({
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
       <div className="flex items-center justify-between gap-2">
-        <div role="radiogroup" aria-label="Body view" className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
+        <div role="radiogroup" aria-label="Body view" className="inline-flex gap-0.5 rounded-lg bg-surface-sunken p-0.5 ring-1 ring-border ring-inset">
           {(["front", "back"] as View[]).map((v) => (
             <button
               key={v}

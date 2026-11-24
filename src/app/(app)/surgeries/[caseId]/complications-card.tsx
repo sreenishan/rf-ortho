@@ -52,7 +52,7 @@ export function ComplicationsCard({ caseId, list, surgeryDate, canEdit }: { case
         ) : (
           <ul className="grid gap-2" aria-label="Recorded complications">
             {list.map((c) => (
-              <li key={c.id} className="flex items-start gap-2 rounded-[10px] border bg-card px-3 py-2.5">
+              <li key={c.id} className="flex items-start gap-2 rounded-md border px-3 py-2.5">
                 <div className="min-w-0 flex-1">
                   <p className="flex flex-wrap items-center gap-2 text-sm font-medium">
                     {COMPLICATION_LABEL[c.type]}

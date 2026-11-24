@@ -83,7 +83,7 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
     <>
       <div className="mb-4 flex flex-wrap items-center gap-3">
         <ChipGroup options={surgeonChips} value={surgeon} onChange={(v) => setSurgeon(v ?? "ALL")} size="sm" aria-label="Surgeon" />
-        <span className="num ml-auto text-sm text-muted-foreground">{shown.length} active cases</span>
+        <span className="num ml-auto text-caption text-muted-foreground">{shown.length} active cases</span>
       </div>
 
       {wide ? (
@@ -107,13 +107,13 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                     if (card) requestMove(card, col.status);
                   }}
                   className={cn(
-                    "flex min-h-[60dvh] min-w-0 flex-col rounded-xl border border-transparent bg-surface-sunken transition-colors",
-                    dragOver === col.status && "border-brand bg-brand-subtle/60",
+                    "flex min-h-[60dvh] min-w-0 flex-col rounded-xl border bg-muted/50 transition-colors",
+                    dragOver === col.status && "border-brand bg-brand-subtle",
                   )}
                 >
                   <header className="flex items-center justify-between gap-2 px-3 pt-3 pb-2">
-                    <h2 className="text-sm font-semibold tracking-tight">{col.label}</h2>
-                    <span className="num rounded-full bg-navy-subtle px-2 py-0.5 text-caption font-semibold text-navy">{items.length}</span>
+                    <h2 className="text-sm font-semibold">{col.label}</h2>
+                    <span className="num rounded-full bg-ink-subtle px-2 py-0.5 text-caption font-semibold text-ink">{items.length}</span>
                   </header>
                   <ul className="grid grid-cols-1 gap-2 px-2 pb-2">
                     {items.map((c) => (
@@ -129,7 +129,7 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                       </li>
                     ))}
                     {items.length === 0 && (
-                      <li className="rounded-[10px] border border-dashed px-2 py-6 text-center text-sm text-subtle-foreground">Drop a case here</li>
+                      <li className="rounded-lg border border-dashed border-border-strong px-2 py-6 text-center text-caption text-subtle-foreground">Drop a case here</li>
                     )}
                   </ul>
                 </section>
@@ -150,15 +150,15 @@ export function SurgeryBoard({ cards, surgeons, userId, isDoctor, canEdit }: {
                 aria-selected={mobileCol === col.status}
                 onClick={() => setMobileCol(col.status)}
                 className={cn(
-                  "flex h-11 shrink-0 items-center gap-2 rounded-full border px-4 font-medium",
-                  mobileCol === col.status ? "border-brand bg-brand text-brand-foreground" : "bg-card text-foreground",
+                  "flex h-11 shrink-0 items-center gap-2 rounded-md border px-3.5 text-sm font-medium",
+                  mobileCol === col.status ? "border-brand bg-brand-subtle text-brand" : "bg-card text-muted-foreground",
                 )}
               >
                 {col.label}
                 <span
                   className={cn(
                     "num rounded-full px-1.5 text-caption font-semibold",
-                    mobileCol === col.status ? "bg-brand-foreground/20" : "bg-navy-subtle text-navy",
+                    mobileCol === col.status ? "bg-card text-brand" : "bg-ink-subtle text-ink",
                   )}
                 >
                   {byCol(col.status).length}
@@ -198,10 +198,10 @@ function CaseCard({ card: c, onMove }: { card: BoardCard; onMove?: (to: SurgeryS
   const progTone: Tone = c.checklist.pct === 100 ? "success" : c.checklist.pct >= 60 ? "warning" : "danger";
   const date = c.actualDate ?? c.plannedDate;
   return (
-    <article className="group relative rounded-[10px] border bg-card p-3 shadow-card transition-[border-color,box-shadow] hover:border-brand/40 hover:shadow-float focus-within:border-brand/40">
-      <Link href={`/surgeries/${c.id}`} className="block rounded-md pr-8 outline-none after:absolute after:inset-0 after:rounded-[10px] focus-visible:after:ring-2 focus-visible:after:ring-ring">
-        <p className="leading-snug font-semibold break-words">{c.patient.name}</p>
-        <p className="mt-0.5 line-clamp-2 text-sm text-foreground/90">
+    <article className="group relative rounded-lg border bg-card p-3 shadow-card transition-colors hover:border-brand/40 focus-within:border-brand/40">
+      <Link href={`/surgeries/${c.id}`} className="block rounded-md pr-8 outline-none after:absolute after:inset-0 after:rounded-lg focus-visible:after:ring-2 focus-visible:after:ring-ring">
+        <p className="text-sm leading-snug font-semibold break-words">{c.patient.name}</p>
+        <p className="mt-0.5 line-clamp-2 text-caption text-foreground">
           <span className="num text-muted-foreground">{ageSex(c.patient.age, c.patient.sex)} · </span>
           {c.procedureName}{SIDE_SHORT[c.side] ? ` · ${SIDE_SHORT[c.side]}` : ""}
         </p>

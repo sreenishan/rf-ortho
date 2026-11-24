@@ -146,7 +146,7 @@ export function ProfileActions({
       {/* Sticky primary action on phones */}
       {clinical && (
         <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 px-4 pb-3 md:hidden">
-          <Button onClick={consult} disabled={pending} className="h-12! w-full rounded-xl text-base shadow-float">
+          <Button onClick={consult} disabled={pending} className="h-12! w-full text-base shadow-float">
             {pending ? <Loader2 className="animate-spin" /> : <Play />} Start consult
           </Button>
         </div>

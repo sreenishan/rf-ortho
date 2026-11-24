@@ -45,13 +45,13 @@ export function PatientsList({ initial }: { initial: Page }) {
   return (
     <div className="grid grid-cols-1 gap-4">
       <div className="relative w-full max-w-xl">
-        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-[18px] -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden />
+        <Search className="pointer-events-none absolute top-1/2 left-3.5 size-4.5 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} aria-hidden />
         <Input
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search name, mobile, UHID or ABHA"
           aria-label="Search patients"
-          className="h-11 pl-10 shadow-[var(--shadow-card)]"
+          className="h-11 bg-card pl-10"
           autoComplete="off"
         />
         {searching && <Loader2 className="absolute top-1/2 right-3 size-4 -translate-y-1/2 animate-spin text-muted-foreground" />}
@@ -68,17 +68,17 @@ export function PatientsList({ initial }: { initial: Page }) {
       ) : (
         <>
           {/* Phones: card list */}
-          <ul className="grid gap-2 md:hidden">
+          <ul className="surface divide-y overflow-hidden md:hidden" aria-label="Patients">
             {data.rows.map((p) => (
               <li key={p.id}>
-                <Link href={`/patients/${p.id}`} className="surface flex items-center gap-3 p-4 active:bg-muted">
+                <Link href={`/patients/${p.id}`} className="flex items-center gap-3 px-4 py-3.5 hover:bg-muted/50 active:bg-muted">
                   <div className="min-w-0 flex-1">
                     <div className="flex items-baseline gap-2">
-                      <span className="truncate font-semibold">{p.name}</span>
+                      <span className="min-w-0 font-semibold break-words">{p.name}</span>
                       <span className="num shrink-0 text-sm text-muted-foreground">{ageSex(p.age, p.sex)}</span>
                     </div>
                     <div className="mt-0.5 flex items-center gap-2 text-sm text-muted-foreground">
-                      <span className="num rounded-md bg-navy-subtle px-1.5 py-px text-caption font-semibold text-navy">{p.uhid}</span>
+                      <span className="num rounded-md bg-ink-subtle px-1.5 py-px text-caption font-semibold text-ink">{p.uhid}</span>
                       <span className="num truncate">{maskMobile(p.mobile)}</span>
                     </div>
                     <div className="mt-1.5 flex flex-wrap items-center gap-1.5">
@@ -109,7 +109,7 @@ export function PatientsList({ initial }: { initial: Page }) {
                   <th scope="col">Patient</th>
                   <th scope="col">Age / sex</th>
                   <th scope="col">UHID</th>
-                  <th scope="col" className="hidden lg:table-cell">Mobile</th>
+                  <th scope="col">Mobile</th>
                   <th scope="col">Last visit</th>
                   <th scope="col" className="text-right">Status</th>
                 </tr>
@@ -120,7 +120,7 @@ export function PatientsList({ initial }: { initial: Page }) {
                     <td className="max-w-0 w-[32%]">
                       <Link
                         href={`/patients/${p.id}`}
-                        className="block truncate font-semibold hover:underline"
+                        className="block truncate font-semibold text-foreground hover:text-brand hover:underline"
                         onClick={(e) => e.stopPropagation()}
                       >
                         {p.name}
@@ -128,9 +128,9 @@ export function PatientsList({ initial }: { initial: Page }) {
                     </td>
                     <td className="num whitespace-nowrap text-muted-foreground">{ageSex(p.age, p.sex)}</td>
                     <td className="whitespace-nowrap">
-                      <span className="num rounded-md bg-navy-subtle px-1.5 py-0.5 text-caption font-semibold text-navy">{p.uhid}</span>
+                      <span className="num rounded-md bg-ink-subtle px-1.5 py-0.5 text-caption font-semibold text-ink">{p.uhid}</span>
                     </td>
-                    <td className="num hidden whitespace-nowrap text-muted-foreground lg:table-cell">{maskMobile(p.mobile)}</td>
+                    <td className="num whitespace-nowrap text-muted-foreground">{maskMobile(p.mobile)}</td>
                     <td className="whitespace-nowrap">
                       {p.lastVisit ? (
                         <>
@@ -176,7 +176,7 @@ function ListSkeleton() {
   return (
     <div className="grid gap-2" aria-busy="true" aria-label="Loading patients">
       {Array.from({ length: 6 }, (_, i) => (
-        <Skeleton key={i} className="h-12 rounded-[10px]" />
+        <Skeleton key={i} className="h-14 rounded-lg" />
       ))}
     </div>
   );

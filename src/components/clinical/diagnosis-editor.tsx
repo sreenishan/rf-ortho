@@ -49,11 +49,11 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
   return (
     <div className="grid min-w-0 grid-cols-1 gap-3">
       {value.length > 0 && (
-        <ul className="divide-y overflow-hidden rounded-[10px] border">
+        <ul className="divide-y overflow-hidden rounded-lg border">
           {value.map((d) => {
             const cls = formatClassification(d.classificationSystem, d.classificationCode);
             return (
-              <li key={d.icd10Code} className={cn("flex flex-wrap items-center gap-2 px-3 py-1.5", d.isPrimary ? "bg-brand-subtle/40" : "bg-card")}>
+              <li key={d.icd10Code} className={cn("flex flex-wrap items-center gap-2 px-3 py-2", d.isPrimary ? "bg-brand-subtle/40" : "bg-card")}>
                 <button
                   type="button"
                   onClick={() => update(d.icd10Code, { isPrimary: true })}
@@ -64,7 +64,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                 >
                   <Star className={cn("size-4", d.isPrimary ? "fill-brand text-brand" : "text-subtle-foreground")} strokeWidth={1.75} />
                 </button>
-                <span className="num w-14 shrink-0 font-mono text-sm font-medium text-navy">{d.icd10Code}</span>
+                <span className="num w-14 shrink-0 font-mono text-sm font-medium text-ink">{d.icd10Code}</span>
                 <span className="min-w-0 flex-1 font-medium">{d.icd10Label}</span>
                 {classifications.length > 0 && (
                   <button
@@ -112,7 +112,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
               autoComplete="off"
             />
             {focused && q.trim() && (
-              <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-[10px] border bg-popover p-1 shadow-float">
+              <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-popover p-1 shadow-float">
                 {results.length === 0 && <li className="px-3 py-2 text-sm text-muted-foreground">No match in the ortho list.</li>}
                 {results.map((r) => (
                   <li key={r.code}>
@@ -122,7 +122,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                       onClick={() => add(r.code)}
                       className="flex min-h-11 w-full items-baseline gap-2 rounded-md px-3 py-2 text-left hover:bg-muted"
                     >
-                      <span className="num w-14 shrink-0 font-mono text-sm font-medium text-navy">{r.code}</span>
+                      <span className="num w-14 shrink-0 font-mono text-sm font-medium text-ink">{r.code}</span>
                       <span>{r.label}</span>
                     </button>
                   </li>
@@ -140,7 +140,7 @@ export const DiagnosisEditor = forwardRef<HTMLInputElement, {
                   className="inline-flex h-9 max-w-full items-center gap-1.5 rounded-full border border-border bg-card px-3 text-sm transition-colors duration-150 hover:border-border-strong hover:bg-muted coarse:h-10"
                   title={ICD_BY_CODE[c].label}
                 >
-                  <span className="num font-mono text-caption font-medium text-navy">{c}</span>
+                  <span className="num font-mono text-caption font-medium text-ink">{c}</span>
                   <span className="truncate">{ICD_BY_CODE[c].label}</span>
                 </button>
               ))}

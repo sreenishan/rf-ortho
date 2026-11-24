@@ -68,16 +68,16 @@ export function FracturePicker({
                   key={seg.code}
                   type="button"
                   onClick={() => { setAoSeg(seg.code); setAoType(null); }}
-                  className={cn("min-h-12 rounded-[10px] border px-3 py-2 text-left text-sm", aoSeg === seg.code ? "border-brand/50 bg-brand-subtle" : "border-border bg-card hover:border-border-strong hover:bg-muted")}
+                  className={cn("min-h-12 rounded-lg border px-3 py-2 text-left text-sm", aoSeg === seg.code ? "border-brand/50 bg-brand-subtle" : "border-border bg-card hover:border-border-strong hover:bg-muted")}
                 >
-                  <span className="num font-mono font-semibold text-navy">{seg.code}</span> {seg.label}
+                  <span className="num font-mono font-semibold text-ink">{seg.code}</span> {seg.label}
                 </button>
               ))}
             </div>
             {aoSeg && (
               <div className="grid gap-2 sm:grid-cols-3">
                 {(["A", "B", "C"] as const).map((t) => (
-                  <div key={t} className={cn("rounded-[10px] border p-3", aoType === t && "border-brand/50 bg-brand-subtle/50")}>
+                  <div key={t} className={cn("rounded-lg border p-3", aoType === t && "border-brand/50 bg-brand-subtle/50")}>
                     <button type="button" onClick={() => setAoType(t)} className="w-full text-left">
                       <span className="font-semibold">{aoSeg}-{t}</span>
                       <span className="block text-sm text-muted-foreground">{AO_SEGMENTS.find((s) => s.code === aoSeg)!.types[t]}</span>
@@ -109,11 +109,11 @@ export function FracturePicker({
                   type="button"
                   onClick={() => choose(c.code)}
                   className={cn(
-                    "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-                    on ? "border-brand/50 bg-brand-subtle" : "border-border bg-card shadow-card hover:border-border-strong",
+                    "flex items-start gap-3 rounded-lg border p-3 text-left transition-colors",
+                    on ? "border-brand/50 bg-brand-subtle" : "border-border bg-card hover:border-border-strong hover:bg-muted",
                   )}
                 >
-                  <span className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-surface-sunken">
+                  <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-surface-sunken">
                     <FractureHint system={system} code={c.code} />
                   </span>
                   <span className="min-w-0 flex-1">

@@ -185,7 +185,7 @@ export function UploadDialog({
         {items.length > 0 && (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {items.map((it) => (
-              <li key={it.id} className="relative overflow-hidden rounded-[10px] border bg-black shadow-card">
+              <li key={it.id} className="relative overflow-hidden rounded-lg border bg-black">
                 {it.preview ? (
                   // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                   <img src={it.preview} alt={it.file.name} className="aspect-[3/4] w-full object-cover" />

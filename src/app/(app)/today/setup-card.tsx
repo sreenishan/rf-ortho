@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { CheckCircle2, ChevronRight, Circle, X } from "lucide-react";
 import { Progress } from "@/components/patterns/misc";
+import { Button } from "@/components/ui/button";
 import type { SetupStep } from "@/features/today/setup";
 import { cn } from "@/lib/utils";
 import { useLocalFlag } from "@/hooks/use-local-flag";
@@ -16,24 +17,26 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
   if (hidden || done === steps.length) return null;
 
   return (
-    <section aria-labelledby="setup-title" className="surface-soft mb-5 p-4 md:mb-6 md:p-5">
+    <section aria-labelledby="setup-title" className="surface mb-5 p-4 md:mb-6 md:p-5">
       <div className="flex items-start gap-3">
         <div className="min-w-0 flex-1">
-          <h2 id="setup-title" className="text-base font-semibold tracking-tight md:text-[1.0625rem]">
+          <h2 id="setup-title" className="text-base font-semibold tracking-tight">
             Set up your clinic
           </h2>
           <p className="mt-0.5 text-sm text-muted-foreground">
             <span className="num">{done}</span> of <span className="num">{steps.length}</span> done. A few minutes now and your prescriptions and receipts look right from day one.
           </p>
         </div>
-        <button
+        <Button
           type="button"
+          variant="ghost"
+          size="icon"
           onClick={toggleHidden}
-          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
+          className="text-muted-foreground"
           aria-label="Hide setup checklist"
         >
-          <X className="size-4" strokeWidth={1.75} />
-        </button>
+          <X strokeWidth={1.75} />
+        </Button>
       </div>
       <Progress value={Math.round((done / steps.length) * 100)} className="mt-3" label="Clinic setup progress" />
       <ol className="mt-3 grid grid-cols-[minmax(0,1fr)] gap-1.5 md:grid-cols-2 xl:grid-cols-5">
@@ -42,8 +45,8 @@ export function SetupCard({ steps }: { steps: SetupStep[] }) {
             <Link
               href={s.href}
               className={cn(
-                "flex min-h-14 items-center gap-2.5 rounded-[10px] border bg-card px-3 py-2 hover:border-border-strong",
-                s.done && "bg-surface-sunken",
+                "flex min-h-14 items-center gap-2.5 rounded-md px-3 py-2 hover:bg-muted",
+                !s.done && "bg-surface-sunken",
               )}
             >
               {s.done ? (

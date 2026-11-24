@@ -53,7 +53,7 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
         aside={<Button size="sm" onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> Add user</Button>}
       >
         {/* One table at every width: phones fold role, mobile and reg. no. under the name; tablets and up get columns. */}
-        <div className="relative overflow-x-auto rounded-[10px] border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Team members">
+        <div className="relative overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Team members">
           <table className="data-table">
             <caption className="sr-only">Team members</caption>
             <thead>
@@ -70,12 +70,12 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
                 <tr key={u.id} className={cn(!u.active && "bg-muted/50 text-muted-foreground")}>
                   <td className="py-2.5">
                     <div className="flex items-center gap-3">
-                      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy-subtle text-caption font-semibold text-navy">
+                      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-ink-subtle text-caption font-semibold text-ink">
                         {u.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}
                       </span>
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-semibold text-foreground">{u.name}</span>
+                          <span className="font-medium text-foreground">{u.name}</span>
                           {u.id === meId && <Pill tone="brand">You</Pill>}
                           {!u.active && <Pill dot>Inactive</Pill>}
                         </div>
@@ -107,7 +107,7 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
 
       <FormSection title="What each role can do">
         {/* Focusable so keyboard users can scroll the table sideways on narrow screens. */}
-        <div className="overflow-x-auto rounded-[10px] border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Permissions by role">
+        <div className="overflow-x-auto rounded-lg border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Permissions by role">
           <table className="data-table min-w-[480px]">
             <thead>
               <tr>

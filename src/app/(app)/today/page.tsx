@@ -15,6 +15,7 @@ import { getFees, todayCollections } from "@/features/billing/queries";
 import { formatInr } from "@/lib/money";
 import { PAYMENT_MODE_LABEL } from "@/features/billing/schema";
 import { AddToQueueButton } from "./add-to-queue";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "Today" };
 
@@ -69,7 +70,11 @@ export default async function TodayPage() {
           <SectionCard
             title="Upcoming surgeries"
             count={data.surgeries.length}
-            action={<Link href="/surgeries" className="inline-flex min-h-11 items-center text-sm font-medium text-brand hover:underline">Open board</Link>}
+            action={
+              <Button asChild variant="ghost" size="sm" className="text-brand hover:text-brand">
+                <Link href="/surgeries">Open board</Link>
+              </Button>
+            }
           >
             {data.surgeries.length === 0 ? (
               <EmptyState icon={Stethoscope} title="No surgeries this week" />
@@ -102,7 +107,7 @@ export default async function TodayPage() {
         <AddToQueueButton
           doctors={data.doctors}
           defaultDoctorId={user.role === "DOCTOR" ? user.id : data.doctors[0]?.id}
-          className="h-12! w-full rounded-xl text-base shadow-float"
+          className="h-12! w-full text-base shadow-float"
         />
       </div>
     </>
@@ -176,7 +181,7 @@ function PreOpList({ rows }: { rows: SurgeryRow[] }) {
             </div>
             <Progress value={s.checklist.pct} tone={s.checklist.pct >= 60 ? "warning" : "danger"} className="mt-2" label="Checklist progress" />
             {s.checklist.pending.length > 0 && (
-              <p className="mt-2 line-clamp-1 text-sm text-subtle-foreground">
+              <p className="mt-2 line-clamp-1 text-caption text-muted-foreground">
                 Pending: {s.checklist.pending.slice(0, 3).join(", ")}
                 {s.checklist.pending.length > 3 && ` +${s.checklist.pending.length - 3}`}
               </p>

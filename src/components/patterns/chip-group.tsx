@@ -47,7 +47,7 @@ export function ChipGroup(props: Props) {
             onClick={() => toggle(o.value)}
             className={cn(
               "inline-flex items-center gap-1.5 rounded-full border px-3.5 font-medium transition-colors duration-150 select-none",
-              props.size === "sm" ? "h-8 text-sm coarse:h-10" : "h-9 text-[0.9375rem] coarse:h-11",
+              props.size === "sm" ? "h-8 text-sm coarse:h-10" : "h-9 text-sm coarse:h-11",
               on
                 ? o.tone === "danger"
                   ? "border-danger/40 bg-danger-subtle text-danger"

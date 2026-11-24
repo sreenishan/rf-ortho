@@ -44,12 +44,12 @@ export function ImplantsCard({ data, canEdit }: { data: CaseData; canEdit: boole
           {data.implants.map((i) => (
             <li key={i.id} className="flex items-center gap-3 px-4 py-3 md:px-5">
               {i.stickerUrl ? (
-                <button type="button" onClick={() => setZoom(i.stickerUrl)} className="shrink-0" aria-label={`View sticker for ${i.brand} ${i.model}`}>
+                <button type="button" onClick={() => setZoom(i.stickerUrl)} className="shrink-0 rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring" aria-label={`View sticker for ${i.brand} ${i.model}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                  <img src={i.stickerUrl} alt="" className="h-12 w-20 rounded-lg border object-cover" loading="lazy" />
+                  <img src={i.stickerUrl} alt="" className="h-12 w-20 rounded-md border object-cover" loading="lazy" />
                 </button>
               ) : (
-                <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-lg border border-dashed bg-surface-sunken text-subtle-foreground"><Camera className="size-4" strokeWidth={1.75} /></span>
+                <span className="flex h-12 w-20 shrink-0 items-center justify-center rounded-md border border-dashed bg-muted/50 text-subtle-foreground"><Camera className="size-4" strokeWidth={1.75} /></span>
               )}
               <div className="min-w-0 flex-1">
                 <p className="truncate text-sm font-medium">{i.component ? `${i.component} · ` : ""}{i.brand} {i.model}</p>
@@ -71,7 +71,7 @@ export function ImplantsCard({ data, canEdit }: { data: CaseData; canEdit: boole
         <DialogContent className="p-2 sm:max-w-2xl">
           <DialogTitle className="sr-only">Implant sticker</DialogTitle>
           {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-          {zoom && <img src={zoom} alt="Implant sticker" className="w-full rounded-lg" />}
+          {zoom && <img src={zoom} alt="Implant sticker" className="w-full rounded-md" />}
         </DialogContent>
       </Dialog>
     </SectionCard>
@@ -150,8 +150,8 @@ function AddImplantDialog({ open, onOpenChange, data }: { open: boolean; onOpenC
           {sticker ? (
             <div className="relative w-fit">
               {/* eslint-disable-next-line @next/next/no-img-element -- local preview */}
-              <img src={sticker.preview} alt="Sticker preview" className="max-h-44 rounded-lg border" />
-              {sticker.uploading && <span className="absolute inset-0 flex items-center justify-center rounded-lg bg-black/40 text-white"><Loader2 className="animate-spin" /></span>}
+              <img src={sticker.preview} alt="Sticker preview" className="max-h-44 rounded-md border" />
+              {sticker.uploading && <span className="absolute inset-0 flex items-center justify-center rounded-md bg-black/40 text-white"><Loader2 className="animate-spin" /></span>}
               <button type="button" onClick={() => { URL.revokeObjectURL(sticker.preview); setSticker(null); }} className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/60 text-white" aria-label="Remove sticker photo">
                 <X className="size-4" />
               </button>

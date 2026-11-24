@@ -62,8 +62,8 @@ export function OutcomesCard({
                 <Trend rows={rows} surgeryDate={surgeryDate} />
                 <ul className="flex flex-wrap gap-1.5" aria-label={`${first.name} results`}>
                   {rows.map((r) => (
-                    <li key={r.id} className="num rounded-full bg-navy-subtle px-2.5 py-0.5 text-sm text-navy">
-                      <b>{r.score}</b> <span className="text-navy/70">· {day.format(new Date(`${r.recordedOn}T00:00:00Z`))}</span>
+                    <li key={r.id} className="num rounded-full bg-ink-subtle px-2.5 py-0.5 text-caption text-ink">
+                      <b>{r.score}</b> <span className="text-ink/70">· {day.format(new Date(`${r.recordedOn}T00:00:00Z`))}</span>
                     </li>
                   ))}
                 </ul>
@@ -106,7 +106,7 @@ export function OutcomesCard({
               </Button>
             </div>
             {outcomes.available.length === 1 && (
-              <p className="flex items-start gap-1.5 text-sm text-subtle-foreground">
+              <p className="flex items-start gap-1.5 text-caption text-subtle-foreground">
                 <ClipboardList className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} /> Quick check is built in. Oxford Knee/Hip and QuickDASH appear here once the clinic installs its licensed text.
               </p>
             )}
