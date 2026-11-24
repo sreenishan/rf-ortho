@@ -8,6 +8,7 @@ import { cn } from "@/lib/utils";
 /** Fixed labels for route segments. IDs never appear: a record's segment is named by its parent (see RECORD). */
 const LABEL: Record<string, string> = {
   today: "Today",
+  appointments: "Appointments",
   patients: "Patients",
   new: "New patient",
   imaging: "Imaging",
