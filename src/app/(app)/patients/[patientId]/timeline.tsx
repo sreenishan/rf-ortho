@@ -43,7 +43,7 @@ export function Timeline({ events, patientId }: { events: TimelineEvent[]; patie
   return (
     <section aria-label="Patient timeline" className="min-w-0">
       <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-lg font-semibold tracking-tight md:text-xl">Timeline</h2>
+        <h2 className="text-xl font-semibold tracking-tight">Timeline</h2>
         <ChipGroup options={FILTERS} value={filter} onChange={(v) => setFilter(v ?? "all")} size="sm" aria-label="Filter timeline" />
       </div>
       {groups.length === 0 ? (
@@ -80,7 +80,7 @@ function DateDot({ event }: { event: TimelineEvent }) {
     event.type === "surgery"
       ? "border-brand/30 bg-brand-subtle text-brand"
       : event.type === "imaging"
-        ? "bg-card text-navy"
+        ? "bg-card text-ink"
         : "bg-card text-brand";
   return (
     <div className="flex flex-col items-center gap-1 pt-1">
@@ -97,7 +97,7 @@ function DateDot({ event }: { event: TimelineEvent }) {
 }
 
 function Card({ href, children, className }: { href?: string; children: React.ReactNode; className?: string }) {
-  const cls = cn("surface block min-w-0 p-4 transition-colors", href && "hover:border-border-strong hover:bg-muted/30", className);
+  const cls = cn("surface block min-w-0 p-4 text-sm transition-colors", href && "hover:border-border-strong hover:bg-muted/30", className);
   return href ? <Link href={href} className={cls}>{children}</Link> : <div className={cls}>{children}</div>;
 }
 
@@ -116,13 +116,13 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
             </span>
             {e.complaint && <span className="text-muted-foreground">— {e.complaint}</span>}
             {e.status === "DRAFT" && <Pill tone="warning" dot>Draft</Pill>}
-            <span className="ml-auto text-sm text-subtle-foreground">{e.doctorName}</span>
+            <span className="ml-auto text-caption text-muted-foreground">{e.doctorName}</span>
           </div>
           {e.diagnoses.length > 0 && (
             <ul className="mt-2 grid gap-1">
               {e.diagnoses.map((dx) => (
                 <li key={dx.code} className="flex flex-wrap items-baseline gap-x-2">
-                  <span className="num text-sm font-semibold text-navy">{dx.code}</span>
+                  <span className="num text-caption font-semibold text-ink">{dx.code}</span>
                   <span>{dx.label}</span>
                   {dx.classification && <Pill tone="brand">{dx.classification}</Pill>}
                 </li>
@@ -135,7 +135,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
                 <span
                   key={`${f.label}-${i}`}
                   className={cn(
-                    "rounded-md px-2 py-0.5 text-sm",
+                    "inline-flex min-h-6 items-center gap-1 rounded-md px-2 py-0.5 text-caption",
                     f.abnormal ? "bg-warning-subtle text-warning" : "bg-muted text-muted-foreground",
                   )}
                 >
@@ -143,7 +143,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
                 </span>
               ))}
               {e.findings.length > shown.length && (
-                <span className="px-1 py-1 text-sm text-subtle-foreground">+{e.findings.length - shown.length} more</span>
+                <span className="inline-flex min-h-6 items-center px-1 text-caption text-subtle-foreground">+{e.findings.length - shown.length} more</span>
               )}
             </div>
           )}
@@ -175,10 +175,10 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
                   src={t.url}
                   alt={`${REGION_LABEL[e.region]} ${e.view ?? ""} image ${i + 1}`}
                   loading="lazy"
-                  className="h-20 w-16 shrink-0 rounded-lg bg-black object-cover"
+                  className="h-20 w-16 shrink-0 rounded-md border bg-black object-cover"
                 />
               ) : (
-                <span key={i} className="flex h-20 w-16 shrink-0 items-center justify-center rounded-lg bg-muted text-sm text-muted-foreground">PDF</span>
+                <span key={i} className="flex h-20 w-16 shrink-0 items-center justify-center rounded-md border bg-surface-sunken text-caption font-medium text-muted-foreground">PDF</span>
               ),
             )}
           </div>
@@ -215,7 +215,7 @@ function EventCard({ event: e, patientId }: { event: TimelineEvent; patientId: s
       return (
         <Card className="py-3">
           <span className="font-medium">{e.instrument}</span>{" "}
-          <span className="num text-lg font-semibold">{e.score}</span>
+          <span className="num text-base font-semibold">{e.score}</span>
           <span className="text-sm text-muted-foreground"> outcome score</span>
         </Card>
       );

@@ -187,8 +187,8 @@ function NowServing({ rows, now, showDoctor }: { rows: QueueRow[]; now: number; 
     <div className="flex min-w-0 items-center gap-3 px-4 py-3 md:px-5">
       <div
         className={cn(
-          "num flex size-11 shrink-0 items-center justify-center rounded-[10px] text-xl font-semibold",
-          !r ? "bg-muted text-subtle-foreground" : accent ? "bg-brand text-brand-foreground" : "bg-navy-subtle text-navy",
+          "num flex size-11 shrink-0 items-center justify-center rounded-lg text-xl font-semibold",
+          !r ? "bg-muted text-subtle-foreground" : accent ? "bg-brand text-brand-foreground" : "bg-ink-subtle text-ink",
         )}
         aria-hidden
       >
@@ -244,14 +244,14 @@ function QueueItem({
     <li
       className={cn(
         "flex min-h-14 items-center gap-3 px-4 py-2 md:gap-4 md:px-5",
-        row.status === "IN_CONSULT" && "bg-brand-subtle/40",
+        row.status === "IN_CONSULT" && "bg-brand-subtle",
         seen && "text-muted-foreground",
       )}
     >
       <div
         className={cn(
-          "num flex size-10 shrink-0 items-center justify-center rounded-[10px] text-lg font-semibold",
-          row.status === "IN_CONSULT" ? "bg-brand text-brand-foreground" : seen ? "bg-muted text-muted-foreground" : "bg-navy-subtle text-navy",
+          "num flex size-10 shrink-0 items-center justify-center rounded-lg text-lg font-semibold",
+          row.status === "IN_CONSULT" ? "bg-brand text-brand-foreground" : seen ? "bg-muted text-muted-foreground" : "bg-ink-subtle text-ink",
         )}
         aria-label={`Token ${row.tokenNo}`}
       >

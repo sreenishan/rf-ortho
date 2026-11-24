@@ -57,7 +57,7 @@ export function FavouritesManager({ sets, prefs }: { sets: DrugSetRow[]; prefs: 
         ) : (
           <ul className="grid gap-2">
             {shown.map((s) => (
-              <li key={s.id} className="rounded-[10px] border bg-card p-3 transition-colors hover:border-border-strong">
+              <li key={s.id} className="rounded-lg border p-3 transition-colors hover:border-border-strong">
                 <div className="flex flex-wrap items-center gap-2">
                   <span className="text-sm font-semibold">{s.name}</span>
                   {s.region && <Pill>{REGION_LABEL[s.region]}</Pill>}
@@ -76,7 +76,7 @@ export function FavouritesManager({ sets, prefs }: { sets: DrugSetRow[]; prefs: 
                     <Button size="icon-sm" variant="ghost" onClick={() => remove(s)} aria-label={`Delete ${s.name}`}><Trash2 strokeWidth={1.75} /></Button>
                   </span>
                 </div>
-                <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{s.items.map((i) => `${i.drug} ${i.strength ?? ""} ${i.frequency}`).join(" · ")}</p>
+                <p className="mt-1 line-clamp-2 text-caption text-muted-foreground">{s.items.map((i) => `${i.drug} ${i.strength ?? ""} ${i.frequency}`).join(" · ")}</p>
               </li>
             ))}
           </ul>
@@ -127,7 +127,7 @@ function PreferencesCard({ prefs }: { prefs: Prefs }) {
           <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
           <Input value={q} onChange={(e) => setQ(e.target.value)} placeholder="Add a diagnosis: code or name" className="pl-9" aria-label="Search diagnosis to pin" />
           {hits.length > 0 && (
-            <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-[10px] border bg-popover p-1 shadow-float">
+            <ul className="absolute inset-x-0 top-full z-20 mt-1 rounded-md border bg-popover p-1 shadow-float">
               {hits.map((h) => (
                 <li key={h.code}>
                   <button type="button" onClick={() => { setPinned([...pinned, h.code]); setQ(""); }} className="flex min-h-11 w-full items-baseline gap-2 rounded-md px-3 py-2 text-left hover:bg-muted">
@@ -185,8 +185,8 @@ function SetEditor({ set, onClose }: { set: DrugSetRow | null; onClose: () => vo
         </Field>
         <label className="flex min-h-11 items-center justify-between gap-3">
           <span>
-            <span className="block font-medium">Share with the clinic</span>
-            <span className="block text-sm text-muted-foreground">Other doctors can use it; only you can change your own sets.</span>
+            <span className="block text-sm font-medium">Share with the clinic</span>
+            <span className="block text-caption text-muted-foreground">Other doctors can use it; only you can change your own sets.</span>
           </span>
           <Switch checked={shared} onCheckedChange={setShared} aria-label="Share with the clinic" />
         </label>

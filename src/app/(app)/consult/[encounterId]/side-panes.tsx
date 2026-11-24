@@ -27,10 +27,10 @@ export function RxPreview({
     : null;
   const abnormal = findings.filter((f) => f.abnormal || f.label.startsWith("Pain"));
   return (
-    <article aria-label="Prescription preview" className="surface-soft p-4 text-[0.9375rem] md:p-5">
+    <article aria-label="Prescription preview" className="surface p-4 text-sm md:p-5">
       <header className="flex items-start justify-between gap-2 border-b pb-3">
         <div className="min-w-0">
-          <div className="truncate font-semibold text-navy">{clinicLine}</div>
+          <div className="truncate text-base font-semibold">{clinicLine}</div>
           <div className="text-caption text-subtle-foreground">{doctorName}</div>
         </div>
         <span className="num shrink-0 text-caption text-subtle-foreground">{dayFmt.format(new Date(date))}</span>
@@ -38,7 +38,7 @@ export function RxPreview({
       <p className="mt-3 flex flex-wrap items-baseline gap-x-2 text-sm">
         <span className="font-semibold">{patient.name}</span>
         <span className="num text-muted-foreground">{patient.age ?? "—"}/{patient.sex[0]}</span>
-        <span className="num rounded-md bg-navy-subtle px-1.5 py-0.5 text-caption font-semibold text-navy">{patient.uhid}</span>
+        <span className="num rounded-md bg-ink-subtle px-1.5 py-0.5 text-caption font-semibold text-ink">{patient.uhid}</span>
       </p>
 
       <Block title="Complaint">
@@ -60,7 +60,7 @@ export function RxPreview({
           <ul className="grid gap-0.5">
             {draft.diagnoses.map((d) => (
               <li key={d.icd10Code}>
-                <span className="num font-mono text-sm font-medium text-navy">{d.icd10Code}</span> {d.icd10Label}
+                <span className="num font-mono text-sm font-medium text-ink">{d.icd10Code}</span> {d.icd10Label}
                 {d.classificationSystem && <span className="font-semibold"> · {formatClassification(d.classificationSystem, d.classificationCode)}</span>}
               </li>
             ))}
@@ -69,7 +69,7 @@ export function RxPreview({
       </Block>
       <Block title="℞">
         {draft.rx.items.length ? (
-          <ol className="divide-y rounded-[10px] border">
+          <ol className="divide-y rounded-lg border">
             {draft.rx.items.map((it, i) => (
               <li key={`${it.drug}-${i}`} className="grid grid-cols-[20px_minmax(0,1fr)] gap-1 px-2.5 py-2">
                 <span className="num text-sm text-subtle-foreground">{i + 1}.</span>
@@ -112,7 +112,7 @@ export function PastVisits({ data }: { data: ConsultData }) {
     <div className="grid gap-4">
       {data.activeCases.length > 0 && (
         <section className="surface p-4">
-          <h2 className="eyebrow mb-2">Surgical cases</h2>
+          <h2 className="mb-3 text-base font-semibold tracking-tight">Surgical cases</h2>
           <ul className="grid gap-1.5">
             {data.activeCases.map((c) => (
               <li key={c.id}>
@@ -127,8 +127,8 @@ export function PastVisits({ data }: { data: ConsultData }) {
       )}
       {data.imaging.length > 0 && (
         <section className="surface p-4">
-          <div className="mb-2 flex items-center justify-between">
-            <h2 className="eyebrow">Imaging</h2>
+          <div className="mb-3 flex items-center justify-between">
+            <h2 className="text-base font-semibold tracking-tight">Imaging</h2>
             <Link href={`/patients/${data.patient.id}/imaging`} className="text-sm font-medium text-brand hover:underline">Compare</Link>
           </div>
           <ul className="grid grid-cols-3 gap-2">
@@ -136,7 +136,7 @@ export function PastVisits({ data }: { data: ConsultData }) {
               <li key={im.id}>
                 <Link href={`/patients/${data.patient.id}/imaging?study=${im.id}`}>
                   {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                  <img src={im.url} alt="" className="aspect-[9/11] w-full rounded-[10px] border bg-black object-cover" loading="lazy" />
+                  <img src={im.url} alt="" className="aspect-[9/11] w-full rounded-lg border bg-black object-cover" loading="lazy" />
                 </Link>
                 <span className="num mt-1 block text-center text-caption text-subtle-foreground">{dayFmt.format(new Date(im.takenOn)).replace(/ \d{4}$/, "")}</span>
               </li>
@@ -145,7 +145,7 @@ export function PastVisits({ data }: { data: ConsultData }) {
         </section>
       )}
       <section className="surface">
-        <h2 className="eyebrow px-4 pt-4 pb-1">Previous visits</h2>
+        <h2 className="border-b px-4 py-3 text-base font-semibold tracking-tight">Previous visits</h2>
         {data.pastVisits.length === 0 ? (
           <EmptyState icon={History} title="First visit" className="py-6" />
         ) : (

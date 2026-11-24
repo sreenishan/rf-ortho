@@ -51,7 +51,7 @@ export function AccessLogDialog({ open, onOpenChange, patientId }: { open: boole
           {[...days].map(([day, list]) => (
             <section key={day} aria-label={day}>
               <h3 className="eyebrow mb-1.5">{day}</h3>
-              <ol className="divide-y rounded-[10px] border">
+              <ol className="divide-y rounded-lg border">
                 {list.map((e) => (
                   <li key={e.id} className="grid grid-cols-[4.5rem_minmax(0,1fr)] gap-x-3 px-3 py-2 text-sm">
                     <time dateTime={e.at} className="num text-muted-foreground">{timeFmt.format(new Date(e.at))}</time>

@@ -190,7 +190,7 @@ export function AbhaDialog({
                     autoFocus
                   />
                 </Field>
-                <label className="flex cursor-pointer items-start gap-3 rounded-[10px] border bg-muted/40 p-3 text-sm">
+                <label className="flex cursor-pointer items-start gap-3 rounded-lg border bg-surface-sunken p-3 text-sm">
                   <Checkbox checked={aadhaarConsent} onCheckedChange={(c) => setAadhaarConsent(c === true)} className="mt-0.5 size-5" aria-labelledby="aadhaar-consent" />
                   <span id="aadhaar-consent">
                     The patient agrees to use their Aadhaar for ABHA creation through ABDM (eKYC), and the OTP will go to
@@ -220,7 +220,7 @@ export function AbhaDialog({
               maxLength={6}
               value={otp}
               onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
-              className="num h-14! text-center text-2xl tracking-[0.5em]"
+              className="num h-14! text-center text-2xl font-semibold tracking-[0.5em]"
               autoFocus
             />
           </Field>
@@ -239,7 +239,7 @@ export function AbhaDialog({
           <>
             <AbhaCard profile={step.linked} />
             {mode === "verify" && demographics.name && (
-              <div className="flex items-start gap-2 rounded-[10px] bg-warning-subtle p-3 text-sm text-warning">
+              <div className="flex items-start gap-2 rounded-lg bg-warning-subtle p-3 text-sm text-warning">
                 <TriangleAlert className="mt-0.5 size-4 shrink-0" />
                 <span>Check that the ABHA belongs to {demographics.name} before linking.</span>
               </div>
@@ -255,11 +255,11 @@ export function AbhaDialog({
 
 export function AbhaCard({ profile }: { profile: Pick<AbhaProfile, "abhaNumber" | "abhaAddress" | "name" | "mobileMasked"> }) {
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-success/30 bg-success-subtle p-4">
-      <ShieldCheck className="size-6 shrink-0 text-success" />
+    <div className="flex items-center gap-3 rounded-lg border border-success/30 bg-success-subtle p-4">
+      <ShieldCheck className="size-6 shrink-0 text-success" strokeWidth={1.75} aria-hidden />
       <div className="min-w-0">
         <div className="num font-semibold">{profile.abhaNumber}</div>
-        <div className="truncate text-sm text-muted-foreground">
+        <div className="text-sm break-words text-muted-foreground">
           {profile.abhaAddress ?? "No ABHA address"} · {profile.name}
           {profile.mobileMasked && ` · ${profile.mobileMasked}`}
         </div>

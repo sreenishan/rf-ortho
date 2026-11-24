@@ -27,7 +27,7 @@ export function SectionCard({
   bodyClassName?: string;
   /** Repeat the header action at the bottom of the card on phones */
   mobileAction?: boolean;
-  /** "soft" = subtle soft-UI depth, for the one key panel on a screen. */
+  /** "soft" = the key panel on a screen (same white card; kept for call sites). */
   variant?: "default" | "soft";
 }) {
   const [open, setOpen] = useState(defaultOpen);
@@ -42,9 +42,9 @@ export function SectionCard({
           aria-expanded={open}
           aria-controls={bodyId}
         >
-          <h2 className="text-base font-semibold tracking-tight md:text-[1.0625rem]">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight">{title}</h2>
           {count !== undefined && (
-            <span className="num rounded-full bg-navy-subtle px-2 py-0.5 text-caption font-semibold text-navy">{count}</span>
+            <span className="num rounded-full bg-ink-subtle px-2 py-0.5 text-caption font-semibold text-ink">{count}</span>
           )}
           <ChevronDown className={cn("ml-auto size-5 text-muted-foreground transition-transform md:hidden", !open && "-rotate-90")} />
         </button>

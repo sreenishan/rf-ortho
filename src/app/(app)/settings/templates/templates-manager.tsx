@@ -43,7 +43,7 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
         <ChipGroup size="sm" options={ids.map((id) => ({ value: id, label: TEMPLATES[id].title }))} value={active} onChange={(v) => v && setActive(v)} aria-label="Template" />
         <div className="grid grid-cols-1 gap-4">
           {tmpl.sections.map((s) => (
-            <div key={s.id} className="min-w-0 overflow-hidden rounded-[10px] border">
+            <div key={s.id} className="min-w-0 overflow-hidden rounded-lg border">
               <h3 className="eyebrow border-b bg-surface-sunken px-3 py-2">{s.title}</h3>
               <ul className="divide-y">
                 {s.fields.map((f) => {
@@ -62,7 +62,7 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
                           <span className={shown ? "text-sm font-medium" : "text-sm font-medium text-subtle-foreground line-through"}>{f.label}</span>
                           <Pill>{KIND_LABEL[f.kind]}</Pill>
                         </div>
-                        {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
+                        {detail && <p className="truncate text-caption text-muted-foreground">{detail}</p>}
                       </div>
                       <Switch checked={shown} onCheckedChange={(v) => toggle(f.id, v)} aria-label={`Show ${f.label} in consult`} />
                       </label>
@@ -81,13 +81,13 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
       <FormSection title="Op-note templates" description="Pre-written steps are a starting point; surgeons edit them per case.">
         <ul className="grid gap-2">
           {Object.values(OP_NOTE_TEMPLATES).map((t) => (
-            <li key={t.id} className="rounded-[10px] border bg-card p-3">
+            <li key={t.id} className="rounded-lg border p-3">
               <div className="flex flex-wrap items-center gap-2">
                 <span className="text-sm font-semibold">{t.title}</span>
                 <Pill className="num">{t.fields.length} fields</Pill>
                 <Pill className="num">v{t.version}</Pill>
               </div>
-              <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{t.steps}</p>
+              <p className="mt-1 line-clamp-2 text-caption text-muted-foreground">{t.steps}</p>
             </li>
           ))}
         </ul>

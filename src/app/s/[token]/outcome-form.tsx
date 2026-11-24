@@ -45,26 +45,28 @@ export function OutcomeForm({
   if (done) {
     return (
       <main className="mx-auto flex min-h-dvh max-w-xl flex-col items-center justify-center gap-3 px-5 py-10 text-center" lang={lang}>
-        <CheckCircle2 className="size-14 text-success" aria-hidden />
-        <p className="text-2xl font-semibold">{t(UI.thanks)}</p>
-        <p className="text-lg text-muted-foreground">{t(UI.close)}</p>
+        <span className="flex size-14 items-center justify-center rounded-full bg-success-subtle">
+          <CheckCircle2 className="size-8 text-success" aria-hidden />
+        </span>
+        <p className="text-xl font-semibold">{t(UI.thanks)}</p>
+        <p className="text-base text-muted-foreground">{t(UI.close)}</p>
       </main>
     );
   }
 
   return (
-    <main className="mx-auto grid min-h-dvh max-w-xl grid-cols-1 gap-5 px-4 pt-6 pb-28" lang={lang}>
+    <main className="mx-auto grid min-h-dvh max-w-xl grid-cols-1 content-start gap-5 px-4 pt-6 pb-36" lang={lang}>
       <header className="grid gap-3">
         <div className="flex items-center justify-between gap-3">
-          <p className="font-semibold text-brand">{clinicName}</p>
-          <div className="flex rounded-full border p-0.5" role="group" aria-label="Language / भाषा">
+          <p className="min-w-0 truncate text-sm font-semibold text-brand">{clinicName}</p>
+          <div className="flex shrink-0 rounded-md border bg-card p-0.5" role="group" aria-label="Language / भाषा">
             {(["en", "hi"] as const).map((l) => (
               <button
                 key={l}
                 type="button"
                 aria-pressed={lang === l}
                 onClick={() => setLang(l)}
-                className={cn("h-11 rounded-full px-4 font-medium", lang === l ? "bg-brand text-brand-foreground" : "text-muted-foreground")}
+                className={cn("h-10 rounded-sm px-3.5 text-sm font-medium", lang === l ? "bg-brand-subtle text-brand shadow-pressed" : "text-muted-foreground hover:text-foreground")}
               >
                 {l === "en" ? "English" : "हिन्दी"}
               </button>
@@ -72,15 +74,15 @@ export function OutcomeForm({
           </div>
         </div>
         <h1 className="text-2xl font-semibold">{t(UI.hello)} {firstName},</h1>
-        <p className="text-lg text-muted-foreground">{clinicName} {t(UI.ask)}</p>
-        {intro && <p className="text-lg">{t(intro)}</p>}
+        <p className="text-base text-muted-foreground">{clinicName} {t(UI.ask)}</p>
+        {intro && <p className="text-base">{t(intro)}</p>}
       </header>
 
       <ol className="grid grid-cols-1 gap-4">
         {items.map((item, n) => (
-          <li key={item.id} className="rounded-2xl border bg-card p-4">
-            <p className="text-sm text-muted-foreground">{n + 1} {t(UI.of)} {items.length}</p>
-            <p id={`q-${item.id}`} className="mt-1 text-lg font-medium">{t(item.text)}</p>
+          <li key={item.id} className="surface p-4">
+            <p className="num text-caption font-medium text-muted-foreground">{n + 1} {t(UI.of)} {items.length}</p>
+            <p id={`q-${item.id}`} className="mt-1 text-base font-semibold">{t(item.text)}</p>
             {item.kind === "scale" ? (
               <div className="mt-3">
                 <div role="radiogroup" aria-labelledby={`q-${item.id}`} className="grid grid-cols-6 gap-2 sm:grid-cols-11">
@@ -92,15 +94,15 @@ export function OutcomeForm({
                       aria-checked={answers[item.id] === v}
                       onClick={() => setAnswers((a) => ({ ...a, [item.id]: v }))}
                       className={cn(
-                        "num h-12 rounded-xl border text-lg font-semibold",
-                        answers[item.id] === v ? "border-brand bg-brand text-brand-foreground" : "bg-background hover:bg-muted",
+                        "num h-12 rounded-md border text-base font-semibold",
+                        answers[item.id] === v ? "border-brand bg-brand text-brand-foreground" : "border-input bg-card hover:bg-muted",
                       )}
                     >
                       {v}
                     </button>
                   ))}
                 </div>
-                <div className="mt-2 flex justify-between gap-4 text-sm text-muted-foreground">
+                <div className="mt-2 flex justify-between gap-4 text-caption text-muted-foreground">
                   <span>{item.min} = {t(item.minLabel)}</span>
                   <span className="text-right">{item.max} = {t(item.maxLabel)}</span>
                 </div>
@@ -115,8 +117,8 @@ export function OutcomeForm({
                     aria-checked={answers[item.id] === c.value}
                     onClick={() => setAnswers((a) => ({ ...a, [item.id]: c.value }))}
                     className={cn(
-                      "min-h-12 rounded-xl border px-4 py-2 text-left text-lg",
-                      answers[item.id] === c.value ? "border-brand bg-brand-subtle font-semibold text-brand" : "bg-background hover:bg-muted",
+                      "min-h-12 rounded-md border px-4 py-2 text-left text-base",
+                      answers[item.id] === c.value ? "border-brand bg-brand-subtle font-semibold text-brand shadow-pressed" : "border-input bg-card hover:bg-muted",
                     )}
                   >
                     {t(c.label)}
@@ -128,13 +130,13 @@ export function OutcomeForm({
         ))}
       </ol>
 
-      <div className="fixed inset-x-0 bottom-0 border-t bg-background/95 px-4 pt-3 pb-[calc(12px+env(safe-area-inset-bottom))] backdrop-blur">
+      <div className="glass fixed inset-x-3 bottom-[calc(env(safe-area-inset-bottom)+0.75rem)] rounded-2xl px-4 py-3">
         <div className="mx-auto grid max-w-xl gap-1.5">
-          {error && <p className="text-center text-danger" role="alert">{error}</p>}
-          <Button size="lg" className="h-13 w-full text-lg" onClick={send} disabled={pending}>
+          {error && <p className="text-center text-sm font-medium text-danger" role="alert">{error}</p>}
+          <Button size="lg" className="h-12 w-full text-base" onClick={send} disabled={pending}>
             {pending && <Loader2 className="animate-spin" />} {t(UI.submit)} · {answered}/{items.length}
           </Button>
-          <p className="text-center text-sm text-muted-foreground">{t(UI.private)}</p>
+          <p className="text-center text-caption text-muted-foreground">{t(UI.private)}</p>
         </div>
       </div>
     </main>

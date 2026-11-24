@@ -78,21 +78,22 @@ export default async function PatientPage({ params }: { params: Promise<{ patien
           actions={<ProfileActions profile={profile} role={user.role} userId={user.id} />}
         />
 
-        <div className="grid grid-cols-1 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[320px_minmax(0,1fr)_360px]">
+        <div className="grid grid-cols-1 items-start gap-4 md:gap-5 lg:grid-cols-[minmax(0,1fr)_340px] lg:grid-rows-[auto_1fr] xl:grid-cols-[320px_minmax(0,1fr)_360px]">
           {/* Summary column: first on phones, right on laptops, left on big monitors */}
-          <aside className="grid min-w-0 grid-cols-1 gap-4 lg:col-start-2 lg:row-start-1 xl:col-start-1">
+          <aside aria-label="Patient summary" className="grid min-w-0 grid-cols-1 gap-4 lg:col-start-2 lg:row-start-1 xl:col-start-1">
             {profile.clinical && <Problems profile={profile} />}
             <Surgeries profile={profile} />
             <BillingCard data={billing} />
             <Details profile={profile} />
           </aside>
 
-          <div className="min-w-0 lg:col-start-1 lg:row-start-1 xl:col-start-2">
+          <div className="min-w-0 lg:col-start-1 lg:row-span-2 lg:row-start-1 xl:col-start-2">
             <Timeline events={profile.events} patientId={patient.id} />
           </div>
 
           {profile.clinical && (
-            <aside className="hidden min-w-0 xl:col-start-3 xl:row-start-1 xl:block">
+            /* Imaging: after the timeline on phones, under the summary on laptops, its own column on big monitors */
+            <aside aria-label="Imaging" className="min-w-0 lg:col-start-2 lg:row-start-2 xl:col-start-3 xl:row-span-2 xl:row-start-1">
               <ImagingStrip profile={profile} />
             </aside>
           )}
@@ -111,13 +112,13 @@ function Problems({ profile }: { profile: PatientProfile }) {
         <ul className="grid gap-2 px-4 py-4 md:px-5">
           {profile.activeProblems.map((p) => (
             <li key={p.code} className="flex items-baseline gap-2.5">
-              <span className="num w-14 shrink-0 text-sm font-semibold text-navy">{p.code}</span>
-              <span className="min-w-0">{p.label}</span>
+              <span className="num w-14 shrink-0 text-caption font-semibold text-ink">{p.code}</span>
+              <span className="min-w-0 text-sm font-medium">{p.label}</span>
             </li>
           ))}
         </ul>
       )}
-      <div className="flex gap-4 border-t bg-surface-sunken/60 px-4 py-2.5 text-sm text-muted-foreground md:px-5">
+      <div className="flex gap-4 border-t bg-surface-sunken px-4 py-2.5 text-sm text-muted-foreground md:px-5">
         <span><span className="num font-semibold text-foreground">{profile.visitCount}</span> visits</span>
         <span><span className="num font-semibold text-foreground">{profile.imagingCount}</span> images</span>
       </div>
@@ -134,7 +135,7 @@ function Surgeries({ profile }: { profile: PatientProfile }) {
           <li key={s.id}>
             <Link href={`/surgeries/${s.id}`} className="block px-4 py-3 hover:bg-muted/50 md:px-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="min-w-0 font-semibold">{s.procedureName}{SIDE_SHORT[s.side] ? ` · ${SIDE_SHORT[s.side]}` : ""}</span>
+                <span className="min-w-0 text-sm font-semibold">{s.procedureName}{SIDE_SHORT[s.side] ? ` · ${SIDE_SHORT[s.side]}` : ""}</span>
                 <Pill dot tone={s.status === "DONE" || s.status === "FOLLOW_UP" ? "success" : s.status === "CANCELLED" || s.status === "CLOSED" ? "neutral" : "brand"}>
                   {SURGERY_STATUS_LABEL[s.status]}
                 </Pill>
@@ -180,10 +181,10 @@ function Details({ profile }: { profile: PatientProfile }) {
     ["Registered", formatDay(new Date(p.createdAt))],
   ];
   return (
-    <SectionCard title="Details" defaultOpen={false}>
+    <SectionCard title="Details">
       <dl className="grid gap-3 px-4 py-4 md:px-5">
         {rows.map(([k, v]) => (
-          <div key={k} className="grid grid-cols-[128px_minmax(0,1fr)] items-baseline gap-2">
+          <div key={k} className="grid grid-cols-[minmax(0,7.5rem)_minmax(0,1fr)] items-baseline gap-3">
             <dt className="kv-label">{k}</dt>
             <dd className="kv-value break-words">{v}</dd>
           </div>
@@ -204,12 +205,12 @@ function ImagingStrip({ profile }: { profile: PatientProfile }) {
       {imgs.length === 0 ? (
         <EmptyState icon={FileImage} title="No images yet" />
       ) : (
-        <ul className="grid grid-cols-3 gap-2 p-3">
+        <ul className="grid grid-cols-3 gap-2 p-3 md:grid-cols-4 lg:grid-cols-3">
           {imgs.slice(0, 12).map((t, i) => (
             <li key={`${t.id}-${i}`}>
               <Link href={`/patients/${profile.patient.id}/imaging?study=${t.id}`} className="block">
                 {/* eslint-disable-next-line @next/next/no-img-element -- private signed URL */}
-                <img src={t.url} alt="" loading="lazy" className="aspect-[9/11] w-full rounded-lg bg-black object-cover" />
+                <img src={t.url} alt="" loading="lazy" className="aspect-[9/11] w-full rounded-md border bg-black object-cover" />
                 <span className="num mt-1 block text-center text-caption text-subtle-foreground">{formatDayShort(new Date(t.at))}</span>
               </Link>
             </li>

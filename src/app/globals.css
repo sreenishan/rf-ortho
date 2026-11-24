@@ -3,11 +3,14 @@
 @import "shadcn/tailwind.css";
 
 /* ────────────────────────────────────────────────────────────
-   RF Health Ortho — design tokens · Modern Clinical Minimalism
-   Navy for text and identity, one action accent (deep teal), cool off-white surfaces.
-   Red / amber / green only for clinical status, always with a text label.
-   Soft-UI depth (shadow-soft) only on selected surfaces: summary tiles, the patient banner,
-   selected chips. Everything else is a hairline border + a barely-there shadow.
+   RF Health Ortho — design tokens · Spatial clinical UI
+   A soft teal/slate backdrop; the frame (sidebar, top bar, tab bar) and overlays (dialogs, sheets,
+   menus) are frosted-glass panels floating above it. Clinical content (patients, Rx, EMR, tables,
+   forms) stays on SOLID white depth cards so doses and alerts are always crisp.
+   ONE brand accent (healthcare teal #0F766E). Red / amber / green only for status, always labelled.
+   Glass falls back to solid where backdrop-filter is unsupported or reduced transparency is asked for.
+   Type: Inter · page 24 · section 20 · card 16 · body 14 · secondary 12 · metadata 11.
+   Radius: buttons are capsules · inputs 10 · inner tiles 12 · cards 16 · floating panels 20.
    ──────────────────────────────────────────────────────────── */
 
 @custom-variant dark (&:is(.dark *));
@@ -22,21 +25,25 @@
   --breakpoint-xl: 100rem;
   --breakpoint-tv: 160rem;
 
-  /* Fluid type scale */
-  --text-caption: 0.8125rem;
+  /* Type scale (fixed px steps; the whole scale grows on 2K/4K screens via the root font size) */
+  --text-meta: 0.6875rem; /* 11 metadata */
+  --text-meta--line-height: 1rem;
+  --text-caption: 0.75rem; /* 12 secondary */
   --text-caption--line-height: 1.125rem;
-  --text-sm: clamp(0.875rem, 0.95rem - 0.1vw, 0.9375rem);
-  --text-sm--line-height: 1.35;
-  --text-base: clamp(1rem, 0.9625rem + 0.15vw, 1.0625rem);
-  --text-base--line-height: 1.5;
-  --text-lg: clamp(1.0625rem, 1rem + 0.3vw, 1.1875rem);
-  --text-lg--line-height: 1.45;
-  --text-xl: clamp(1.1875rem, 1.0625rem + 0.5vw, 1.375rem);
-  --text-xl--line-height: 1.35;
-  --text-2xl: clamp(1.375rem, 1.1875rem + 0.8vw, 1.75rem);
-  --text-2xl--line-height: 1.25;
-  --text-3xl: clamp(1.75rem, 1.375rem + 1.4vw, 2.25rem);
-  --text-3xl--line-height: 1.15;
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.125rem;
+  --text-sm: 0.875rem; /* 14 body */
+  --text-sm--line-height: 1.375rem;
+  --text-base: 1rem; /* 16 card headings; form inputs on touch */
+  --text-base--line-height: 1.5rem;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.625rem;
+  --text-xl: 1.25rem; /* 20 section headings */
+  --text-xl--line-height: 1.75rem;
+  --text-2xl: 1.5rem; /* 24 page headings */
+  --text-2xl--line-height: 2rem;
+  --text-3xl: 1.875rem; /* key figures */
+  --text-3xl--line-height: 2.25rem;
   --text-display: clamp(3rem, 0.125rem + 3.2vw, 8rem);
   --text-display--line-height: 1.05;
 
@@ -70,9 +77,8 @@
   --color-brand-hover: var(--brand-hover);
   --color-brand-subtle: var(--brand-subtle);
   --color-brand-foreground: var(--brand-foreground);
-  --color-navy: var(--navy);
-  --color-navy-subtle: var(--navy-subtle);
-  --color-navy-foreground: var(--navy-foreground);
+  --color-ink: var(--ink);
+  --color-ink-subtle: var(--ink-subtle);
   --color-surface-sunken: var(--surface-sunken);
   --color-destructive: var(--destructive);
   --color-danger: var(--danger);
@@ -95,83 +101,111 @@
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-ring: var(--sidebar-ring);
 
-  /* 10–14px family: controls 10, cards 12–14. Nothing rounder than 14 (pills excepted). */
-  --radius-sm: 8px;
+  /* Inputs 10 (md) · inner tiles 12 (lg) · cards 16 (xl) · floating glass panels 20 (2xl). Buttons are capsules. */
+  --radius-sm: 6px;
   --radius-md: 10px;
   --radius-lg: 12px;
-  --radius-xl: 14px;
-  --radius-2xl: 14px;
+  --radius-xl: 16px;
+  --radius-2xl: 20px;
 }
 
 :root {
-  --radius: 12px;
+  --radius: 16px;
 
-  --background: #f5f7fa; /* cool off-white */
-  --foreground: #0b1f33; /* clinical navy ink */
+  /* Backdrop: base colour + soft teal/slate light. Kept light enough that secondary text placed
+     directly on it stays ≥ 4.5:1 (worst corner ≈ 4.6:1). */
+  --background: #eef3f5;
+  --backdrop:
+    radial-gradient(1100px 700px at -10% -10%, rgb(15 118 110 / 0.1), transparent 60%),
+    radial-gradient(900px 600px at 110% 0%, rgb(20 184 166 / 0.07), transparent 60%),
+    radial-gradient(1000px 800px at 50% 120%, rgb(100 116 139 / 0.1), transparent 60%),
+    #eef3f5;
+  /* Glass: frame panels (thin) and overlays (thicker, for forms in dialogs). */
+  --glass: rgb(255 255 255 / 0.62);
+  --glass-strong: rgb(255 255 255 / 0.84);
+  --glass-solid: #fbfcfd;
+  --glass-edge: rgb(15 23 42 / 0.07);
+  --glass-highlight: rgb(255 255 255 / 0.9);
+  --header-h: 4rem; /* floating top bar + its gap: phones 8 + 56 */
+  --foreground: #1e293b; /* primary text */
   --card: #ffffff;
-  --card-foreground: #0b1f33;
-  --popover: #ffffff;
-  --popover-foreground: #0b1f33;
-  --muted: #eef2f6;
-  --muted-foreground: #44546a;
-  --subtle-foreground: #55657a; /* ≥ 5:1 on every light surface (WCAG AA) */
-  --secondary: #eef2f6;
-  --secondary-foreground: #0b1f33;
-  --accent: #eef2f6;
-  --accent-foreground: #0b1f33;
-  --surface-sunken: #f0f3f7; /* table headers, wells */
+  --card-foreground: #1e293b;
+  --popover: var(--glass-strong);
+  --popover-foreground: #1e293b;
+  --muted: #f1f5f9; /* hover fills, neutral chips */
+  /* Secondary text: slate, dark enough for ≥ 4.5:1 on grey chips, white glass and the backdrop. */
+  --muted-foreground: #56657a;
+  --subtle-foreground: #56657a;
+  --secondary: #ffffff;
+  --secondary-foreground: #1e293b;
+  --accent: #f1f5f9;
+  --accent-foreground: #1e293b;
+  --surface-sunken: #f8fafc; /* table headers, wells */
 
-  --navy: #12304f;
-  --navy-subtle: #e7eef6;
-  --navy-foreground: #ffffff;
+  /* Neutral ink for IDs and codes (UHID, ICD-10): slate, so teal stays the only accent. */
+  --ink: #1e293b;
+  --ink-subtle: #f1f5f9;
 
   --brand: #0f766e;
   --brand-hover: #115e59;
-  --brand-subtle: #e4f2ef;
+  --brand-subtle: #f0fdfa;
   --brand-foreground: #ffffff;
   --primary: var(--brand);
   --primary-foreground: var(--brand-foreground);
 
-  --danger: #b42318;
-  --danger-subtle: #fdecea;
-  --warning: #b54708;
-  --warning-subtle: #fef3e2;
-  --success: #067647;
-  --success-subtle: #e7f6ec;
-  /* Text on solid danger/warning/success fills: white in light (≥ 5.4:1), near-black in dark (≥ 6.9:1). */
+  /* Status. Error is #DC2626. Success and warning use the 700 shades of the brief's #16A34A / #D97706:
+     those two fail WCAG AA as text and under white text (3.3:1 and 3.2:1); these pass (≥ 5:1). */
+  --danger: #dc2626;
+  --danger-subtle: #fff7f7; /* #FEF2F2 gives 4.41:1 under #DC2626 text */
+  --warning: #b45309;
+  --warning-subtle: #fffbeb;
+  --success: #15803d;
+  --success-subtle: #f0fdf4;
   --status-foreground: #ffffff;
   --destructive: var(--danger);
+  --disabled: #94a3b8;
 
-  --border: #e1e7ee;
-  --border-strong: #c6d0db;
-  --input: #c6d0db;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --input: #cbd5e1; /* input outline: ≥ 3:1 is not reachable with #E2E8F0, so one step darker */
   --ring: #0f766e;
 
-  --sidebar: #f1f4f8;
-  --sidebar-foreground: #0b1f33;
+  --sidebar: transparent; /* the sidebar is a glass panel */
+  --sidebar-foreground: #1e293b;
   --sidebar-primary: var(--brand);
   --sidebar-primary-foreground: #ffffff;
-  --sidebar-accent: #e5ebf2;
-  --sidebar-accent-foreground: #0b1f33;
-  --sidebar-border: #e1e7ee;
+  --sidebar-accent: #f1f5f9;
+  --sidebar-accent-foreground: #1e293b;
+  --sidebar-border: rgb(15 23 42 / 0.07);
   --sidebar-ring: #0f766e;
 
-  /* Elevation: card = hairline lift; soft = subtle neumorphic (light top-left, navy-tinted bottom-right);
-     pressed = inset for selected soft controls; float = menus/popovers. */
-  --shadow-card: 0 1px 2px rgb(11 31 51 / 0.04), 0 1px 1px rgb(11 31 51 / 0.03);
-  --shadow-soft: -3px -3px 8px rgb(255 255 255 / 0.9), 4px 5px 14px -4px rgb(18 48 79 / 0.14), 0 1px 2px rgb(18 48 79 / 0.05);
-  --shadow-pressed: inset 2px 2px 5px rgb(18 48 79 / 0.1), inset -2px -2px 5px rgb(255 255 255 / 0.85);
-  --shadow-float: 0 12px 28px -10px rgb(11 31 51 / 0.18), 0 2px 6px -2px rgb(11 31 51 / 0.06);
-  --gutter: clamp(16px, 3vw, 40px);
-  --tabbar-h: 64px;
+  /* Elevation: content cards sit one step above the backdrop; glass panels float higher. */
+  --shadow-card: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.16);
+  --shadow-soft: 0 1px 2px rgb(15 23 42 / 0.04), 0 10px 30px -14px rgb(15 23 42 / 0.16);
+  --shadow-spatial: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 24px 48px -20px rgb(15 23 42 / 0.28), 0 2px 6px -2px rgb(15 23 42 / 0.06);
+  --shadow-raised: 0 1px 2px rgb(15 23 42 / 0.06), 0 6px 14px -6px rgb(15 23 42 / 0.2);
+  --shadow-pressed: inset 0 0 0 1px color-mix(in oklab, var(--brand) 35%, transparent);
+  --shadow-float: 0 24px 48px -16px rgb(15 23 42 / 0.24), 0 4px 12px -4px rgb(15 23 42 / 0.08);
+  --gutter: clamp(16px, 2.5vw, 32px);
+  /* Space the floating phone tab bar takes: 12px gap + 64px bar */
+  --tabbar-h: 76px;
 }
 
 .dark {
-  --background: #0b0f14;
+  --background: #0a0f14;
+  --backdrop:
+    radial-gradient(1100px 700px at -10% -10%, rgb(45 212 191 / 0.1), transparent 60%),
+    radial-gradient(900px 600px at 110% 0%, rgb(45 212 191 / 0.05), transparent 60%),
+    #0a0f14;
+  --glass: rgb(20 27 36 / 0.62);
+  --glass-strong: rgb(24 32 42 / 0.88);
+  --glass-solid: #161d26;
+  --glass-edge: rgb(255 255 255 / 0.08);
+  --glass-highlight: rgb(255 255 255 / 0.06);
   --foreground: #e7ecf2;
   --card: #11161d;
   --card-foreground: #e7ecf2;
-  --popover: #18202a;
+  --popover: var(--glass-strong);
   --popover-foreground: #e7ecf2;
   --muted: #18202a;
   --muted-foreground: #a3aebd;
@@ -186,9 +220,8 @@
   --brand-subtle: #0f2e2b;
   --brand-foreground: #042f2e;
 
-  --navy: #9cc3ea;
-  --navy-subtle: #14243a;
-  --navy-foreground: #0b0f14;
+  --ink: #e7ecf2;
+  --ink-subtle: #1d2632;
   --surface-sunken: #0e141b;
 
   --danger: #f97066;
@@ -198,22 +231,25 @@
   --success: #47cd89;
   --success-subtle: #0c2b1c;
   --status-foreground: #0b0f14;
+  --disabled: #5b6678;
 
   --border: #243040;
   --border-strong: #33415a;
   --input: #33415a;
   --ring: #5eead4;
 
-  --sidebar: #0e131a;
+  --sidebar: transparent;
   --sidebar-foreground: #e7ecf2;
   --sidebar-accent: #18202a;
   --sidebar-accent-foreground: #e7ecf2;
-  --sidebar-border: #1c2633;
+  --sidebar-border: rgb(255 255 255 / 0.07);
   --sidebar-ring: #5eead4;
 
-  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.02);
-  --shadow-soft: 0 1px 0 rgb(255 255 255 / 0.04) inset, 0 6px 16px -8px rgb(0 0 0 / 0.6);
-  --shadow-pressed: inset 0 2px 6px rgb(0 0 0 / 0.5);
+  --shadow-card: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 30px -14px rgb(0 0 0 / 0.6);
+  --shadow-soft: 0 0 0 1px rgb(255 255 255 / 0.03), 0 12px 30px -14px rgb(0 0 0 / 0.6);
+  --shadow-spatial: inset 0 1px 0 var(--glass-highlight), 0 0 0 1px var(--glass-edge), 0 24px 48px -20px rgb(0 0 0 / 0.7);
+  --shadow-raised: 0 0 0 1px rgb(255 255 255 / 0.06), 0 6px 14px -6px rgb(0 0 0 / 0.6);
+  --shadow-pressed: inset 0 0 0 1px color-mix(in oklab, var(--brand) 45%, transparent);
   --shadow-float: 0 0 0 1px rgb(255 255 255 / 0.04), 0 12px 28px -10px rgb(0 0 0 / 0.6);
 }
 
@@ -223,13 +259,44 @@
   }
   html {
     @apply font-sans;
+    /* 2K / 4K: scale the whole rem-based system so text stays readable at a distance */
+    @media (min-width: 160rem) {
+      font-size: 112.5%;
+    }
     -webkit-text-size-adjust: 100%;
     text-rendering: optimizeLegibility;
     font-feature-settings: "cv11", "ss01";
   }
   body {
-    @apply bg-background text-foreground text-base antialiased;
+    @apply text-foreground text-sm antialiased;
     min-height: 100dvh;
+    background: var(--backdrop);
+    background-attachment: fixed;
+  }
+  @media (min-width: 48rem) {
+    :root {
+      --header-h: 4.75rem; /* 12 + 64 */
+    }
+  }
+  /* Overlays are glass panels too: dialogs, sheets, drawers, menus, popovers, selects. */
+  [data-slot="dialog-content"],
+  [data-slot="sheet-content"],
+  [data-slot="drawer-content"],
+  [data-slot="dropdown-menu-content"],
+  [data-slot="dropdown-menu-sub-content"],
+  [data-slot="popover-content"],
+  [data-slot="select-content"] {
+    -webkit-backdrop-filter: blur(28px) saturate(170%);
+    backdrop-filter: blur(28px) saturate(170%);
+    box-shadow: var(--shadow-spatial);
+  }
+  [data-slot="dialog-content"] {
+    border-radius: var(--radius-2xl);
+  }
+  [data-slot="dialog-overlay"],
+  [data-slot="sheet-overlay"],
+  [data-slot="drawer-overlay"] {
+    background: rgb(15 23 42 / 0.18);
   }
   /* Always-visible keyboard focus */
   :focus-visible {
@@ -249,7 +316,7 @@
     font-variant-numeric: tabular-nums;
   }
   .eyebrow {
-    @apply text-caption font-medium uppercase tracking-[0.04em] text-subtle-foreground;
+    @apply text-meta font-semibold uppercase tracking-[0.06em] text-subtle-foreground;
   }
   .pb-safe {
     padding-bottom: env(safe-area-inset-bottom);
@@ -263,16 +330,33 @@
   .shadow-float {
     box-shadow: var(--shadow-float);
   }
-  /* Surfaces — use these instead of ad-hoc "rounded-xl border bg-card" */
+  /* Content surfaces: SOLID white depth cards — use these instead of ad-hoc "rounded-xl border bg-card" */
   .surface {
     @apply rounded-xl border bg-card;
+    border-color: color-mix(in oklab, var(--border) 70%, transparent);
     box-shadow: var(--shadow-card);
   }
-  /* Subtle soft-UI: only for summary tiles, the patient banner and other selected surfaces */
+  /* Alias of .surface (summary tiles, the patient banner). */
   .surface-soft {
     @apply rounded-xl border bg-card;
     border-color: color-mix(in oklab, var(--border) 70%, transparent);
     box-shadow: var(--shadow-soft);
+  }
+  /* Frame glass: sidebar, top bar, tab bar, sticky action bars. */
+  .glass {
+    background: var(--glass);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: var(--shadow-spatial);
+  }
+  .glass-strong {
+    background: var(--glass-strong);
+    -webkit-backdrop-filter: blur(24px) saturate(170%);
+    backdrop-filter: blur(24px) saturate(170%);
+    box-shadow: var(--shadow-spatial);
+  }
+  .shadow-raised {
+    box-shadow: var(--shadow-raised);
   }
   .shadow-card {
     box-shadow: var(--shadow-card);
@@ -288,17 +372,25 @@
     @apply w-full border-collapse text-sm;
   }
   .data-table thead th {
-    @apply h-10 bg-surface-sunken px-3 text-left text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase;
+    @apply h-10 border-b bg-surface-sunken px-3 text-left text-caption font-semibold text-muted-foreground;
   }
   .data-table tbody td {
     @apply h-11 border-t px-3 align-middle;
   }
+  .data-table tbody tr:first-child td {
+    @apply border-t-0;
+  }
   .data-table tbody tr:hover {
-    background: color-mix(in oklab, var(--muted) 55%, transparent);
+    background: color-mix(in oklab, var(--muted) 60%, transparent);
+  }
+  .data-table tbody tr[aria-selected="true"],
+  .data-table tbody tr[data-selected="true"] {
+    background: var(--brand-subtle);
+    box-shadow: inset 3px 0 0 var(--brand);
   }
   /* Label → value pairs in clinical summaries */
   .kv-label {
-    @apply text-caption font-medium tracking-[0.02em] text-subtle-foreground uppercase;
+    @apply text-meta font-medium tracking-[0.04em] text-subtle-foreground uppercase;
   }
   .kv-value {
     @apply text-sm font-medium text-foreground;
@@ -356,3 +448,12 @@
   100% { transform: scale(1); box-shadow: 0 0 0 0 rgb(45 212 191 / 0); }
 }
 .tv-called { animation: tv-call 1.6s var(--ease-out-soft) 3; }
+
+/* Glass fallbacks: no blur support, or the user asked for less transparency → solid panels. */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  :root { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); }
+}
+@media (prefers-reduced-transparency: reduce) {
+  :root { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); }
+  .glass, .glass-strong, [data-slot] { -webkit-backdrop-filter: none !important; backdrop-filter: none !important; }
+}

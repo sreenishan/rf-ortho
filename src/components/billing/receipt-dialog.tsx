@@ -153,9 +153,9 @@ export function ReceiptDialog({
           </li>
         </ul>
 
-        <div className="flex items-baseline justify-between rounded-[10px] bg-surface-sunken px-4 py-3">
+        <div className="flex items-baseline justify-between rounded-lg bg-surface-sunken px-4 py-3">
           <span className="kv-label">Total</span>
-          <span className="num text-2xl font-semibold tracking-tight text-navy">{formatInr(total)}</span>
+          <span className="num text-2xl font-semibold tracking-tight text-ink">{formatInr(total)}</span>
         </div>
 
         <Field label="Paid by">

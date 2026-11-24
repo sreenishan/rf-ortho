@@ -39,7 +39,7 @@ export function DoctorDecisions({ userId, status, username }: { userId: string; 
 
   return (
     <section className="surface p-4 md:p-5">
-      <h2 className="text-base font-semibold tracking-tight md:text-[1.0625rem]">Decision</h2>
+      <h2 className="text-base font-semibold tracking-tight">Decision</h2>
       {status === "PENDING_VERIFICATION" && <p className="mt-1 text-sm text-muted-foreground">Waiting for the doctor to confirm their email. You can approve after that.</p>}
       {askReason && (
         <div className="mt-3 grid gap-2">
@@ -49,7 +49,7 @@ export function DoctorDecisions({ userId, status, username }: { userId: string; 
       )}
       <div className="mt-4 flex flex-wrap gap-2">
         {options.map((o) => (
-          <Button key={o} type="button" disabled={pending} variant={o === "APPROVE" || o === "REACTIVATE" ? "default" : "outline"} className={o === "REJECT" || o === "SUSPEND" ? "text-danger" : undefined} onClick={() => decide(o)}>
+          <Button key={o} type="button" disabled={pending} variant={o === "APPROVE" || o === "REACTIVATE" ? "default" : "destructive"} onClick={() => decide(o)}>
             {pending && <Loader2 className="animate-spin" />} {LABEL[o]}
           </Button>
         ))}

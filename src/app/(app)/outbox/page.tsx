@@ -5,6 +5,7 @@ import { requireUser } from "@/lib/auth/session";
 import { db } from "@/lib/scoped-db";
 import { storage } from "@/adapters/storage";
 import { EmptyState, PageHeader, Pill, type Tone } from "@/components/patterns/misc";
+import { Button } from "@/components/ui/button";
 
 export const metadata: Metadata = { title: "WhatsApp outbox" };
 
@@ -23,7 +24,7 @@ export default async function OutboxPage() {
   });
 
   return (
-    <div className="mx-auto w-full max-w-[880px]">
+    <div className="mx-auto w-full max-w-4xl">
       <PageHeader
         title="WhatsApp outbox"
         subtitle="Mock provider: messages are logged here instead of being sent. Connect Gupshup / Interakt / Meta Cloud API to go live."
@@ -35,27 +36,27 @@ export default async function OutboxPage() {
       ) : (
         <ul className="grid gap-3">
           {messages.map((m) => (
-            <li key={m.id} className="surface p-4">
+            <li key={m.id} className="surface min-w-0 p-4 md:p-5">
               <div className="flex flex-wrap items-center gap-2">
                 <Link href={`/patients/${m.patient.id}`} className="inline-flex min-h-10 items-center font-semibold hover:underline">{m.patient.name}</Link>
                 <span className="num text-sm text-muted-foreground">{m.toMasked}</span>
                 <Pill>{TEMPLATE_LABEL[m.template] ?? m.template}</Pill>
-                <Pill tone={TONE[m.status]} dot className="ml-auto">{m.status.toLowerCase()}</Pill>
+                <Pill tone={TONE[m.status]} dot className="ml-auto capitalize">{m.status.toLowerCase()}</Pill>
               </div>
-              <div className="mt-3 max-w-xl rounded-[14px] rounded-tl-sm border bg-surface-sunken px-4 py-3 text-[0.9375rem]">
-                <p className="whitespace-pre-line">{m.body}</p>
+              <div className="mt-3 max-w-xl rounded-lg rounded-tl-sm border bg-surface-sunken px-4 py-3 text-sm">
+                <p className="break-words whitespace-pre-line">{m.body}</p>
                 {m.documentKey && (
-                  <a
-                    href={storage.signedUrl(m.documentKey)}
-                    target="_blank"
-                    rel="noopener"
-                    className="mt-2 flex min-h-11 items-center gap-2 rounded-[10px] border bg-card px-3 py-2 text-sm font-medium hover:underline"
-                  >
-                    <FileText className="size-4 text-navy" strokeWidth={1.75} /> PDF attachment
-                  </a>
+                  <Button asChild variant="outline" size="sm" className="mt-3">
+                    <a href={storage.signedUrl(m.documentKey)} target="_blank" rel="noopener">
+                      <FileText className="text-ink" strokeWidth={1.75} /> PDF attachment
+                    </a>
+                  </Button>
                 )}
               </div>
-              <p className="num mt-2 text-caption text-subtle-foreground">{fmt.format(m.createdAt)}{m.error ? ` · ${m.error}` : ""}</p>
+              <p className="num mt-2 text-caption text-muted-foreground">
+                {fmt.format(m.createdAt)}
+                {m.error && <span className="text-danger"> · {m.error}</span>}
+              </p>
             </li>
           ))}
         </ul>

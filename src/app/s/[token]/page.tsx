@@ -18,9 +18,11 @@ export default async function OutcomePage({ params }: { params: Promise<{ token:
       invalid: { en: "This link is not valid.", hi: "यह लिंक मान्य नहीं है।" },
     }[req.state];
     return (
-      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center gap-2 px-5 py-10 text-center">
-        <p className="text-xl font-semibold">{msg.en}</p>
-        <p className="text-lg text-muted-foreground" lang="hi">{msg.hi}</p>
+      <main className="mx-auto flex min-h-dvh max-w-xl flex-col justify-center px-gutter py-10">
+        <div className="surface grid gap-2 p-6 text-center">
+          <p className="text-xl font-semibold">{msg.en}</p>
+          <p className="text-base text-muted-foreground" lang="hi">{msg.hi}</p>
+        </div>
       </main>
     );
   }

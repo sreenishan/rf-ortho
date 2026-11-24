@@ -60,7 +60,7 @@ export function HandoutPicker({
                 type="button"
                 onClick={() => add(p.id)}
                 disabled={value.length >= 4}
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-[0.9375rem] font-medium transition-colors duration-150 hover:border-border-strong hover:bg-muted disabled:opacity-50 coarse:h-11"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-border bg-card px-3.5 text-sm font-medium transition-colors duration-150 hover:border-border-strong hover:bg-muted disabled:opacity-50 coarse:h-11"
               >
                 {suggestedIds.has(p.id) && <Sparkles className="size-3.5 text-brand" strokeWidth={1.75} aria-label="Suggested" />}
                 {p.title.en}
@@ -78,11 +78,11 @@ export function HandoutPicker({
         const p = PROTOCOL_BY_ID[h.protocolId];
         if (!p) return null;
         return (
-          <section key={h.protocolId} aria-label={`${p.title.en} handout`} className="min-w-0 overflow-hidden rounded-[10px] border">
+          <section key={h.protocolId} aria-label={`${p.title.en} handout`} className="min-w-0 overflow-hidden rounded-lg border">
             <header className="flex items-start gap-2 border-b bg-surface-sunken px-3 py-2">
               <Dumbbell className="mt-0.5 size-4 shrink-0 text-brand" strokeWidth={1.75} aria-hidden />
               <div className="min-w-0 flex-1">
-                <p className="font-medium">{p.title.en}</p>
+                <p className="text-sm font-semibold">{p.title.en}</p>
                 <p className="num text-sm text-muted-foreground">{h.exercises.length} of {p.exercises.length} exercises</p>
               </div>
               {!disabled && (
@@ -115,7 +115,7 @@ export function HandoutPicker({
                         <span className="block text-sm font-medium">{e.name.en}</span>
                         <span className="block text-sm text-muted-foreground">{e.dose.en}</span>
                       </span>
-                      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-[5px] border", on ? "border-brand bg-brand text-brand-foreground" : "border-border-strong bg-card")}>
+                      <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-sm border", on ? "border-brand bg-brand text-brand-foreground" : "border-border-strong bg-card")}>
                         {on && <Check className="size-3.5" strokeWidth={3} />}
                       </span>
                     </button>

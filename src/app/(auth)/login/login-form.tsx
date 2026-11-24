@@ -53,7 +53,7 @@ export function LoginForm({ demos }: { demos: Demo[] }) {
           <div className="grid gap-2">
             <Label htmlFor="mobile">Mobile number</Label>
             <div className="flex">
-              <span className="flex items-center rounded-l-[10px] border border-r-0 border-input bg-muted px-3 text-muted-foreground">
+              <span className="flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">
                 +91
               </span>
               <Input
@@ -141,13 +141,13 @@ export function LoginForm({ demos }: { demos: Demo[] }) {
                   setMobile(d.mobile);
                   send(d.mobile);
                 }}
-                className="flex min-h-12 items-center justify-between rounded-[10px] border bg-card px-4 py-2 text-left hover:border-border-strong"
+                className="flex min-h-12 items-center justify-between rounded-md border bg-card px-4 py-2 text-left text-sm hover:border-border-strong hover:bg-muted/50"
               >
                 <span>
                   <span className="block font-medium">{d.name}</span>
-                  <span className="block text-sm text-muted-foreground">{roleLabel[d.role]}</span>
+                  <span className="block text-caption text-muted-foreground">{roleLabel[d.role]}</span>
                 </span>
-                <span className="num text-sm text-subtle-foreground">{d.mobile}</span>
+                <span className="num text-caption text-subtle-foreground">{d.mobile}</span>
               </button>
             ))}
           </div>

@@ -71,7 +71,9 @@ async function ids() {
         const o = await overflow(page);
         const shotDir = path.join(OUT, "sweep", theme, vp.name);
         await mkdir(shotDir, { recursive: true });
-        await page.screenshot({ path: path.join(shotDir, `${route.replace(/\//g, "_").replace(/_c\w{20,}/g, "_id") || "_root"}.png`) });
+        // caret "initial": the default ("hide") writes style="caret-color: transparent" onto every input/textarea, and
+        // on a busy dev server React may still be hydrating — it then reports that injected style as a hydration mismatch.
+        await page.screenshot({ path: path.join(shotDir, `${route.replace(/\//g, "_").replace(/_c\w{20,}/g, "_id") || "_root"}.png`), caret: "initial" });
         if (vp.touch) {
           const key = route.replace(/c[a-z0-9]{20,}/g, ":id");
           const set = small.get(key) ?? new Set<string>();

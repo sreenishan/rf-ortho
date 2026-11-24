@@ -3,6 +3,8 @@ import Link from "next/link";
 import { basePrisma } from "@/lib/db";
 import { requireAdmin } from "@/lib/auth/admin-session";
 import type { AccountStatus } from "@/generated/prisma/client";
+import { UserRound } from "lucide-react";
+import { EmptyState } from "@/components/patterns/misc";
 import { STATUS_LABEL, StatusBadge } from "./status";
 import { cn } from "@/lib/utils";
 import { measureUsage, type Usage } from "@/features/ops/usage";
@@ -35,40 +37,40 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
     <>
       {usage.length > 0 && <UsagePanel usage={usage} />}
       <h1 className="text-2xl font-semibold tracking-tight">Doctors</h1>
-      <p className="mt-1 text-sm text-muted-foreground md:text-base">Check each medical registration with the council before approving.</p>
-      <nav aria-label="Filter by status" className="mt-5 flex gap-2 overflow-x-auto pb-1 scrollbar-none">
+      <p className="mt-1 text-sm text-muted-foreground">Check each medical registration with the council before approving.</p>
+      <nav aria-label="Filter by status" className="mt-5 flex gap-1 overflow-x-auto border-b scrollbar-none">
         {TABS.map((t) => (
           <Link
             key={t}
             href={`/admin?status=${t}`}
             aria-current={t === status ? "page" : undefined}
             className={cn(
-              "flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-3.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring",
-              t === status ? "border-brand/50 bg-brand-subtle text-brand" : "bg-card text-muted-foreground hover:border-border-strong hover:text-foreground",
+              "-mb-px flex min-h-11 shrink-0 items-center gap-2 rounded-t-md border-b-2 px-3 text-sm font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset",
+              t === status ? "border-brand text-brand" : "border-transparent text-muted-foreground hover:border-border-strong hover:text-foreground",
             )}
           >
             {STATUS_LABEL[t]}{" "}
-            <span className={cn("num rounded-full px-1.5 text-caption font-semibold", t === status ? "bg-card text-brand" : "bg-navy-subtle text-navy")}>{count(t)}</span>
+            <span className={cn("num rounded-full px-1.5 text-caption font-semibold", t === status ? "bg-brand-subtle text-brand" : "bg-ink-subtle text-ink")}>{count(t)}</span>
           </Link>
         ))}
       </nav>
 
       <section className="surface mt-4 overflow-hidden">
         {doctors.length === 0 ? (
-          <p className="p-8 text-center text-sm text-muted-foreground">No doctors with this status.</p>
+          <EmptyState icon={UserRound} title="No doctors with this status." />
         ) : (
           <ul className="divide-y" aria-label={`${STATUS_LABEL[status]} doctors`}>
             {doctors.map((d) => (
               <li key={d.id}>
                 <Link href={`/admin/doctors/${d.id}`} className="grid gap-1 px-4 py-3.5 outline-none hover:bg-muted/50 focus-visible:bg-muted/50 focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset sm:grid-cols-[1fr_auto] sm:items-center md:px-5">
                   <span>
-                    <span className="block font-semibold">{d.name}</span>
-                    <span className="block text-sm text-muted-foreground">
+                    <span className="block text-sm font-semibold">{d.name}</span>
+                    <span className="block text-caption text-muted-foreground">
                       {d.username ? `@${d.username} · ` : ""}
                       {d.clinic.name}
                       {d.clinic.city ? `, ${d.clinic.city}` : ""}
                     </span>
-                    <span className="num block text-sm text-muted-foreground">
+                    <span className="num block text-caption text-muted-foreground">
                       Reg. {d.registrationNo ?? "—"} · {d.medicalCouncil ?? "Council not given"}
                       {d.specialization ? ` · ${d.specialization}` : ""}
                     </span>
@@ -89,7 +91,7 @@ export default async function AdminDoctorsPage({ searchParams }: { searchParams:
 
 function UsagePanel({ usage }: { usage: Usage[] }) {
   return (
-    <section aria-labelledby="usage-heading" className="surface-soft mb-6 px-4 py-4 md:px-5">
+    <section aria-labelledby="usage-heading" className="surface mb-6 px-4 py-4 md:px-5">
       <h2 id="usage-heading" className="eyebrow">Free-plan usage</h2>
       <ul className="mt-3 grid gap-3 sm:grid-cols-2">
         {usage.map((u) => {
@@ -98,7 +100,7 @@ function UsagePanel({ usage }: { usage: Usage[] }) {
             <li key={u.name}>
               <div className="flex items-baseline justify-between gap-2 text-sm">
                 <span className="font-medium">{u.name}</span>
-                <span className="num text-muted-foreground">
+                <span className="num text-caption text-muted-foreground">
                   {u.usedMb} MB of {u.limitMb} MB · {u.pct}%{state ? ` · ${state}` : ""}
                 </span>
               </div>

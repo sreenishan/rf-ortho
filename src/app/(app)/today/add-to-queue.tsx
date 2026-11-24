@@ -112,7 +112,7 @@ export function AddToQueueDialog({
             autoFocus
           />
           {query.trim().length >= 2 && !selected && (
-            <ul className="max-h-64 overflow-y-auto rounded-[10px] border">
+            <ul className="max-h-64 divide-y overflow-y-auto rounded-md border bg-card">
               {hits.map((p) => (
                 <li key={p.id}>
                   <button
@@ -144,7 +144,7 @@ export function AddToQueueDialog({
             </ul>
           )}
           {selected && (
-            <div className="flex items-center gap-2 rounded-[10px] border border-brand/40 bg-brand-subtle px-3 py-2.5 text-sm">
+            <div className="flex flex-wrap items-center gap-2 rounded-md border border-brand/40 bg-brand-subtle px-3 py-2.5 text-sm">
               <Check className="size-4 text-brand" />
               <span className="font-medium">{selected.name}</span>
               <span className="num text-muted-foreground">{ageSex(selected.age, selected.sex)} · {selected.uhid}</span>

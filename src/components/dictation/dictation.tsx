@@ -156,7 +156,7 @@ export function DictateButton({ value, onChange, label, disabled }: { value: str
             aria-pressed={listening}
             aria-label={listening ? `Stop dictating ${label}` : avail === "downloadable" ? `Download language for dictating ${label}` : `Dictate ${label}`}
             className={cn(
-              "relative flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground shadow-card transition-colors duration-150 coarse:size-11",
+              "relative flex size-9 items-center justify-center rounded-full border border-border bg-card text-muted-foreground transition-colors duration-150 coarse:size-11",
               "hover:border-border-strong hover:bg-muted hover:text-foreground disabled:opacity-50",
               listening && "border-brand bg-brand text-brand-foreground ring-4 ring-brand/20 hover:border-brand hover:bg-brand-hover hover:text-brand-foreground",
             )}
@@ -170,7 +170,7 @@ export function DictateButton({ value, onChange, label, disabled }: { value: str
         type="button"
         onClick={() => setLang(lang === "en-IN" ? "hi-IN" : "en-IN")}
         disabled={listening}
-        className="h-9 min-w-9 rounded-full px-2 text-caption font-semibold tracking-[0.03em] text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground disabled:opacity-50 coarse:h-11 coarse:min-w-11"
+        className="h-9 min-w-9 rounded-full px-2 text-caption font-semibold text-muted-foreground transition-colors duration-150 hover:bg-muted hover:text-foreground disabled:opacity-50 coarse:h-11 coarse:min-w-11"
         aria-label={`${lang === "hi-IN" ? "हि" : "EN"}: dictation language ${lang === "hi-IN" ? "Hindi" : "English"}, tap to switch`}
       >
         {lang === "hi-IN" ? "हि" : "EN"}

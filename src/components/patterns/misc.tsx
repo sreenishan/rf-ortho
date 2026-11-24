@@ -4,7 +4,7 @@ import type { LucideIcon } from "lucide-react";
 export type Tone = "neutral" | "brand" | "success" | "warning" | "danger";
 
 const TONE: Record<Tone, string> = {
-  neutral: "bg-muted text-muted-foreground",
+  neutral: "bg-muted text-foreground/80",
   brand: "bg-brand-subtle text-brand",
   success: "bg-success-subtle text-success",
   warning: "bg-warning-subtle text-warning",
@@ -43,16 +43,16 @@ export function StatTile({
   tone?: Tone;
 }) {
   return (
-    <div className="surface-soft p-4 md:p-5">
+    <div className="surface p-4 md:p-5">
       <div className="flex items-center justify-between gap-2">
         <span className="kv-label">{label}</span>
         {Icon && (
-          <span className={cn("flex size-8 items-center justify-center rounded-[10px]", TONE[tone])}>
+          <span className={cn("flex size-9 items-center justify-center rounded-lg", TONE[tone])}>
             <Icon className="size-4" strokeWidth={1.75} />
           </span>
         )}
       </div>
-      <div className="num mt-2 text-3xl font-semibold tracking-tight text-foreground">{value}</div>
+      <div className="num mt-2 text-2xl font-semibold tracking-tight text-foreground md:text-3xl">{value}</div>
       {hint && <div className="mt-1 truncate text-sm text-subtle-foreground">{hint}</div>}
     </div>
   );
@@ -66,7 +66,7 @@ export function EmptyState({ icon: Icon, title, children, className }: { icon?: 
           <Icon className="size-5" strokeWidth={1.75} />
         </span>
       )}
-      <p className="font-medium">{title}</p>
+      <p className="text-sm font-semibold">{title}</p>
       {children && <div className="mt-1 max-w-sm text-sm text-muted-foreground">{children}</div>}
     </div>
   );
@@ -95,7 +95,7 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
       <div className="min-w-0">
         <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
-        {subtitle && <p className="mt-1 text-sm text-muted-foreground md:text-base">{subtitle}</p>}
+        {subtitle && <p className="mt-1 text-sm text-muted-foreground">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

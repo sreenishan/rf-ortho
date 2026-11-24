@@ -24,7 +24,7 @@ const EMPTY = {
 type Key = keyof typeof EMPTY;
 
 const selectClass =
-  "h-10 coarse:h-11 w-full rounded-[10px] border border-input bg-card px-3 text-base outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
+  "h-10 coarse:h-11 w-full rounded-md border border-input bg-card px-3 text-base fine:text-sm outline-none focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:bg-input/30";
 
 export function DoctorRegistrationForm() {
   const router = useRouter();
@@ -72,7 +72,7 @@ export function DoctorRegistrationForm() {
       <div className="grid gap-5 text-center">
         <MailCheck className="mx-auto size-12 text-brand" aria-hidden />
         <div role="status">
-          <p className="text-lg font-medium">{state.message}</p>
+          <p className="text-base font-semibold">{state.message}</p>
           <ol className="mx-auto mt-3 grid max-w-md gap-1 text-left text-sm text-muted-foreground">
             <li>1. Open the email sent to <span className="font-medium text-foreground">{f.email.trim().toLowerCase()}</span> and click “Confirm email” (valid for 24 hours).</li>
             <li>2. Our team verifies your medical registration.</li>
@@ -82,7 +82,7 @@ export function DoctorRegistrationForm() {
         <Button asChild size="lg">
           <Link href="/login?registered=1">Go to sign in</Link>
         </Button>
-        <p className="text-xs text-muted-foreground">Taking you to sign in shortly…</p>
+        <p className="text-caption text-muted-foreground">Taking you to sign in shortly…</p>
       </div>
     );
   }
@@ -93,7 +93,7 @@ export function DoctorRegistrationForm() {
       <Input id={k} value={f[k]} onChange={set(k)} {...aria(k, help ? `${k}-help` : undefined)} {...props} />
       <FieldError id={`${k}-error`}>{fe[k]}</FieldError>
       {help && !fe[k] && (
-        <p id={`${k}-help`} className="text-xs text-muted-foreground">
+        <p id={`${k}-help`} className="text-caption text-muted-foreground">
           {help}
         </p>
       )}
@@ -117,7 +117,7 @@ export function DoctorRegistrationForm() {
         <div className="grid content-start gap-1.5">
           <Label htmlFor="mobile">Mobile number</Label>
           <div className="flex">
-            <span className="flex items-center rounded-l-[10px] border border-r-0 border-input bg-muted px-3 text-muted-foreground">+91</span>
+            <span className="flex items-center rounded-l-md border border-r-0 border-input bg-muted px-3 text-sm text-muted-foreground">+91</span>
             <Input
               id="mobile"
               inputMode="numeric"
@@ -174,7 +174,7 @@ export function DoctorRegistrationForm() {
                   onClick={() => setQuals((p) => (on ? p.filter((x) => x !== q) : [...p, q]))}
                   className={cn(
                     "min-h-11 rounded-full border px-3.5 text-sm transition-colors coarse:min-h-11 sm:min-h-9",
-                    on ? "border-brand bg-brand text-brand-foreground" : "border-input bg-card hover:border-border-strong",
+                    on ? "border-brand bg-brand-subtle font-medium text-brand" : "border-input bg-card hover:border-border-strong hover:bg-muted",
                   )}
                 >
                   {q}
@@ -199,7 +199,7 @@ export function DoctorRegistrationForm() {
         {field("city", "City", { autoComplete: "address-level2", placeholder: "e.g. Chennai" })}
       </fieldset>
 
-      <div className="grid gap-1">
+      <div className="grid gap-1 border-t pt-5">
         <label className="flex cursor-pointer items-start gap-3 py-1 text-sm">
           <Checkbox className="mt-0.5" checked={acceptTerms} onCheckedChange={(v) => setAcceptTerms(v === true)} {...aria("acceptTerms")} aria-label="I accept the Terms and Conditions" />
           <span>

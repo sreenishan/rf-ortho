@@ -162,7 +162,7 @@ export function ImagingWorkspace({
       <div className="mb-4 flex items-center gap-2">
         <Link
           href={`/patients/${data.patient.id}`}
-          className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
+          className="flex size-10 shrink-0 items-center justify-center rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
         >
           <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
           <span className="sr-only">{data.patient.name}, back to profile</span>
@@ -230,13 +230,13 @@ export function ImagingWorkspace({
               onShowAnn={() => setShowAnn((v) => !v)}
             />
             {tool && (
-              <p className="mb-2 flex flex-wrap items-center gap-2 rounded-[10px] border border-brand/30 bg-brand-subtle px-3 py-1.5 text-sm text-brand" role="status">
+              <p className="mb-2 flex flex-wrap items-center gap-2 rounded-lg border border-brand/30 bg-brand-subtle px-3 py-1.5 text-sm text-brand" role="status">
                 <b>{TOOL_LABEL[tool]}:</b> {TOOL_HINT[tool]} Pinch or use the zoom buttons to zoom.
                 <Button size="sm" variant="ghost" className="ml-auto" onClick={() => setTool(null)}>Done</Button>
               </p>
             )}
             {activeSlots.length === 0 ? (
-              <div className="surface flex h-64 items-center justify-center px-4 text-center text-muted-foreground">
+              <div className="surface flex h-64 items-center justify-center px-4 text-center text-sm text-muted-foreground">
                 Tap images below to view and compare
               </div>
             ) : (
@@ -246,10 +246,10 @@ export function ImagingWorkspace({
                   const imgs = s.files.filter((f) => f.mime.startsWith("image/"));
                   const f = imgs[slot.fileIdx] ?? imgs[0];
                   return (
-                    <figure key={slot.studyId} className="m-0 min-w-0 overflow-hidden rounded-xl border bg-black shadow-card">
+                    <figure key={slot.studyId} className="m-0 min-w-0 overflow-hidden rounded-lg border bg-black">
                       <figcaption className="flex min-h-11 items-center gap-2 border-b bg-card px-3 py-1.5 text-sm">
-                        <span className="num font-semibold">{dayFmt.format(new Date(`${s.takenOn}T00:00:00Z`))}</span>
-                        <span className="truncate text-muted-foreground">
+                        <span className="num shrink-0 font-semibold">{dayFmt.format(new Date(`${s.takenOn}T00:00:00Z`))}</span>
+                        <span className="min-w-0 truncate text-muted-foreground">
                           {REGION_LABEL[s.region]} {SIDE_SHORT[s.side]}{s.view ? ` · ${s.view}` : ""}
                         </span>
                         {s.phase !== "OTHER" && <PhaseTag>{PHASE_LABEL[s.phase]}</PhaseTag>}
@@ -296,8 +296,10 @@ export function ImagingWorkspace({
                         contrast={contrast}
                         brightness={brightness}
                         className={cn(
-                          "h-[56dvh] md:h-[calc(100dvh-260px)] md:min-h-[420px]",
-                          activeSlots.length > 2 && "xl:h-[calc(100dvh-240px)]",
+                          // Tablet+: a portrait film-shaped frame (3:4) capped at the window height, so a narrow
+                          // side-by-side column isn't mostly black letterbox above and below the film.
+                          "h-[56dvh] md:aspect-[3/4] md:h-auto md:max-h-[calc(100dvh-260px)] md:min-h-[420px]",
+                          activeSlots.length > 2 && "xl:max-h-[calc(100dvh-240px)]",
                         )}
                       />
                       <MeasurementList
@@ -343,7 +345,7 @@ export function ImagingWorkspace({
                 aria-label="Filter by region"
               />
             </div>
-            <p className="mb-3 text-sm text-subtle-foreground">Tap to compare up to {maxSlots}. Pinch or scroll to zoom; double-tap to reset.</p>
+            <p className="mb-3 text-caption text-muted-foreground">Tap to compare up to {maxSlots}. Pinch or scroll to zoom; double-tap to reset.</p>
             <ol className="grid gap-4">
               {groups.map(([date, items]) => (
                 <li key={date}>
@@ -359,7 +361,7 @@ export function ImagingWorkspace({
                             onClick={() => toggle(s)}
                             aria-pressed={sel >= 0}
                             className={cn(
-                              "block w-full overflow-hidden rounded-[10px] border bg-card text-left shadow-card transition-colors duration-150",
+                              "block w-full overflow-hidden rounded-lg border bg-card text-left transition-colors duration-150",
                               sel >= 0 ? "border-brand ring-2 ring-brand" : "border-border hover:border-border-strong",
                             )}
                           >
@@ -367,13 +369,13 @@ export function ImagingWorkspace({
                               // eslint-disable-next-line @next/next/no-img-element -- private signed thumbnail
                               <img src={img.thumbUrl} alt="" loading="lazy" className="aspect-[3/4] w-full bg-black object-cover" />
                             ) : (
-                              <span className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-surface-sunken text-sm font-medium text-muted-foreground">
+                              <span className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-surface-sunken text-caption font-medium text-muted-foreground">
                                 <FileText className="size-6" strokeWidth={1.75} aria-hidden /> PDF
                               </span>
                             )}
                             <span className="block border-t px-2 py-1.5 leading-tight">
                               <span className="block truncate text-caption font-medium text-foreground">
-                                {SIDE_SHORT[s.side] && <b className="font-semibold text-navy">{SIDE_SHORT[s.side]} </b>}
+                                {SIDE_SHORT[s.side] && <b className="font-semibold text-ink">{SIDE_SHORT[s.side]} </b>}
                                 {s.phase !== "OTHER" ? PHASE_LABEL[s.phase] : s.view ?? MODALITY_LABEL[s.modality]}
                                 <span className="sr-only">{`, ${MODALITY_LABEL[s.modality]} ${REGION_LABEL[s.region]}${s.view ? ` ${s.view}` : ""}`}</span>
                               </span>
@@ -514,11 +516,11 @@ function Toolbar(p: {
         <label className="flex items-center gap-1.5 px-1.5 text-sm text-muted-foreground">
           <Contrast className="size-4" strokeWidth={1.75} aria-hidden />
           <span className="sr-only">Contrast</span>
-          <input type="range" min={0.6} max={2.2} step={0.05} value={p.contrast} onChange={(e) => p.onContrast(Number(e.target.value))} className="h-9 w-20 accent-[var(--brand)] coarse:h-11 md:w-28" aria-label="Contrast" />
+          <input type="range" min={0.6} max={2.2} step={0.05} value={p.contrast} onChange={(e) => p.onContrast(Number(e.target.value))} className="h-9 w-20 accent-brand coarse:h-11 md:w-28" aria-label="Contrast" />
         </label>
         <label className="flex items-center gap-1.5 px-1.5 text-sm text-muted-foreground">
           <SunMedium className="size-4" strokeWidth={1.75} aria-hidden />
-          <input type="range" min={0.5} max={1.8} step={0.05} value={p.brightness} onChange={(e) => p.onBrightness(Number(e.target.value))} className="h-9 w-20 accent-[var(--brand)] coarse:h-11 md:w-28" aria-label="Brightness" />
+          <input type="range" min={0.5} max={1.8} step={0.05} value={p.brightness} onChange={(e) => p.onBrightness(Number(e.target.value))} className="h-9 w-20 accent-brand coarse:h-11 md:w-28" aria-label="Brightness" />
         </label>
       </ToolGroup>
       <ToolGroup label="Measure">
@@ -534,7 +536,7 @@ function Toolbar(p: {
 /** A cluster of related toolbar buttons in a sunken well, so each group reads as one control. */
 function ToolGroup({ label, children }: { label: string; children: React.ReactNode }) {
   return (
-    <div role="group" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-[10px] bg-surface-sunken p-0.5 md:flex-wrap">
+    <div role="group" aria-label={label} className="flex shrink-0 items-center gap-0.5 rounded-lg bg-surface-sunken p-0.5 md:flex-wrap">
       {children}
     </div>
   );
@@ -542,7 +544,7 @@ function ToolGroup({ label, children }: { label: string; children: React.ReactNo
 
 /** Surgical stage of a film (Pre-op, Post-op, 6 weeks...): an identity label, not a status. */
 function PhaseTag({ children }: { children: React.ReactNode }) {
-  return <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-navy-subtle px-2.5 text-caption font-medium whitespace-nowrap text-navy">{children}</span>;
+  return <span className="inline-flex h-6 shrink-0 items-center rounded-full bg-ink-subtle px-2.5 text-caption font-medium whitespace-nowrap text-ink">{children}</span>;
 }
 
 const PHASES = (["OTHER", "PRE_OP", "POST_OP", "WEEK_6", "MONTH_3", "MONTH_6", "YEAR_1"] as const).map((v) => ({

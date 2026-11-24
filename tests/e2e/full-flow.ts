@@ -170,8 +170,13 @@ function sampleXray() {
       assert(n === 2, `expected 2 images in compare, got ${n}`);
       const box = await page.locator("figure [role=img]").first().boundingBox();
       await page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-      await page.mouse.wheel(0, -600); // zoom in
-      await page.getByText(/^\d{3}%$/).first().waitFor();
+      // The wheel listener attaches on hydration, which can trail first paint on a cold dev server: retry until zoomed.
+      const zoomed = page.getByText(/^\d{3}%$/).first();
+      for (let i = 0; i < 20 && !(await zoomed.isVisible()); i++) {
+        await page.mouse.wheel(0, -600); // zoom in
+        await page.waitForTimeout(500);
+      }
+      await zoomed.waitFor();
       const layout = await page.locator("figure").evaluateAll((f) => f.map((x) => Math.round(x.getBoundingClientRect().top)));
       return `${n} images, ${layout[0] === layout[1] ? "side by side" : "stacked"}, zoom ok`;
     });
@@ -185,9 +190,12 @@ function sampleXray() {
       await pane.scrollIntoViewIfNeeded();
       const box = (await pane.boundingBox())!;
       // Stay inside the part of the pane that is on screen (it can be taller than the window).
+      // …and not under the floating top bar or the phone tab bar, which sit above the page.
       const vh = page.viewportSize()!.height;
-      const top = Math.max(box.y, 0);
-      const h = Math.min(box.y + box.height, vh) - top;
+      const header = await page.locator("header").first().boundingBox();
+      const tabbar = vw < 768 ? await page.locator('nav[aria-label="Main navigation"]').last().boundingBox() : null;
+      const top = Math.max(box.y, header ? header.y + header.height : 0);
+      const h = Math.min(box.y + box.height, tabbar ? tabbar.y : vh) - top;
       const at = (fx: number, fy: number) => page.mouse.click(box.x + box.width * fx, top + h * fy);
       await at(0.5, 0.2);
       await at(0.5, 0.55);

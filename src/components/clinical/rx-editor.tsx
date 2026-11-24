@@ -78,7 +78,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
       {/* Favourite sets */}
       {!disabled && mode === "consult" && (
         <div className="grid gap-2">
-          <span className="kv-label">Favourite sets</span>
+          <span className="text-sm font-semibold">Favourite sets</span>
           <div className="flex flex-wrap gap-2">
             {sets.map((s) => {
               const used = rx.drugSetIds.includes(s.id);
@@ -88,7 +88,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
                   type="button"
                   onClick={() => applySet(s)}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-medium transition-colors duration-150 coarse:h-11",
+                    "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-sm font-medium transition-colors duration-150 coarse:h-11",
                     used ? "border-brand/50 bg-brand-subtle text-brand" : "border-border bg-card hover:border-border-strong hover:bg-muted",
                   )}
                   title={s.items.map((i) => i.drug).join(", ")}
@@ -103,13 +103,13 @@ export const RxEditor = forwardRef<HTMLInputElement, {
 
       {/* Items */}
       <div className="grid gap-2">
-        <span className="kv-label">Medicines</span>
+        <span className="text-sm font-semibold">Medicines</span>
         {rx.items.length === 0 && <p className="text-sm text-subtle-foreground">Tap a favourite set or search a medicine.</p>}
         {rx.items.length > 0 && (
           // Structured table on wide containers; stacked rows on narrow ones (phones, the narrow consult column).
           <div className="@container min-w-0">
-            <div className="overflow-hidden rounded-[10px] border">
-              <div aria-hidden className={cn("hidden h-9 items-center gap-2 bg-surface-sunken px-3 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase @2xl:grid", RX_COLS)}>
+            <div className="overflow-hidden rounded-lg border">
+              <div aria-hidden className={cn("hidden h-9 items-center gap-2 border-b bg-surface-sunken px-3 text-caption font-semibold text-muted-foreground @2xl:grid", RX_COLS)}>
                 <span>Medicine</span>
                 <span>Dose</span>
                 <span>Frequency</span>
@@ -117,7 +117,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
                 <span>Duration</span>
                 <span />
               </div>
-              <ul className="divide-y @2xl:border-t">
+              <ul className="divide-y">
                 {rx.items.map((it, idx) => (
                   <li
                     key={key(it)}
@@ -178,7 +178,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
               autoComplete="off"
             />
             {hits.length > 0 && (
-              <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-[10px] border bg-popover p-1 shadow-float">
+              <ul className="absolute inset-x-0 top-full z-20 mt-1 max-h-72 overflow-y-auto rounded-lg border bg-popover p-1 shadow-float">
                 {hits.map((d) => (
                   <li key={`${d.name}-${d.strength}`}>
                     <button type="button" onClick={() => addDrug(drugToItem(d))} className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left hover:bg-muted">
@@ -197,7 +197,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
 
       {/* Investigations */}
       <div className="grid gap-2">
-        <span className="kv-label">Investigations</span>
+        <span className="text-sm font-semibold">Investigations</span>
         <ChipGroup
           multi
           size="sm"
@@ -217,7 +217,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
             }}
           >
             <Input value={customInv} onChange={(e) => setCustomInv(e.target.value)} placeholder="Other investigation" aria-label="Other investigation" className="max-w-xs" />
-            <button type="submit" className="h-10 rounded-[10px] px-3 text-sm font-medium text-brand hover:bg-brand-subtle coarse:h-11">Add</button>
+            <button type="submit" className="h-10 rounded-md border border-input bg-card px-4 text-sm font-medium hover:bg-muted coarse:h-11">Add</button>
           </form>
         )}
       </div>
@@ -225,13 +225,13 @@ export const RxEditor = forwardRef<HTMLInputElement, {
       {/* Advice & follow-up */}
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="rx-advice" className="kv-label">Advice</label>
+          <label htmlFor="rx-advice" className="text-sm font-semibold">Advice</label>
           <DictateButton label="advice" value={rx.advice} onChange={(advice) => onChange({ ...rx, advice })} disabled={disabled} />
         </div>
         <Textarea id="rx-advice" value={rx.advice} onChange={(e) => onChange({ ...rx, advice: e.target.value })} rows={3} placeholder="Exercises, precautions, red flags…" />
       </div>
       {mode === "consult" && <div className="grid gap-2">
-        <span className="kv-label">Review after</span>
+        <span className="text-sm font-semibold">Review after</span>
         <ChipGroup
           options={FOLLOW_UPS}
           value={rx.followUpDays ? String(rx.followUpDays) : null}
@@ -255,7 +255,7 @@ function MiniSelect({ label, value, options, onChange, disabled, mono, suffix }:
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
         className={cn(
-          "num h-10 w-full min-w-0 rounded-md border border-input bg-card px-2 text-[0.9375rem] hover:border-border-strong coarse:h-11",
+          "num h-10 w-full min-w-0 rounded-md border border-input bg-card px-2 text-sm hover:border-border-strong coarse:h-11",
           mono && "font-medium",
         )}
       >
