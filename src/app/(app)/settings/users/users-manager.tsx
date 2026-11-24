@@ -50,54 +50,78 @@ export function UsersManager({ users, meId }: { users: UserRow[]; meId: string }
       <FormSection
         title="Team"
         description="People sign in with their mobile number (one-time code) or with a username and password: add a username and email, and they set their own password using “Forgot password”. A doctor’s username can only be changed by the RF Health Ortho team. Deactivated users keep their name on past records."
-        aside={<Button size="sm" onClick={() => setEditing("new")}><Plus /> Add user</Button>}
+        aside={<Button size="sm" onClick={() => setEditing("new")}><Plus strokeWidth={1.75} /> Add user</Button>}
       >
-        <ul className="divide-y rounded-[10px] border">
-          {users.map((u) => (
-            <li key={u.id} className={cn("flex flex-wrap items-center gap-3 px-3 py-3", !u.active && "bg-muted/50")}>
-              <span className="flex size-10 shrink-0 items-center justify-center rounded-full bg-muted text-sm font-semibold">
-                {u.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}
-              </span>
-              <div className="min-w-0 flex-1">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="font-semibold">{u.name}</span>
-                  {u.id === meId && <Pill tone="brand">You</Pill>}
-                  {!u.active && <Pill>Inactive</Pill>}
-                </div>
-                <p className="num truncate text-sm text-muted-foreground">
-                  {roleLabel[u.role]} · ••{u.mobile.slice(-4)}{u.registrationNo ? ` · Reg. ${u.registrationNo}` : ""}
-                </p>
-              </div>
-              <span className="flex gap-1">
-                <Button size="icon-sm" variant="ghost" onClick={() => setEditing(u)} aria-label={`Edit ${u.name}`}><Pencil /></Button>
-                {u.id !== meId && (
-                  <Button size="icon-sm" variant="ghost" onClick={() => toggleActive(u)} aria-label={u.active ? `Deactivate ${u.name}` : `Re-activate ${u.name}`}>
-                    {u.active ? <UserX /> : <UserCheck />}
-                  </Button>
-                )}
-              </span>
-            </li>
-          ))}
-        </ul>
+        {/* One table at every width: phones fold role, mobile and reg. no. under the name; tablets and up get columns. */}
+        <div className="relative overflow-x-auto rounded-[10px] border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Team members">
+          <table className="data-table">
+            <caption className="sr-only">Team members</caption>
+            <thead>
+              <tr>
+                <th scope="col">Name</th>
+                <th scope="col" className="max-md:hidden">Role</th>
+                <th scope="col" className="max-md:hidden">Mobile</th>
+                <th scope="col" className="max-lg:hidden">Reg. no.</th>
+                <th scope="col" className="w-px text-right"><span className="sr-only">Actions</span></th>
+              </tr>
+            </thead>
+            <tbody>
+              {users.map((u) => (
+                <tr key={u.id} className={cn(!u.active && "bg-muted/50 text-muted-foreground")}>
+                  <td className="py-2.5">
+                    <div className="flex items-center gap-3">
+                      <span aria-hidden className="flex size-9 shrink-0 items-center justify-center rounded-full bg-navy-subtle text-caption font-semibold text-navy">
+                        {u.name.replace(/^Dr\.?\s*/, "").split(" ").map((w) => w[0]).slice(0, 2).join("")}
+                      </span>
+                      <div className="min-w-0">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="font-semibold text-foreground">{u.name}</span>
+                          {u.id === meId && <Pill tone="brand">You</Pill>}
+                          {!u.active && <Pill dot>Inactive</Pill>}
+                        </div>
+                        <p className="num truncate text-caption text-muted-foreground md:hidden">
+                          {roleLabel[u.role]} · ••{u.mobile.slice(-4)}{u.registrationNo ? ` · Reg. ${u.registrationNo}` : ""}
+                        </p>
+                      </div>
+                    </div>
+                  </td>
+                  <td className="max-md:hidden">{roleLabel[u.role]}</td>
+                  <td className="num text-muted-foreground max-md:hidden">••{u.mobile.slice(-4)}</td>
+                  <td className="num text-muted-foreground max-lg:hidden">{u.registrationNo ?? "—"}</td>
+                  <td className="text-right">
+                    <span className="inline-flex gap-1">
+                      <Button size="icon-sm" variant="ghost" onClick={() => setEditing(u)} aria-label={`Edit ${u.name}`}><Pencil strokeWidth={1.75} /></Button>
+                      {u.id !== meId && (
+                        <Button size="icon-sm" variant="ghost" onClick={() => toggleActive(u)} aria-label={u.active ? `Deactivate ${u.name}` : `Re-activate ${u.name}`}>
+                          {u.active ? <UserX strokeWidth={1.75} /> : <UserCheck strokeWidth={1.75} />}
+                        </Button>
+                      )}
+                    </span>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </FormSection>
 
       <FormSection title="What each role can do">
         {/* Focusable so keyboard users can scroll the table sideways on narrow screens. */}
-        <div className="overflow-x-auto rounded-md focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Permissions by role">
-          <table className="w-full min-w-[480px] text-left text-sm">
-            <thead className="text-muted-foreground">
+        <div className="overflow-x-auto rounded-[10px] border focus-visible:outline-2 focus-visible:outline-ring" tabIndex={0} role="region" aria-label="Permissions by role">
+          <table className="data-table min-w-[480px]">
+            <thead>
               <tr>
-                <th scope="col" className="py-2 pr-3 font-medium">Permission</th>
-                {ROLES.map((r) => <th key={r.value} scope="col" className="px-2 py-2 text-center font-medium">{r.label}</th>)}
+                <th scope="col">Permission</th>
+                {ROLES.map((r) => <th key={r.value} scope="col" className="text-center!">{r.label}</th>)}
               </tr>
             </thead>
-            <tbody className="divide-y">
+            <tbody>
               {PERMISSIONS.map((p) => (
                 <tr key={p.label}>
-                  <td className="py-2.5 pr-3">{p.label}</td>
+                  <td>{p.label}</td>
                   {ROLES.map((r) => (
-                    <td key={r.value} className="px-2 py-2.5 text-center">
-                      {p.roles.includes(r.value) ? <ShieldCheck className="mx-auto size-4 text-success" aria-label="Allowed" /> : <span className="text-subtle-foreground" aria-label="Not allowed">—</span>}
+                    <td key={r.value} className="text-center">
+                      {p.roles.includes(r.value) ? <ShieldCheck className="mx-auto size-4 text-success" strokeWidth={1.75} aria-label="Allowed" /> : <span className="text-subtle-foreground" aria-label="Not allowed">—</span>}
                     </td>
                   ))}
                 </tr>

@@ -56,14 +56,14 @@ export function OutcomesCard({
             return (
               <section key={id} aria-label={first.name} className="grid gap-2">
                 <div className="flex items-baseline justify-between gap-2">
-                  <h3 className="font-medium">{first.name}</h3>
-                  <span className="text-sm text-muted-foreground">{first.higherIsBetter ? "higher is better" : "lower is better"} · {first.range[0]}–{first.range[1]}</span>
+                  <h3 className="text-sm font-semibold">{first.name}</h3>
+                  <span className="num text-caption text-muted-foreground">{first.higherIsBetter ? "higher is better" : "lower is better"} · {first.range[0]}–{first.range[1]}</span>
                 </div>
                 <Trend rows={rows} surgeryDate={surgeryDate} />
                 <ul className="flex flex-wrap gap-1.5" aria-label={`${first.name} results`}>
                   {rows.map((r) => (
-                    <li key={r.id} className="num rounded-full border px-2.5 py-0.5 text-sm">
-                      <b>{r.score}</b> <span className="text-muted-foreground">· {day.format(new Date(`${r.recordedOn}T00:00:00Z`))}</span>
+                    <li key={r.id} className="num rounded-full bg-navy-subtle px-2.5 py-0.5 text-sm text-navy">
+                      <b>{r.score}</b> <span className="text-navy/70">· {day.format(new Date(`${r.recordedOn}T00:00:00Z`))}</span>
                     </li>
                   ))}
                 </ul>
@@ -74,7 +74,7 @@ export function OutcomesCard({
 
         {outcomes.pending.length > 0 && (
           <p className="flex flex-wrap items-center gap-2 text-sm text-muted-foreground">
-            <Pill tone="warning">Waiting</Pill>
+            <Pill tone="warning" dot>Waiting</Pill>
             {outcomes.pending.map((p) => `${p.name}, sent ${sent.format(new Date(p.sentAt))}`).join(" · ")}
           </p>
         )}
@@ -90,7 +90,7 @@ export function OutcomesCard({
                     role="radio"
                     aria-checked={instrument === i.id}
                     onClick={() => setInstrument(i.id)}
-                    className={instrument === i.id ? "h-9 rounded-full border border-brand/50 bg-brand-subtle px-3 text-sm font-medium text-brand coarse:h-11" : "h-9 rounded-full border px-3 text-sm coarse:h-11"}
+                    className={instrument === i.id ? "h-9 rounded-full border border-brand/50 bg-brand-subtle px-3 text-sm font-medium text-brand outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11" : "h-9 rounded-full border bg-card px-3 text-sm text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"}
                   >
                     {i.name}
                   </button>
@@ -102,12 +102,12 @@ export function OutcomesCard({
                 {pending ? <Loader2 className="animate-spin" /> : <MessageCircle />} Send on WhatsApp
               </Button>}
               <Button size="sm" variant="outline" onClick={inClinic} disabled={pending}>
-                <TabletSmartphone /> Fill in at clinic
+                <TabletSmartphone strokeWidth={1.75} /> Fill in at clinic
               </Button>
             </div>
             {outcomes.available.length === 1 && (
               <p className="flex items-start gap-1.5 text-sm text-subtle-foreground">
-                <ClipboardList className="mt-0.5 size-4 shrink-0" /> Quick check is built in. Oxford Knee/Hip and QuickDASH appear here once the clinic installs its licensed text.
+                <ClipboardList className="mt-0.5 size-4 shrink-0" strokeWidth={1.75} /> Quick check is built in. Oxford Knee/Hip and QuickDASH appear here once the clinic installs its licensed text.
               </p>
             )}
           </div>
@@ -134,9 +134,9 @@ function Trend({ rows, surgeryDate }: { rows: CaseOutcomes["scores"]; surgeryDat
   });
   return (
     <svg viewBox={`0 0 ${W} ${H}`} className="h-[72px] w-full" role="img" aria-label={`Trend: ${rows.map((r) => r.score).join(", ")}`}>
-      <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} className="stroke-border" strokeWidth={1} />
+      <line x1={pad} x2={W - pad} y1={H - pad} y2={H - pad} className="stroke-border" strokeWidth={1} strokeDasharray="3 3" />
       <polyline points={pts.map((p) => p.join(",")).join(" ")} fill="none" className="stroke-brand" strokeWidth={2} strokeLinejoin="round" />
-      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.5} className="fill-brand" />)}
+      {pts.map(([x, y], i) => <circle key={i} cx={x} cy={y} r={3.5} className="fill-card stroke-brand" strokeWidth={2} />)}
     </svg>
   );
 }

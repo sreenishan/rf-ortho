@@ -49,7 +49,7 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
       action={<span className="num text-sm text-muted-foreground">{prog.done}/{prog.total} done</span>}
       mobileAction={false}
     >
-      <div className="px-4 pt-3 md:px-5">
+      <div className="px-4 pt-4 md:px-5">
         <Progress value={prog.pct} tone={prog.pct === 100 ? "success" : prog.pct >= 60 ? "warning" : "danger"} label="Checklist progress" />
       </div>
       {GROUPS.map((g) => {
@@ -69,10 +69,10 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
             <ul className="pb-2">
               {rows.map((i) => (
                 <li key={i.key} className="flex flex-wrap items-center gap-x-3 gap-y-1.5 px-4 py-2 md:px-5">
-                  <span className={cn("min-w-0 flex-1", i.status === "DONE" && "text-muted-foreground line-through decoration-border-strong", i.status === "NA" && "text-subtle-foreground")}>
+                  <span className={cn("min-w-0 flex-1 text-sm", i.status === "DONE" && "text-muted-foreground line-through decoration-border-strong", i.status === "NA" && "text-subtle-foreground")}>
                     {i.label}
                   </span>
-                  <span role="radiogroup" aria-label={i.label} className="inline-flex gap-0.5 rounded-lg bg-muted p-0.5">
+                  <span role="radiogroup" aria-label={i.label} className="inline-flex gap-0.5 rounded-[10px] bg-surface-sunken p-0.5">
                     {OPTIONS.map((o) => (
                       <button
                         key={o.value}
@@ -82,12 +82,12 @@ export function ChecklistCard({ caseId, items, disabled }: { caseId: string; ite
                         disabled={disabled}
                         onClick={() => set(i.key, o.value)}
                         className={cn(
-                          "h-8 rounded-md px-2.5 text-sm font-medium coarse:h-10",
+                          "h-8 rounded-lg px-2.5 text-sm font-medium outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-10",
                           i.status === o.value
                             ? o.value === "DONE"
-                              ? "bg-success text-status-foreground"
+                              ? "bg-success-subtle text-success ring-1 ring-success/30"
                               : o.value === "NA"
-                                ? "bg-card text-foreground ring-1 ring-border-strong"
+                                ? "bg-card text-foreground shadow-card ring-1 ring-border-strong"
                                 : "bg-warning-subtle text-warning ring-1 ring-warning/30"
                             : "text-muted-foreground hover:text-foreground",
                         )}

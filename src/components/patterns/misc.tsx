@@ -11,9 +11,19 @@ const TONE: Record<Tone, string> = {
   danger: "bg-danger-subtle text-danger",
 };
 
-export function Pill({ tone = "neutral", children, className }: { tone?: Tone; children: React.ReactNode; className?: string }) {
+const DOT: Record<Tone, string> = {
+  neutral: "bg-subtle-foreground",
+  brand: "bg-brand",
+  success: "bg-success",
+  warning: "bg-warning",
+  danger: "bg-danger",
+};
+
+/** Status label. `dot` adds a small leading marker so status reads at a glance (the text always carries the meaning). */
+export function Pill({ tone = "neutral", dot, children, className }: { tone?: Tone; dot?: boolean; children: React.ReactNode; className?: string }) {
   return (
-    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1 rounded-full px-2.5 text-caption font-medium whitespace-nowrap", TONE[tone], className)}>
+    <span className={cn("inline-flex h-6 shrink-0 items-center gap-1.5 rounded-full px-2.5 text-caption font-medium whitespace-nowrap", TONE[tone], className)}>
+      {dot && <span aria-hidden className={cn("size-1.5 rounded-full", DOT[tone])} />}
       {children}
     </span>
   );
@@ -33,16 +43,16 @@ export function StatTile({
   tone?: Tone;
 }) {
   return (
-    <div className="rounded-xl border bg-card p-4 md:p-5">
+    <div className="surface-soft p-4 md:p-5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-sm text-muted-foreground">{label}</span>
+        <span className="kv-label">{label}</span>
         {Icon && (
-          <span className={cn("flex size-8 items-center justify-center rounded-lg", TONE[tone])}>
-            <Icon className="size-4" />
+          <span className={cn("flex size-8 items-center justify-center rounded-[10px]", TONE[tone])}>
+            <Icon className="size-4" strokeWidth={1.75} />
           </span>
         )}
       </div>
-      <div className="num mt-2 text-3xl font-semibold">{value}</div>
+      <div className="num mt-2 text-3xl font-semibold tracking-tight text-foreground">{value}</div>
       {hint && <div className="mt-1 truncate text-sm text-subtle-foreground">{hint}</div>}
     </div>
   );
@@ -53,7 +63,7 @@ export function EmptyState({ icon: Icon, title, children, className }: { icon?: 
     <div className={cn("flex flex-col items-center justify-center px-6 py-10 text-center", className)}>
       {Icon && (
         <span className="mb-3 flex size-11 items-center justify-center rounded-full bg-muted text-muted-foreground">
-          <Icon className="size-5" />
+          <Icon className="size-5" strokeWidth={1.75} />
         </span>
       )}
       <p className="font-medium">{title}</p>
@@ -84,8 +94,8 @@ export function PageHeader({ title, subtitle, actions }: { title: React.ReactNod
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-3 md:mb-6">
       <div className="min-w-0">
-        <h1 className="text-2xl font-semibold">{title}</h1>
-        {subtitle && <p className="mt-1 text-muted-foreground">{subtitle}</p>}
+        <h1 className="text-2xl font-semibold tracking-tight">{title}</h1>
+        {subtitle && <p className="mt-1 text-sm text-muted-foreground md:text-base">{subtitle}</p>}
       </div>
       {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
     </div>

@@ -50,7 +50,7 @@ export function FormSection({
   aside?: React.ReactNode;
 }) {
   return (
-    <section className="min-w-0 rounded-xl border bg-card">
+    <section className="min-w-0 surface">
       <header className="flex flex-wrap items-start justify-between gap-3 px-4 pt-4 md:px-6 md:pt-5">
         <div>
           <h2 className="text-lg font-semibold">{title}</h2>

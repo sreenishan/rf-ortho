@@ -43,8 +43,8 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
         <ChipGroup size="sm" options={ids.map((id) => ({ value: id, label: TEMPLATES[id].title }))} value={active} onChange={(v) => v && setActive(v)} aria-label="Template" />
         <div className="grid grid-cols-1 gap-4">
           {tmpl.sections.map((s) => (
-            <div key={s.id} className="min-w-0 rounded-[10px] border">
-              <h3 className="eyebrow border-b bg-muted/40 px-3 py-2">{s.title}</h3>
+            <div key={s.id} className="min-w-0 overflow-hidden rounded-[10px] border">
+              <h3 className="eyebrow border-b bg-surface-sunken px-3 py-2">{s.title}</h3>
               <ul className="divide-y">
                 {s.fields.map((f) => {
                   const shown = !cur.includes(f.id);
@@ -55,11 +55,11 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
                     : "";
                   return (
                     <li key={f.id}>
-                      <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2.5">
-                      {shown ? <Eye className="size-4 shrink-0 text-brand" /> : <EyeOff className="size-4 shrink-0 text-subtle-foreground" />}
+                      <label className="flex min-h-12 cursor-pointer items-center gap-3 px-3 py-2.5 hover:bg-muted/50">
+                      {shown ? <Eye className="size-4 shrink-0 text-brand" strokeWidth={1.75} /> : <EyeOff className="size-4 shrink-0 text-subtle-foreground" strokeWidth={1.75} />}
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={shown ? "font-medium" : "font-medium text-subtle-foreground line-through"}>{f.label}</span>
+                          <span className={shown ? "text-sm font-medium" : "text-sm font-medium text-subtle-foreground line-through"}>{f.label}</span>
                           <Pill>{KIND_LABEL[f.kind]}</Pill>
                         </div>
                         {detail && <p className="truncate text-sm text-muted-foreground">{detail}</p>}
@@ -81,11 +81,11 @@ export function TemplatesManager({ overrides }: { overrides: Record<string, stri
       <FormSection title="Op-note templates" description="Pre-written steps are a starting point; surgeons edit them per case.">
         <ul className="grid gap-2">
           {Object.values(OP_NOTE_TEMPLATES).map((t) => (
-            <li key={t.id} className="rounded-[10px] border p-3">
+            <li key={t.id} className="rounded-[10px] border bg-card p-3">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="font-semibold">{t.title}</span>
-                <Pill>{t.fields.length} fields</Pill>
-                <Pill>v{t.version}</Pill>
+                <span className="text-sm font-semibold">{t.title}</span>
+                <Pill className="num">{t.fields.length} fields</Pill>
+                <Pill className="num">v{t.version}</Pill>
               </div>
               <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">{t.steps}</p>
             </li>

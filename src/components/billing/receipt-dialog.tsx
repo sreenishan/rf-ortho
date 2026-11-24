@@ -86,16 +86,16 @@ export function ReceiptDialog({
         <div className="grid grid-cols-1 gap-3 pb-1 sm:grid-cols-2">
           <Button asChild size="lg" variant="outline">
             <a href={`/api/pdf/receipt/${saved.id}`} target="_blank" rel="noopener">
-              <Printer /> Print receipt
+              <Printer strokeWidth={1.75} /> Print receipt
             </a>
           </Button>
           {live.whatsapp && (
             <Button size="lg" variant="outline" onClick={share} disabled={pending || !whatsAppAllowed} title={whatsAppAllowed ? undefined : "No WhatsApp consent"}>
-              {pending ? <Loader2 className="animate-spin" /> : <MessageCircle />} {whatsAppAllowed ? "Send on WhatsApp" : "No WhatsApp consent"}
+              {pending ? <Loader2 className="animate-spin" /> : <MessageCircle strokeWidth={1.75} />} {whatsAppAllowed ? "Send on WhatsApp" : "No WhatsApp consent"}
             </Button>
           )}
           <Button size="lg" className="sm:col-span-2" onClick={() => onOpenChange(false)}>
-            <Check /> Done
+            <Check strokeWidth={1.75} /> Done
           </Button>
         </div>
       </ResponsiveDialog>
@@ -142,20 +142,20 @@ export function ReceiptDialog({
                 />
               </div>
               <Button variant="ghost" size="icon" aria-label={`Remove line ${i + 1}`} onClick={() => setLines(lines.filter((x) => x.key !== l.key))}>
-                <X />
+                <X strokeWidth={1.75} />
               </Button>
             </li>
           ))}
           <li>
             <Button variant="ghost" size="sm" onClick={() => setLines([...lines, { label: "", amountInr: 0, key: nextKey() }])}>
-              <Plus /> Other item
+              <Plus strokeWidth={1.75} /> Other item
             </Button>
           </li>
         </ul>
 
-        <div className="flex items-baseline justify-between border-t pt-3">
-          <span className="text-muted-foreground">Total</span>
-          <span className="num text-2xl font-semibold">{formatInr(total)}</span>
+        <div className="flex items-baseline justify-between rounded-[10px] bg-surface-sunken px-4 py-3">
+          <span className="kv-label">Total</span>
+          <span className="num text-2xl font-semibold tracking-tight text-navy">{formatInr(total)}</span>
         </div>
 
         <Field label="Paid by">

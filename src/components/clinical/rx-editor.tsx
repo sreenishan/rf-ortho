@@ -24,6 +24,9 @@ const FOLLOW_UPS = [
   { value: "90", label: "3 months" },
 ];
 
+/** Medicine · Dose · Frequency · When · Duration · remove — shared by the header row and each item row. */
+const RX_COLS = "@2xl:grid-cols-[minmax(0,1.6fr)_76px_minmax(0,1fr)_minmax(0,1.2fr)_104px_36px] coarse:@2xl:grid-cols-[minmax(0,1.6fr)_76px_minmax(0,1fr)_minmax(0,1.2fr)_104px_44px]";
+
 const key = (i: RxItem) => `${i.drug}|${i.strength ?? ""}`;
 
 export const RxEditor = forwardRef<HTMLInputElement, {
@@ -75,7 +78,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
       {/* Favourite sets */}
       {!disabled && mode === "consult" && (
         <div className="grid gap-2">
-          <span className="text-sm font-medium text-muted-foreground">Favourite sets</span>
+          <span className="kv-label">Favourite sets</span>
           <div className="flex flex-wrap gap-2">
             {sets.map((s) => {
               const used = rx.drugSetIds.includes(s.id);
@@ -85,12 +88,12 @@ export const RxEditor = forwardRef<HTMLInputElement, {
                   type="button"
                   onClick={() => applySet(s)}
                   className={cn(
-                    "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-medium coarse:h-11",
-                    used ? "border-brand/50 bg-brand-subtle text-brand" : "bg-card hover:bg-muted",
+                    "inline-flex h-9 items-center gap-1.5 rounded-full border px-3.5 text-[0.9375rem] font-medium transition-colors duration-150 coarse:h-11",
+                    used ? "border-brand/50 bg-brand-subtle text-brand" : "border-border bg-card hover:border-border-strong hover:bg-muted",
                   )}
                   title={s.items.map((i) => i.drug).join(", ")}
                 >
-                  <Zap className="size-3.5" /> {s.name}
+                  <Zap className="size-3.5" strokeWidth={1.75} aria-hidden /> {s.name}
                 </button>
               );
             })}
@@ -100,41 +103,65 @@ export const RxEditor = forwardRef<HTMLInputElement, {
 
       {/* Items */}
       <div className="grid gap-2">
-        <span className="text-sm font-medium text-muted-foreground">Medicines</span>
+        <span className="kv-label">Medicines</span>
         {rx.items.length === 0 && <p className="text-sm text-subtle-foreground">Tap a favourite set or search a medicine.</p>}
-        <ul className="grid gap-2">
-          {rx.items.map((it, idx) => (
-            <li key={key(it)} className="rounded-[10px] border bg-card p-3">
-              <div className="flex items-start gap-2">
-                <div className="min-w-0 flex-1">
-                  <span className="font-semibold">{it.form} {it.drug}</span>
-                  {it.strength && <span className="text-muted-foreground"> {it.strength}</span>}
-                </div>
-                {!disabled && (
-                  <button type="button" onClick={() => removeItem(idx)} aria-label={`Remove ${it.drug}`} className="-mt-1 -mr-1 flex size-9 shrink-0 items-center justify-center rounded-md text-muted-foreground hover:bg-muted">
-                    <X className="size-4" />
-                  </button>
-                )}
+        {rx.items.length > 0 && (
+          // Structured table on wide containers; stacked rows on narrow ones (phones, the narrow consult column).
+          <div className="@container min-w-0">
+            <div className="overflow-hidden rounded-[10px] border">
+              <div aria-hidden className={cn("hidden h-9 items-center gap-2 bg-surface-sunken px-3 text-caption font-semibold tracking-[0.03em] text-muted-foreground uppercase @2xl:grid", RX_COLS)}>
+                <span>Medicine</span>
+                <span>Dose</span>
+                <span>Frequency</span>
+                <span>When</span>
+                <span>Duration</span>
+                <span />
               </div>
-              <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-[72px_1fr_1.3fr_96px]">
-                <MiniSelect label="Dose" value={it.dose} options={["½", "1", "2", "Apply", "1 sachet"]} onChange={(v) => setItem(idx, { dose: v })} disabled={disabled} />
-                <MiniSelect label="Frequency" value={it.frequency} options={FREQUENCIES} onChange={(v) => setItem(idx, { frequency: v })} disabled={disabled} mono />
-                <MiniSelect label="When" value={it.timing} options={TIMINGS} onChange={(v) => setItem(idx, { timing: v })} disabled={disabled} />
-                <MiniSelect
-                  label="Days"
-                  value={String(it.durationDays)}
-                  options={DURATIONS.map(String)}
-                  onChange={(v) => setItem(idx, { durationDays: Number(v) })}
-                  disabled={disabled}
-                  suffix="days"
-                />
-              </div>
-            </li>
-          ))}
-        </ul>
+              <ul className="divide-y @2xl:border-t">
+                {rx.items.map((it, idx) => (
+                  <li
+                    key={key(it)}
+                    className={cn("grid grid-cols-[minmax(0,1fr)_auto] gap-x-2 gap-y-2 bg-card px-3 py-2.5 @2xl:items-center @2xl:py-1.5", RX_COLS)}
+                  >
+                    <div className="col-start-1 row-start-1 flex min-w-0 items-baseline gap-2 self-center">
+                      <span className="num w-5 shrink-0 text-sm text-subtle-foreground">{idx + 1}.</span>
+                      <span className="min-w-0">
+                        <span className="font-semibold">{it.form} {it.drug}</span>
+                        {it.strength && <span className="num text-muted-foreground"> {it.strength}</span>}
+                      </span>
+                    </div>
+                    {!disabled && (
+                      <button
+                        type="button"
+                        onClick={() => removeItem(idx)}
+                        aria-label={`Remove ${it.drug}`}
+                        className="col-start-2 row-start-1 flex size-9 shrink-0 items-center justify-center self-center rounded-md text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11 @2xl:col-start-6"
+                      >
+                        <X className="size-4" strokeWidth={1.75} />
+                      </button>
+                    )}
+                    <div className="col-span-2 grid grid-cols-2 gap-2 @md:grid-cols-[72px_1fr_1.3fr_96px] @2xl:contents">
+                      <MiniSelect label="Dose" value={it.dose} options={["½", "1", "2", "Apply", "1 sachet"]} onChange={(v) => setItem(idx, { dose: v })} disabled={disabled} />
+                      <MiniSelect label="Frequency" value={it.frequency} options={FREQUENCIES} onChange={(v) => setItem(idx, { frequency: v })} disabled={disabled} mono />
+                      <MiniSelect label="When" value={it.timing} options={TIMINGS} onChange={(v) => setItem(idx, { timing: v })} disabled={disabled} />
+                      <MiniSelect
+                        label="Days"
+                        value={String(it.durationDays)}
+                        options={DURATIONS.map(String)}
+                        onChange={(v) => setItem(idx, { durationDays: Number(v) })}
+                        disabled={disabled}
+                        suffix="days"
+                      />
+                    </div>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        )}
         {!disabled && (
           <div className="relative">
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" strokeWidth={1.75} />
             <Input
               ref={ref}
               value={q}
@@ -155,7 +182,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
                 {hits.map((d) => (
                   <li key={`${d.name}-${d.strength}`}>
                     <button type="button" onClick={() => addDrug(drugToItem(d))} className="flex min-h-11 w-full items-center gap-2 rounded-md px-3 py-2 text-left hover:bg-muted">
-                      <Plus className="size-4 text-brand" />
+                      <Plus className="size-4 text-brand" strokeWidth={1.75} />
                       <span className="font-medium">{d.form} {d.name}</span>
                       <span className="text-sm text-muted-foreground">{d.strength}</span>
                       <span className="num ml-auto text-sm text-subtle-foreground">{d.defaultFrequency}</span>
@@ -170,7 +197,7 @@ export const RxEditor = forwardRef<HTMLInputElement, {
 
       {/* Investigations */}
       <div className="grid gap-2">
-        <span className="text-sm font-medium text-muted-foreground">Investigations</span>
+        <span className="kv-label">Investigations</span>
         <ChipGroup
           multi
           size="sm"
@@ -198,13 +225,13 @@ export const RxEditor = forwardRef<HTMLInputElement, {
       {/* Advice & follow-up */}
       <div className="grid gap-2">
         <div className="flex items-center justify-between gap-2">
-          <label htmlFor="rx-advice" className="text-sm font-medium text-muted-foreground">Advice</label>
+          <label htmlFor="rx-advice" className="kv-label">Advice</label>
           <DictateButton label="advice" value={rx.advice} onChange={(advice) => onChange({ ...rx, advice })} disabled={disabled} />
         </div>
         <Textarea id="rx-advice" value={rx.advice} onChange={(e) => onChange({ ...rx, advice: e.target.value })} rows={3} placeholder="Exercises, precautions, red flags…" />
       </div>
       {mode === "consult" && <div className="grid gap-2">
-        <span className="text-sm font-medium text-muted-foreground">Review after</span>
+        <span className="kv-label">Review after</span>
         <ChipGroup
           options={FOLLOW_UPS}
           value={rx.followUpDays ? String(rx.followUpDays) : null}
@@ -221,13 +248,16 @@ function MiniSelect({ label, value, options, onChange, disabled, mono, suffix }:
 }) {
   const opts = options.includes(value) ? options : [value, ...options];
   return (
-    <label className="grid gap-1">
-      <span className="text-caption text-subtle-foreground">{label}</span>
+    <label className="grid min-w-0 gap-1 @2xl:gap-0">
+      <span className="text-caption text-subtle-foreground @2xl:sr-only">{label}</span>
       <select
         value={value}
         onChange={(e) => onChange(e.target.value)}
         disabled={disabled}
-        className={cn("h-10 w-full min-w-0 rounded-md border border-input bg-card px-2 text-[0.9375rem] coarse:h-11", mono && "num")}
+        className={cn(
+          "num h-10 w-full min-w-0 rounded-md border border-input bg-card px-2 text-[0.9375rem] hover:border-border-strong coarse:h-11",
+          mono && "font-medium",
+        )}
       >
         {opts.map((o) => (
           <option key={o} value={o}>{suffix ? `${o} ${suffix}` : o}</option>

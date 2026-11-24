@@ -51,7 +51,7 @@ export function FracturePicker({
               onClick={() => setSystem(s)}
               className={cn(
                 "h-9 rounded-full border px-3.5 text-sm font-medium coarse:h-11",
-                system === s ? "border-brand/50 bg-brand-subtle text-brand" : "bg-card hover:bg-muted",
+                system === s ? "border-brand/50 bg-brand-subtle text-brand" : "border-border bg-card hover:border-border-strong hover:bg-muted",
               )}
             >
               {SYSTEM_LABEL[s]}
@@ -68,9 +68,9 @@ export function FracturePicker({
                   key={seg.code}
                   type="button"
                   onClick={() => { setAoSeg(seg.code); setAoType(null); }}
-                  className={cn("min-h-12 rounded-[10px] border px-3 py-2 text-left text-sm", aoSeg === seg.code ? "border-brand/50 bg-brand-subtle" : "bg-card hover:bg-muted")}
+                  className={cn("min-h-12 rounded-[10px] border px-3 py-2 text-left text-sm", aoSeg === seg.code ? "border-brand/50 bg-brand-subtle" : "border-border bg-card hover:border-border-strong hover:bg-muted")}
                 >
-                  <span className="num font-mono font-semibold text-brand">{seg.code}</span> {seg.label}
+                  <span className="num font-mono font-semibold text-navy">{seg.code}</span> {seg.label}
                 </button>
               ))}
             </div>
@@ -110,16 +110,16 @@ export function FracturePicker({
                   onClick={() => choose(c.code)}
                   className={cn(
                     "flex items-start gap-3 rounded-xl border p-3 text-left transition-colors",
-                    on ? "border-brand/50 bg-brand-subtle" : "bg-card hover:border-border-strong",
+                    on ? "border-brand/50 bg-brand-subtle" : "border-border bg-card shadow-card hover:border-border-strong",
                   )}
                 >
-                  <span className="flex size-16 shrink-0 items-center justify-center rounded-lg bg-muted">
+                  <span className="flex size-16 shrink-0 items-center justify-center rounded-[10px] bg-surface-sunken">
                     <FractureHint system={system} code={c.code} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="flex items-center gap-2 font-semibold">
                       {SYSTEM_LABEL[system]} {c.code}
-                      {on && <Check className="size-4 text-brand" />}
+                      {on && <Check className="size-4 text-brand" strokeWidth={1.75} aria-hidden />}
                     </span>
                     <span className="block text-sm font-medium">{c.label}</span>
                     <span className="block text-sm text-muted-foreground">{c.hint}</span>

@@ -60,4 +60,7 @@ const { clinic, user } = await prisma.$transaction(async (tx) => {
   return { clinic, user };
 });
 await prisma.$disconnect();
-console.log(`✔ Created ${clinic.name} (${clinic.id}) with ${user.name} as doctor. Sign in with ${mobile.slice(0, 2)}••••••${mobile.slice(-2)} and an SMS code.`);
+const how = user.username && user.email
+  ? `Next: on the sign-in page use "Forgot password" with username ${user.username} and ${user.email} to set a password.`
+  : `Sign in with a mobile code to ${mobile.slice(0, 2)}••••••${mobile.slice(-2)} (needs SMS / MSG91), or add --username and --email to use a password.`;
+console.log(`✔ Created ${clinic.name} (${clinic.id}) with ${user.name} as doctor (approved). ${how}`);

@@ -29,6 +29,14 @@ const GROUPS: { status: AppointmentStatus[]; label: string }[] = [
   { status: ["DONE", "NO_SHOW"], label: "Seen" },
 ];
 
+const STATUS_PILL: Record<Exclude<AppointmentStatus, "WAITING">, { label: string; tone: Tone }> = {
+  IN_CONSULT: { label: "In consult", tone: "brand" },
+  BOOKED: { label: "Not arrived", tone: "neutral" },
+  DONE: { label: "Seen", tone: "success" },
+  NO_SHOW: { label: "No-show", tone: "neutral" },
+  CANCELLED: { label: "Cancelled", tone: "neutral" },
+};
+
 function minutesSince(iso: string | null, now: number) {
   return iso ? Math.max(0, Math.round((now - new Date(iso).getTime()) / 60_000)) : null;
 }
@@ -99,10 +107,11 @@ export function QueueBoard({
       title="Token queue"
       count={waitingCount}
       mobileAction={false}
+      variant="soft"
       action={<AddToQueueButton doctors={doctors} defaultDoctorId={role === "DOCTOR" ? userId : doctors[0]?.id} />}
     >
       {role === "DOCTOR" && (
-        <div className="flex items-center justify-between gap-2 border-b px-4 py-2.5 md:px-5">
+        <div className="flex items-center justify-between gap-2 border-b px-4 py-2 md:px-5">
           <ToggleGroup
             type="single"
             value={scope}
@@ -116,6 +125,8 @@ export function QueueBoard({
           </ToggleGroup>
         </div>
       )}
+      <div className="@container">
+      {visible.length > 0 && <NowServing rows={visible} now={renderedAt} showDoctor={scope === "all" || role !== "DOCTOR"} />}
       {visible.length === 0 ? (
         <EmptyState icon={Users} title="No one in the queue yet">
           Add a walk-in or check in a booked patient to start the day.
@@ -126,8 +137,8 @@ export function QueueBoard({
           if (!items.length) return null;
           return (
             <div key={g.label}>
-              <div className="eyebrow bg-muted/40 px-4 py-2 md:px-5">
-                {g.label} · <span className="num">{items.length}</span>
+              <div className="eyebrow flex items-center gap-2 border-b bg-surface-sunken px-4 py-1.5 md:px-5">
+                {g.label} <span className="num rounded-full bg-card px-1.5 text-muted-foreground">{items.length}</span>
               </div>
               <ul className="divide-y">
                 {items.map((row) => (
@@ -151,6 +162,7 @@ export function QueueBoard({
           );
         })
       )}
+      </div>
       {receiptFor && (
         <ReceiptDialog
           open
@@ -163,6 +175,49 @@ export function QueueBoard({
         />
       )}
     </SectionCard>
+  );
+}
+
+/** The patient being seen now and the next one waiting: the two things the room needs at a glance. Read-only. */
+function NowServing({ rows, now, showDoctor }: { rows: QueueRow[]; now: number; showDoctor: boolean }) {
+  const current = rows.find((r) => r.status === "IN_CONSULT");
+  const next = rows.filter((r) => r.status === "WAITING").sort((a, b) => a.tokenNo - b.tokenNo)[0];
+  if (!current && !next) return null;
+  const cell = (label: string, r: QueueRow | undefined, empty: string, accent: boolean) => (
+    <div className="flex min-w-0 items-center gap-3 px-4 py-3 md:px-5">
+      <div
+        className={cn(
+          "num flex size-11 shrink-0 items-center justify-center rounded-[10px] text-xl font-semibold",
+          !r ? "bg-muted text-subtle-foreground" : accent ? "bg-brand text-brand-foreground" : "bg-navy-subtle text-navy",
+        )}
+        aria-hidden
+      >
+        {r ? r.tokenNo : "–"}
+      </div>
+      <div className="min-w-0">
+        <div className="eyebrow">{label}</div>
+        {r ? (
+          <>
+            <p className="truncate font-semibold">
+              <span className="sr-only">Token {r.tokenNo}, </span>
+              {r.patient.name} <span className="num text-sm font-normal text-muted-foreground">{ageSex(r.patient.age, r.patient.sex)}</span>
+            </p>
+            <p className="truncate text-sm text-muted-foreground">
+              {r.status === "WAITING" && r.checkedInAt ? <span className="num">Waiting {minutesSince(r.checkedInAt, now)} min</span> : r.reason}
+              {showDoctor && <span className="text-subtle-foreground"> · {r.doctorName.replace("Dr. ", "Dr ")}</span>}
+            </p>
+          </>
+        ) : (
+          <p className="text-sm text-muted-foreground">{empty}</p>
+        )}
+      </div>
+    </div>
+  );
+  return (
+    <section className="grid grid-cols-1 divide-y border-b bg-card @md:grid-cols-2 @md:divide-x @md:divide-y-0" aria-label="Now serving">
+      {cell("In consult", current, "No one in consult", true)}
+      {cell("Up next", next, "No one waiting", false)}
+    </section>
   );
 }
 
@@ -186,11 +241,17 @@ function QueueItem({
   const seen = row.status === "DONE" || row.status === "NO_SHOW";
 
   return (
-    <li className={cn("flex items-center gap-3 px-4 py-3 md:gap-4 md:px-5", seen && "bg-muted/50")}>
+    <li
+      className={cn(
+        "flex min-h-14 items-center gap-3 px-4 py-2 md:gap-4 md:px-5",
+        row.status === "IN_CONSULT" && "bg-brand-subtle/40",
+        seen && "text-muted-foreground",
+      )}
+    >
       <div
         className={cn(
-          "num flex size-12 shrink-0 items-center justify-center rounded-xl text-xl font-semibold",
-          row.status === "IN_CONSULT" ? "bg-brand text-brand-foreground" : "bg-muted",
+          "num flex size-10 shrink-0 items-center justify-center rounded-[10px] text-lg font-semibold",
+          row.status === "IN_CONSULT" ? "bg-brand text-brand-foreground" : seen ? "bg-muted text-muted-foreground" : "bg-navy-subtle text-navy",
         )}
         aria-label={`Token ${row.tokenNo}`}
       >
@@ -198,24 +259,31 @@ function QueueItem({
       </div>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <Link href={`/patients/${row.patient.id}`} className="truncate font-semibold hover:underline coarse:inline-flex coarse:min-h-10 coarse:items-center">
+          <Link
+            href={`/patients/${row.patient.id}`}
+            className={cn("truncate font-semibold hover:underline coarse:inline-flex coarse:min-h-10 coarse:items-center", seen ? "text-muted-foreground" : "text-foreground")}
+          >
             {row.patient.name}
           </Link>
           <span className="num text-sm text-muted-foreground">{ageSex(row.patient.age, row.patient.sex)}</span>
           {row.kind !== "WALK_IN" && <Pill tone={row.kind === "FOLLOW_UP" ? "brand" : "neutral"}>{KIND_LABEL[row.kind]}</Pill>}
-          {row.status === "NO_SHOW" && <Pill>No-show</Pill>}
+          {row.status === "NO_SHOW" && <Pill dot className="@lg:hidden">No-show</Pill>}
         </div>
         <div className="mt-0.5 flex flex-wrap items-center gap-x-2 text-sm text-muted-foreground">
           {row.reason && <span className="truncate">{row.reason}</span>}
           {showDoctor && <span className="truncate text-subtle-foreground">· {row.doctorName.replace("Dr. ", "Dr ")}</span>}
         </div>
       </div>
-      {waited !== null && (
-        <Pill tone={waitTone} className="num hidden sm:inline-flex">
-          <Clock className="size-3" /> {waited} min
-        </Pill>
-      )}
-      <div className="flex shrink-0 items-center gap-1">
+      <div className="hidden w-32 shrink-0 justify-end @lg:flex">
+        {row.status === "WAITING" ? (
+          <Pill tone={waitTone} dot className="num">
+            <Clock className="size-3" strokeWidth={1.75} aria-hidden /> {waited === null ? "Waiting" : `${waited} min`}
+          </Pill>
+        ) : (
+          <Pill tone={STATUS_PILL[row.status].tone} dot>{STATUS_PILL[row.status].label}</Pill>
+        )}
+      </div>
+      <div className="flex shrink-0 items-center justify-end gap-1 @lg:min-w-[7.5rem]">
         {row.status === "BOOKED" && (
           <Button size="sm" variant="outline" onClick={onCheckIn}>
             <LogIn /> <span className="max-sm:sr-only">Check in</span>
@@ -238,7 +306,7 @@ function QueueItem({
         )}
         {row.status === "DONE" &&
           (paid ? (
-            <Pill tone="success"><Check className="size-3" /> Paid</Pill>
+            <Pill tone="success" dot>Paid</Pill>
           ) : (
             <Button size="sm" variant="outline" onClick={onReceipt}>
               <ReceiptIndianRupee /> <span className="max-sm:sr-only">Receipt</span>

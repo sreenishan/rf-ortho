@@ -77,11 +77,11 @@ export function VisitsFeesCard({
         <section aria-label="Upcoming appointments">
           <h3 className="eyebrow mb-1.5">Upcoming</h3>
           {upcoming.length ? (
-            <ul className="divide-y rounded-[10px] border">
+            <ul className="divide-y overflow-hidden rounded-[10px] border">
               {upcoming.map((a) => (
-                <li key={a.id} className="flex items-center gap-2 px-3 py-2">
+                <li key={a.id} className="flex min-h-11 items-center gap-2 py-1.5 pr-1 pl-3">
                   <div className="min-w-0 flex-1">
-                    <p className="font-medium">
+                    <p className="num font-medium">
                       {day.format(new Date(`${a.date}T00:00:00Z`))}
                       {a.slotAt ? ` · ${time.format(new Date(a.slotAt))}` : ""}
                       <span className="num font-normal text-muted-foreground"> · token {a.tokenNo}</span>
@@ -90,7 +90,7 @@ export function VisitsFeesCard({
                       {a.doctorName}{a.kind === "FOLLOW_UP" ? " · Follow-up" : ""}{a.reason ? ` · ${a.reason}` : ""}
                     </p>
                   </div>
-                  {a.reminded && <Pill tone="success" className="max-sm:hidden"><BellRing className="size-3" /> Reminded</Pill>}
+                  {a.reminded && <Pill tone="neutral" className="max-sm:hidden"><BellRing className="size-3" strokeWidth={1.75} /> Reminded</Pill>}
                   <Button variant="ghost" size="icon" aria-label="Cancel this appointment" onClick={() => cancel(a)} disabled={pending}>
                     <X />
                   </Button>
@@ -105,21 +105,21 @@ export function VisitsFeesCard({
         <section aria-label="Receipts">
           <h3 className="eyebrow mb-1.5">Receipts</h3>
           {receipts.length ? (
-            <ul className="divide-y rounded-[10px] border">
+            <ul className="divide-y overflow-hidden rounded-[10px] border">
               {receipts.map((r) => (
-                <li key={r.id} className="flex flex-wrap items-center gap-x-2 gap-y-1 px-3 py-2">
+                <li key={r.id} className="flex min-h-11 flex-wrap items-center gap-x-2 gap-y-1 py-1.5 pr-1 pl-3">
                   <div className="min-w-0 flex-1">
                     <p className={r.voided ? "text-muted-foreground line-through" : "font-medium"}>
                       <span className="num">{formatInr(r.totalInr)}</span>
                       <span className="font-normal text-muted-foreground"> · {PAYMENT_MODE_LABEL[r.mode as keyof typeof PAYMENT_MODE_LABEL]}</span>
                     </p>
                     <p className="truncate text-sm text-muted-foreground">
-                      <span className="num">{r.receiptNo}</span> · {paidDay.format(new Date(r.paidAt))}
+                      <span className="num">{r.receiptNo}</span> · <span className="num">{paidDay.format(new Date(r.paidAt))}</span>
                       {r.voided && r.voidReason ? ` · Void: ${r.voidReason}` : ""}
                     </p>
                   </div>
                   {r.voided ? (
-                    <Pill tone="danger">Void</Pill>
+                    <Pill tone="danger" dot className="mr-2">Void</Pill>
                   ) : (
                     <div className="flex items-center">
                       <Button asChild variant="ghost" size="icon" aria-label={`Print receipt ${r.receiptNo}`}>

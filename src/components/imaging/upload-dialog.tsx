@@ -173,10 +173,10 @@ export function UploadDialog({
       <div className="grid grid-cols-1 gap-5">
         <div className="grid grid-cols-2 gap-2">
           <Button type="button" variant="outline" className="h-14! flex-col gap-0.5 md:hidden" onClick={() => camRef.current?.click()}>
-            <Camera className="size-5" /> Take photo
+            <Camera className="size-5" strokeWidth={1.75} /> Take photo
           </Button>
-          <Button type="button" variant="outline" className="h-14! flex-col gap-0.5 max-md:col-span-1 md:col-span-2" onClick={() => fileRef.current?.click()}>
-            <ImagePlus className="size-5" /> Choose files
+          <Button type="button" variant="outline" className="h-14! flex-col gap-0.5 border-dashed border-border-strong max-md:col-span-1 md:col-span-2" onClick={() => fileRef.current?.click()}>
+            <ImagePlus className="size-5" strokeWidth={1.75} /> Choose files
           </Button>
           <input ref={camRef} type="file" accept="image/*" capture="environment" hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
           <input ref={fileRef} type="file" accept="image/jpeg,image/png,image/webp,image/heic,application/pdf" multiple hidden onChange={(e) => { add(e.target.files); e.target.value = ""; }} />
@@ -185,13 +185,13 @@ export function UploadDialog({
         {items.length > 0 && (
           <ul className="grid grid-cols-3 gap-2 sm:grid-cols-4">
             {items.map((it) => (
-              <li key={it.id} className="relative overflow-hidden rounded-lg border bg-black">
+              <li key={it.id} className="relative overflow-hidden rounded-[10px] border bg-black shadow-card">
                 {it.preview ? (
                   // eslint-disable-next-line @next/next/no-img-element -- local object URL preview
                   <img src={it.preview} alt={it.file.name} className="aspect-[3/4] w-full object-cover" />
                 ) : (
-                  <div className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-muted p-2 text-center text-caption text-muted-foreground">
-                    <FileText className="size-6" />
+                  <div className="flex aspect-[3/4] flex-col items-center justify-center gap-1 bg-surface-sunken p-2 text-center text-caption text-muted-foreground">
+                    <FileText className="size-6" strokeWidth={1.75} aria-hidden />
                     <span className="line-clamp-2 break-all">{it.file.name}</span>
                   </div>
                 )}
@@ -211,10 +211,10 @@ export function UploadDialog({
                       drop([it]);
                       setItems((cur) => cur.filter((x) => x.id !== it.id));
                     }}
-                    className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/60 text-white"
+                    className="absolute top-1 right-1 flex size-8 items-center justify-center rounded-full bg-black/60 text-white hover:bg-black/75 coarse:size-10"
                     aria-label={`Remove ${it.file.name}`}
                   >
-                    <X className="size-4" />
+                    <X className="size-4" strokeWidth={1.75} />
                   </button>
                 )}
               </li>

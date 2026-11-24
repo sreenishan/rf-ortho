@@ -33,10 +33,10 @@ export function DictationForm({ initial, canEdit }: { initial: Mode; canEdit: bo
     <FormSection title="Voice dictation" description="Microphone buttons on notes, advice and op notes. Say “full stop”, “comma”, “new line” (or “पूर्ण विराम”, “नई लाइन”).">
       <fieldset disabled={!canEdit || pending} className="m-0 grid gap-2 border-0 p-0" role="radiogroup" aria-label="Dictation">
         {OPTIONS.map((o) => (
-          <label key={o.value} className={`flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 ${mode === o.value ? "border-brand/50 bg-brand-subtle" : ""}`}>
+          <label key={o.value} className={`flex cursor-pointer items-start gap-3 rounded-[10px] border p-3 transition-colors has-[:focus-visible]:ring-2 has-[:focus-visible]:ring-ring ${mode === o.value ? "border-brand/50 bg-brand-subtle" : "hover:bg-muted/50"}`}>
             <input type="radio" name="dictation" value={o.value} checked={mode === o.value} onChange={() => choose(o.value)} className="mt-1 size-4 accent-[var(--brand)]" />
             <span>
-              <span className="block font-medium">{o.title}</span>
+              <span className="block text-sm font-medium">{o.title}</span>
               <span className="block text-sm text-muted-foreground">{o.body}</span>
             </span>
           </label>

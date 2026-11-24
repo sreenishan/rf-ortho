@@ -28,11 +28,11 @@ export function SettingsNav({ isDoctor }: { isDoctor: boolean }) {
                 href={i.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "flex h-11 items-center gap-2.5 rounded-full border px-4 text-[0.9375rem] font-medium whitespace-nowrap md:h-10 md:rounded-[10px] md:border-0 md:px-3",
-                  active ? "border-brand bg-brand-subtle text-brand" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:bg-transparent",
+                  "flex h-11 items-center gap-2.5 rounded-full border px-4 text-[0.9375rem] font-medium whitespace-nowrap outline-none focus-visible:ring-2 focus-visible:ring-ring md:h-10 md:rounded-[10px] md:border-0 md:px-3",
+                  active ? "border-brand/50 bg-brand-subtle text-brand" : "bg-card text-muted-foreground hover:bg-muted hover:text-foreground md:bg-transparent",
                 )}
               >
-                <i.icon className="size-[18px]" /> {i.label}
+                <i.icon className="size-[18px]" strokeWidth={1.75} /> {i.label}
               </Link>
             </li>
           );

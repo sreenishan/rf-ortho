@@ -353,7 +353,7 @@ export function RegisterForm({ doctors, defaultDoctorId, defaultCity }: { doctor
       </FormSection>
 
       {/* Sticky action bar: above the tab bar on phones, bottom of the viewport elsewhere */}
-      <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 -mx-[var(--gutter)] border-t bg-background/90 px-gutter py-3 backdrop-blur md:bottom-0 md:mx-0 md:rounded-xl md:border md:px-4">
+      <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 -mx-[var(--gutter)] border-t bg-background px-gutter py-3 md:bottom-0 md:mx-0 md:rounded-xl md:border md:bg-card md:px-4 md:shadow-[var(--shadow-float)]">
         <div className="flex items-center gap-3">
           <p className="hidden flex-1 text-sm text-muted-foreground md:block">
             {f.consentTreatment && f.consentDataProcessing ? "Ready to register." : "Consent is required before registering."}
@@ -383,13 +383,13 @@ function FamilyMatches({ matches, doctorId }: { matches: FamilyMatch[]; doctorId
   const router = useRouter();
   const [pending, start] = useTransition();
   return (
-    <div className="mt-3 rounded-[10px] border border-brand/30 bg-brand-subtle/60 p-3">
+    <div className="mt-3 rounded-[10px] border border-brand/25 bg-brand-subtle/50 p-3">
       <div className="flex items-center gap-2 text-sm font-medium text-brand">
-        <Users className="size-4" /> Already registered on this number
+        <Users className="size-4" strokeWidth={1.75} aria-hidden /> Already registered on this number
       </div>
       <ul className="mt-2 grid gap-1">
         {matches.map((m) => (
-          <li key={m.id} className="flex flex-wrap items-center gap-2 rounded-md bg-card px-3 py-2">
+          <li key={m.id} className="flex min-h-11 flex-wrap items-center gap-2 rounded-[10px] border bg-card px-3 py-1.5">
             <span className="font-medium">{m.name}</span>
             <span className="num text-sm text-muted-foreground">{ageSex(m.age, m.sex)} · {m.uhid}</span>
             <span className="ml-auto flex gap-1">
@@ -440,7 +440,7 @@ function ConsentSection({
         <ChipGroup options={LANG} value={lang} onChange={(v) => v && setLang(v as "en" | "hi")} size="sm" aria-label="Notice language" />
       }
     >
-      <div className="rounded-[10px] bg-muted/50 p-4" lang={lang}>
+      <div className="rounded-[10px] border bg-surface-sunken p-4" lang={lang}>
         <p className="font-medium">{notice.title}</p>
         <ul className="mt-2 grid list-disc gap-1.5 pl-5 text-[0.9375rem] text-muted-foreground">
           {(full ? notice.points : notice.points.slice(0, 2)).map((p) => <li key={p}>{p}</li>)}
@@ -493,12 +493,14 @@ function ConsentSection({
 
 function Success({ done, onAnother }: { done: Done; onAnother: () => void }) {
   return (
-    <div className="rounded-xl border bg-card p-6 text-center md:p-10">
-      <CheckCircle2 className="mx-auto size-12 text-success" />
+    <div className="surface-soft p-6 text-center md:p-10">
+      <CheckCircle2 className="mx-auto size-12 text-success" strokeWidth={1.75} />
       <h2 className="mt-4 text-2xl font-semibold">{done.name} is registered</h2>
-      <p className="num mt-1 text-muted-foreground">UHID {done.uhid}</p>
+      <p className="mt-2 text-muted-foreground">
+        UHID <span className="num rounded-md bg-navy-subtle px-2 py-0.5 text-sm font-semibold text-navy">{done.uhid}</span>
+      </p>
       {done.tokenNo !== null && (
-        <div className="mx-auto mt-6 w-fit rounded-2xl bg-brand-subtle px-8 py-4 text-brand">
+        <div className="mx-auto mt-6 w-fit rounded-xl bg-brand-subtle px-8 py-4 text-brand">
           <div className="eyebrow text-brand">Token</div>
           <div className="num text-display font-semibold leading-none">{done.tokenNo}</div>
         </div>

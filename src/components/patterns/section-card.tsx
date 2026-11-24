@@ -16,6 +16,7 @@ export function SectionCard({
   className,
   bodyClassName,
   mobileAction = true,
+  variant = "default",
 }: {
   title: string;
   count?: number;
@@ -26,12 +27,14 @@ export function SectionCard({
   bodyClassName?: string;
   /** Repeat the header action at the bottom of the card on phones */
   mobileAction?: boolean;
+  /** "soft" = subtle soft-UI depth, for the one key panel on a screen. */
+  variant?: "default" | "soft";
 }) {
   const [open, setOpen] = useState(defaultOpen);
   const bodyId = useId();
   return (
-    <section className={cn("min-w-0 rounded-xl border bg-card", className)}>
-      <header className="flex min-h-14 items-center gap-2 px-4 md:px-5">
+    <section className={cn(variant === "soft" ? "surface-soft" : "surface", "min-w-0", className)}>
+      <header className="flex min-h-13 items-center gap-2 px-4 md:px-5">
         <button
           type="button"
           onClick={() => setOpen((o) => !o)}
@@ -39,9 +42,9 @@ export function SectionCard({
           aria-expanded={open}
           aria-controls={bodyId}
         >
-          <h2 className="text-lg font-semibold">{title}</h2>
+          <h2 className="text-base font-semibold tracking-tight md:text-[1.0625rem]">{title}</h2>
           {count !== undefined && (
-            <span className="num rounded-full bg-muted px-2 py-0.5 text-caption font-semibold text-muted-foreground">{count}</span>
+            <span className="num rounded-full bg-navy-subtle px-2 py-0.5 text-caption font-semibold text-navy">{count}</span>
           )}
           <ChevronDown className={cn("ml-auto size-5 text-muted-foreground transition-transform md:hidden", !open && "-rotate-90")} />
         </button>

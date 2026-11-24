@@ -14,7 +14,8 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle } from "@/components/ui/sh
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { SectionCard } from "@/components/patterns/section-card";
 import { ChipGroup } from "@/components/patterns/chip-group";
-import { Pill, SEX_SHORT } from "@/components/patterns/misc";
+import { Pill, SEX_SHORT, SIDE_SHORT } from "@/components/patterns/misc";
+import { PatientBanner, type PatientAlert } from "@/components/patient/patient-banner";
 import { BodyDiagram } from "@/components/clinical/body-diagram";
 import { TemplateSections, sidesFor } from "@/components/clinical/exam-fields";
 import { DiagnosisEditor } from "@/components/clinical/diagnosis-editor";
@@ -33,6 +34,9 @@ import type { ConsultData } from "@/features/encounters/queries";
 import { PastVisits, RxPreview } from "./side-panes";
 import { AdviseSurgeryDialog } from "./advise-surgery-dialog";
 import { useIntegrations } from "@/components/integrations";
+
+const encounterDay = new Intl.DateTimeFormat("en-IN", { day: "numeric", month: "short", year: "numeric", timeZone: "Asia/Kolkata" });
+const CASE_STATUS: Record<string, string> = { ADVISED: "advised", PRE_OP: "pre-op", SCHEDULED: "scheduled", DONE: "operated", FOLLOW_UP: "post-op follow-up" };
 
 const SIDES = [
   { value: "RIGHT", label: "Right" },
@@ -178,18 +182,29 @@ export function ConsultWorkspace({
 
   const consentBlocked = !data.patient.consentWhatsApp;
   const live = useIntegrations();
+  // Banner alerts — only from what this page already loads.
+  const alerts = useMemo<PatientAlert[]>(() => {
+    const out: PatientAlert[] = [];
+    if (live.whatsapp && consentBlocked) out.push({ tone: "neutral", label: "No WhatsApp consent" });
+    for (const c of data.activeCases) {
+      const side = SIDE_SHORT[c.side] ? ` (${SIDE_SHORT[c.side]})` : "";
+      const post = c.status === "DONE" || c.status === "FOLLOW_UP";
+      out.push({ tone: post ? "brand" : "neutral", label: `${c.procedureName}${side} · ${CASE_STATUS[c.status] ?? c.status.toLowerCase()}` });
+    }
+    return out.filter((a, i) => out.findIndex((b) => b.label === a.label) === i);
+  }, [live.whatsapp, consentBlocked, data.activeCases]);
 
   const actions = (layout: "bar" | "stack") => (
     <div className={cn("flex gap-2", layout === "stack" ? "flex-col" : "flex-wrap items-center")}>
       <Button variant="outline" onClick={print} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
-        <Printer /> Print
+        <Printer strokeWidth={1.75} /> Print
       </Button>
       {live.whatsapp && (
         <Tooltip>
           <TooltipTrigger asChild>
             <span className={layout === "stack" ? "w-full" : ""}>
               <Button variant="outline" onClick={sendWhatsApp} disabled={busy || consentBlocked} className={layout === "stack" ? "w-full" : ""}>
-                <MessageCircle /> WhatsApp
+                <MessageCircle strokeWidth={1.75} /> WhatsApp
               </Button>
             </span>
           </TooltipTrigger>
@@ -198,7 +213,7 @@ export function ConsultWorkspace({
       )}
       {isDoctor && (
         <Button variant="outline" onClick={() => setAdviseOpen(true)} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
-          <Scissors /> Advise surgery
+          <Scissors strokeWidth={1.75} /> Advise surgery
         </Button>
       )}
       {isDoctor && !locked && (
@@ -208,7 +223,7 @@ export function ConsultWorkspace({
       )}
       {isDoctor && locked && (
         <Button variant="ghost" onClick={amend} disabled={busy} className={layout === "stack" ? "w-full" : ""}>
-          <PenLine /> Amend
+          <PenLine strokeWidth={1.75} /> Amend
         </Button>
       )}
     </div>
@@ -216,47 +231,57 @@ export function ConsultWorkspace({
 
   return (
     <div className="pb-24 md:pb-0">
-      {/* Consult header */}
-      <div className="sticky top-14 z-20 -mx-[var(--gutter)] mb-4 border-b bg-background/90 px-gutter py-3 backdrop-blur md:top-16 md:mb-5">
-        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-          <Link href={`/patients/${data.patient.id}`} className="flex min-h-11 min-w-0 items-center gap-2 hover:underline">
-            <ChevronLeft className="size-5 shrink-0 text-muted-foreground" />
-            <span className="truncate text-lg font-semibold">{data.patient.name}</span>
-            <span className="sr-only">, back to profile</span>
+      {/* Consult header: patient identity stays visible while scrolling the form */}
+      <div className="sticky top-14 z-20 -mx-[var(--gutter)] mb-4 bg-background px-gutter pt-2 pb-3 md:top-16 md:mb-5">
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/patients/${data.patient.id}`}
+            className="flex size-10 shrink-0 items-center justify-center rounded-[10px] text-muted-foreground hover:bg-muted hover:text-foreground coarse:size-11"
+          >
+            <ChevronLeft className="size-5" strokeWidth={1.75} aria-hidden />
+            <span className="sr-only">{data.patient.name}, back to profile</span>
           </Link>
-          <span className="num text-sm text-muted-foreground">
-            {data.patient.age ?? "—"}{SEX_SHORT[data.patient.sex]} · {data.patient.uhid}
-            {data.encounter.tokenNo !== null && <> · Token {data.encounter.tokenNo}</>}
-          </span>
-          {locked ? (
-            <Pill tone="success"><Lock className="size-3" /> Signed</Pill>
-          ) : (
-            <SaveIndicator status={status} error={error} />
-          )}
-          {!locked && <ConsultTimer since={data.encounter.startedAt} />}
-          <div className="ml-auto hidden lg:block">{actions("bar")}</div>
+          <PatientBanner
+            compact
+            className="min-w-0 flex-1"
+            name={data.patient.name}
+            ageSex={`${data.patient.age ?? "—"} ${SEX_SHORT[data.patient.sex] ?? ""}`.trim()}
+            uhid={data.patient.uhid}
+            meta={[
+              ...(data.encounter.tokenNo !== null ? [<>Token {data.encounter.tokenNo}</>] : []),
+              encounterDay.format(new Date(data.encounter.date)),
+              locked ? (
+                <Pill tone="success" dot><Lock className="size-3" strokeWidth={1.75} aria-hidden /> Signed</Pill>
+              ) : (
+                <SaveIndicator status={status} error={error} />
+              ),
+              ...(!locked ? [<ConsultTimer key="timer" since={data.encounter.startedAt} />] : []),
+            ]}
+            alerts={alerts}
+            actions={<div className="hidden lg:block">{actions("bar")}</div>}
+          />
         </div>
       </div>
 
       <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[minmax(0,1fr)_272px] lg:grid-cols-[minmax(0,1fr)_340px] xl:grid-cols-[280px_minmax(0,1fr)_380px]">
-        <aside className="sticky top-[140px] hidden max-h-[calc(100dvh-156px)] min-w-0 overflow-x-hidden overflow-y-auto break-words xl:block" aria-label="Patient history">
+        <aside className="sticky top-[176px] hidden max-h-[calc(100dvh-192px)] min-w-0 overflow-x-hidden overflow-y-auto break-words xl:block" aria-label="Patient history">
           <PastVisits data={data} />
         </aside>
 
         <fieldset disabled={locked} className="m-0 grid min-w-0 grid-cols-1 gap-4 border-0 p-0 md:gap-5">
           <legend className="sr-only">Consult form</legend>
           {locked && (
-            <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success-subtle px-4 py-3 text-sm text-success">
-              <Lock className="size-4" /> This visit is signed. {isDoctor ? "Use Amend to make a correction." : "Only a doctor can amend it."}
+            <div className="flex items-center gap-2 rounded-xl border border-success/30 bg-success-subtle px-4 py-3 text-sm font-medium text-success">
+              <Lock className="size-4 shrink-0" strokeWidth={1.75} aria-hidden /> This visit is signed. {isDoctor ? "Use Amend to make a correction." : "Only a doctor can amend it."}
             </div>
           )}
 
           {/* Region, side, complaint, body diagram */}
-          <section className="rounded-xl border bg-card p-4 md:p-5">
-            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_200px]">
-              <div className="grid min-w-0 gap-5">
+          <section className="surface p-4 md:p-5">
+            <div className="grid grid-cols-1 gap-5 lg:grid-cols-[minmax(0,1fr)_200px] lg:gap-6">
+              <div className="grid min-w-0 content-start gap-4">
                 <div className="grid gap-2">
-                  <span className="text-sm font-medium text-muted-foreground">Region</span>
+                  <span className="kv-label">Region</span>
                   {/* Scrolls sideways on phones while editing; wraps when the visit is signed (read-only, nothing to scroll to). */}
                   <div className={cn("-mx-1 flex gap-2 px-1 pb-1", locked ? "flex-wrap" : "overflow-x-auto scrollbar-none md:flex-wrap")} role="radiogroup" aria-label="Region">
                     {REGIONS.map((r) => (
@@ -267,8 +292,10 @@ export function ConsultWorkspace({
                         aria-checked={draft.region === r}
                         onClick={() => setRegion(r)}
                         className={cn(
-                          "h-10 shrink-0 rounded-full border px-4 text-[0.9375rem] font-medium coarse:h-11",
-                          draft.region === r ? "border-brand bg-brand text-brand-foreground" : "bg-card hover:bg-muted",
+                          "h-10 shrink-0 rounded-full border px-4 text-[0.9375rem] font-medium transition-colors duration-150 coarse:h-11",
+                          draft.region === r
+                            ? "border-brand bg-brand text-brand-foreground"
+                            : "border-border bg-card text-foreground hover:border-border-strong hover:bg-muted",
                         )}
                       >
                         {REGION_LABEL[r]}
@@ -278,12 +305,12 @@ export function ConsultWorkspace({
                 </div>
                 {draft.region !== "SPINE" && (
                   <div className="grid gap-2">
-                    <span className="text-sm font-medium text-muted-foreground">Side</span>
+                    <span className="kv-label">Side</span>
                     <ChipGroup options={SIDES} value={draft.side} onChange={(v) => patch({ side: (v as ConsultDraft["side"]) ?? null })} aria-label="Side" />
                   </div>
                 )}
                 <div className="grid gap-2">
-                  <label htmlFor="cc" className="text-sm font-medium text-muted-foreground">Chief complaint</label>
+                  <label htmlFor="cc" className="kv-label">Chief complaint</label>
                   <ChipGroup
                     options={tmpl.complaints}
                     value={tmpl.complaints.includes(draft.chiefComplaint) ? draft.chiefComplaint : null}
@@ -381,7 +408,7 @@ export function ConsultWorkspace({
         </fieldset>
 
         {/* Focusable so keyboard users can scroll the summary when it's taller than the screen. */}
-        <aside className="sticky top-[140px] hidden max-h-[calc(100dvh-156px)] min-w-0 overflow-x-hidden overflow-y-auto break-words rounded-xl focus-visible:outline-2 focus-visible:outline-ring md:block" aria-label="Summary and actions" tabIndex={0}>
+        <aside className="sticky top-[176px] hidden max-h-[calc(100dvh-192px)] min-w-0 overflow-x-hidden overflow-y-auto break-words rounded-xl focus-visible:outline-2 focus-visible:outline-ring md:block" aria-label="Summary and actions" tabIndex={0}>
           <div className="grid gap-3">
             <RxPreview draft={draft} findings={findings} patient={data.patient} clinicLine={clinicLine} doctorName={data.encounter.doctorName} date={data.encounter.date} />
             <div className="lg:hidden">{actions("stack")}</div>
@@ -391,9 +418,9 @@ export function ConsultWorkspace({
       </div>
 
       {/* Phone action bar */}
-      <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t bg-background/95 px-4 py-3 backdrop-blur md:hidden">
+      <div className="fixed inset-x-0 bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-30 flex gap-2 border-t bg-card px-4 py-3 md:hidden">
         <Button variant="outline" className="h-12! flex-1" onClick={() => setPreviewOpen(true)}>
-          <FileText /> Summary
+          <FileText strokeWidth={1.75} /> Summary
         </Button>
         {isDoctor && !locked ? (
           <Button className="h-12! flex-1" onClick={sign} disabled={busy}>
@@ -401,7 +428,7 @@ export function ConsultWorkspace({
           </Button>
         ) : (
           <Button className="h-12! flex-1" onClick={print} disabled={busy}>
-            <Printer /> Print
+            <Printer strokeWidth={1.75} /> Print
           </Button>
         )}
       </div>
@@ -434,15 +461,15 @@ export function ConsultWorkspace({
 function SaveIndicator({ status, error }: { status: string; error?: string }) {
   if (status === "error") {
     return (
-      <span className="inline-flex items-center gap-1 text-sm text-danger" role="status" title={error}>
-        <AlertCircle className="size-4" /> Not saved — will retry
+      <span className="inline-flex items-center gap-1 text-sm font-medium text-danger" role="status" title={error}>
+        <AlertCircle className="size-4" strokeWidth={1.75} aria-hidden /> Not saved — will retry
       </span>
     );
   }
   const label = status === "saving" ? "Saving…" : status === "saved" ? "Saved" : "Autosave on";
   return (
     <span className="inline-flex items-center gap-1 text-sm text-subtle-foreground" role="status" aria-live="polite">
-      {status === "saving" ? <Loader2 className="size-3.5 animate-spin" /> : <Cloud className="size-3.5" />}
+      {status === "saving" ? <Loader2 className="size-3.5 animate-spin" aria-hidden /> : <Cloud className="size-3.5" strokeWidth={1.75} aria-hidden />}
       {label}
     </span>
   );
@@ -467,7 +494,7 @@ function ConsultTimer({ since }: { since: string }) {
   const ss = String(s % 60).padStart(2, "0");
   return (
     <span className={cn("num inline-flex items-center gap-1 text-sm", mm >= 3 ? "text-warning" : "text-subtle-foreground")} title="Time in this consult">
-      <Timer className="size-3.5" /> {mm}:{ss}
+      <Timer className="size-3.5" strokeWidth={1.75} aria-hidden /> {mm}:{ss}
     </span>
   );
 }
@@ -477,11 +504,11 @@ function DeliveryStatus({ data }: { data: ConsultData }) {
   if (!printedAt && !sharedAt) return null;
   const t = (iso: string) => new Date(iso).toLocaleTimeString("en-IN", { hour: "numeric", minute: "2-digit", timeZone: "Asia/Kolkata" });
   return (
-    <div className="grid gap-1 text-sm text-muted-foreground">
-      {printedAt && <span className="inline-flex items-center gap-1.5"><Printer className="size-3.5" /> Printed {t(printedAt)}</span>}
+    <div className="surface grid gap-1 px-4 py-3 text-sm text-muted-foreground">
+      {printedAt && <span className="num inline-flex items-center gap-1.5"><Printer className="size-3.5" strokeWidth={1.75} aria-hidden /> Printed {t(printedAt)}</span>}
       {sharedAt && (
-        <span className="inline-flex items-center gap-1.5">
-          <MessageCircle className="size-3.5" /> WhatsApp {lastMessageStatus?.toLowerCase() ?? "sent"} {t(sharedAt)}
+        <span className="num inline-flex items-center gap-1.5">
+          <MessageCircle className="size-3.5" strokeWidth={1.75} aria-hidden /> WhatsApp {lastMessageStatus?.toLowerCase() ?? "sent"} {t(sharedAt)}
         </span>
       )}
     </div>

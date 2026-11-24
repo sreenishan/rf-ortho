@@ -32,8 +32,8 @@ export function ExerciseLibrary() {
               onClick={() => setOpen(x.id)}
               className={
                 x.id === open
-                  ? "h-9 rounded-full border border-brand/50 bg-brand-subtle px-3.5 font-medium text-brand coarse:h-11"
-                  : "h-9 rounded-full border bg-card px-3.5 font-medium hover:bg-muted coarse:h-11"
+                  ? "h-9 rounded-full border border-brand/50 bg-brand-subtle px-3.5 text-sm font-medium text-brand outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
+                  : "h-9 rounded-full border bg-card px-3.5 text-sm font-medium text-muted-foreground outline-none hover:bg-muted hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring coarse:h-11"
               }
             >
               {lang === "hi" ? x.title.hi : x.title.en}
@@ -42,9 +42,9 @@ export function ExerciseLibrary() {
         </div>
       </FormSection>
 
-      <section role="tabpanel" aria-label={p.title.en} className="min-w-0 rounded-xl border bg-card p-4 md:p-6" lang={lang}>
+      <section role="tabpanel" aria-label={p.title.en} className="surface min-w-0 p-4 md:p-6" lang={lang}>
         <h2 className="text-lg font-semibold">{lang === "hi" ? p.title.hi : p.title.en}</h2>
-        <p className="mt-1 text-muted-foreground">{lang === "hi" ? p.intro.hi : p.intro.en}</p>
+        <p className="mt-1 text-sm text-muted-foreground md:text-base">{lang === "hi" ? p.intro.hi : p.intro.en}</p>
         <p className="mt-1 text-sm text-subtle-foreground">
           Suggested for {[...p.icd, ...(p.procedures ?? []).map((c) => `${c} (post-op)`)].join(", ") || "manual selection"} · v{p.version}
         </p>
@@ -52,13 +52,13 @@ export function ExerciseLibrary() {
           {p.exercises.map((id) => {
             const e = EXERCISES[id];
             return (
-              <li key={id} className="min-w-0 rounded-[10px] border p-3">
+              <li key={id} className="min-w-0 rounded-[10px] border bg-card p-3">
                 <div
                   className={e.frames.length === 1 ? "w-1/2 [&_svg]:block [&_svg]:h-auto [&_svg]:w-full" : "[&_svg]:block [&_svg]:h-auto [&_svg]:w-full"}
                   // Our own generated SVG (no user input).
                   dangerouslySetInnerHTML={{ __html: exerciseSvg(e.frames, e.name.en) }}
                 />
-                <h3 className="mt-2 font-medium">{lang === "hi" ? e.name.hi : e.name.en}</h3>
+                <h3 className="mt-2 text-sm font-semibold">{lang === "hi" ? e.name.hi : e.name.en}</h3>
                 <ol className="mt-1 list-decimal pl-5 text-sm">
                   {(lang === "hi" ? e.steps.hi : e.steps.en).map((s) => <li key={s}>{s}</li>)}
                 </ol>

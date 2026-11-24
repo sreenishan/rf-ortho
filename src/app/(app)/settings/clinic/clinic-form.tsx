@@ -93,17 +93,17 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
             <div className="flex flex-wrap items-center gap-3">
               {logoUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element -- signed URL or local preview
-                <img src={logoUrl} alt="Clinic logo" className="h-14 w-auto max-w-40 rounded-md border bg-white object-contain p-1" />
+                <img src={logoUrl} alt="Clinic logo" className="h-14 w-auto max-w-40 rounded-[10px] border bg-white object-contain p-1" />
               ) : (
-                <span className="flex h-14 w-24 items-center justify-center rounded-md border border-dashed text-sm text-subtle-foreground">No logo</span>
+                <span className="flex h-14 w-24 items-center justify-center rounded-[10px] border border-dashed bg-surface-sunken text-sm text-subtle-foreground">No logo</span>
               )}
               {canEdit && (
                 <>
                   <Button type="button" variant="outline" size="sm" onClick={() => fileRef.current?.click()}>
-                    <ImagePlus /> {logoUrl ? "Replace" : "Upload"}
+                    <ImagePlus strokeWidth={1.75} /> {logoUrl ? "Replace" : "Upload"}
                   </Button>
                   {logoUrl && (
-                    <Button type="button" variant="ghost" size="sm" onClick={() => setLogo({ mode: "remove" })}><Trash2 /> Remove</Button>
+                    <Button type="button" variant="ghost" size="sm" onClick={() => setLogo({ mode: "remove" })}><Trash2 strokeWidth={1.75} /> Remove</Button>
                   )}
                 </>
               )}
@@ -120,7 +120,7 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
                   aria-checked={f.accentHex.toUpperCase() === c}
                   aria-label={c}
                   onClick={() => set("accentHex", c)}
-                  className={cn("flex size-10 items-center justify-center rounded-full ring-offset-2 ring-offset-card coarse:size-11", f.accentHex.toUpperCase() === c && "ring-2 ring-foreground")}
+                  className={cn("flex size-10 items-center justify-center rounded-full border border-black/10 ring-offset-2 ring-offset-card outline-none focus-visible:ring-2 focus-visible:ring-ring coarse:size-11", f.accentHex.toUpperCase() === c && "ring-2 ring-foreground")}
                   style={{ background: c }}
                 >
                   {f.accentHex.toUpperCase() === c && <Check className="size-4 text-white" />}
@@ -134,7 +134,7 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
         </FormSection>
 
         {canEdit && (
-          <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 flex items-center justify-end gap-3 rounded-xl border bg-background/90 px-4 py-3 backdrop-blur md:bottom-0">
+          <div className="sticky bottom-[calc(var(--tabbar-h)+env(safe-area-inset-bottom))] z-20 flex items-center justify-end gap-3 surface px-4 py-3 shadow-float md:bottom-0">
             <span className="mr-auto text-sm text-muted-foreground">{dirty ? "Unsaved changes" : "All changes saved"}</span>
             <Button variant="ghost" disabled={!dirty || saving} onClick={() => { setF(initial); setLogo({ mode: "keep" }); setErrors({}); }}>Reset</Button>
             <Button onClick={save} disabled={!dirty || saving || (logo.mode === "new" && !logo.upload)}>
@@ -144,8 +144,8 @@ export function ClinicForm({ initial, canEdit }: { initial: Initial; canEdit: bo
         )}
       </fieldset>
 
-      <section aria-label="Letterhead preview" className="min-w-0 xl:sticky xl:top-24">
-        <h2 className="eyebrow mb-2">Preview · sample prescription</h2>
+      <section aria-label="Letterhead preview" className="surface-soft min-w-0 p-3 md:p-4 xl:sticky xl:top-24">
+        <h2 className="eyebrow mb-2.5 px-1">Preview · sample prescription</h2>
         <PaperPreview html={html} />
       </section>
     </div>
@@ -164,7 +164,7 @@ function PaperPreview({ html }: { html: string }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={box} className="overflow-hidden rounded-xl border bg-white shadow-sm" style={{ height: 1123 * scale * 0.62 }}>
+    <div ref={box} className="overflow-hidden rounded-[10px] border bg-white" style={{ height: 1123 * scale * 0.62 }}>
       <iframe
         title="Letterhead preview"
         // Page margins as in the PDF (14 mm).

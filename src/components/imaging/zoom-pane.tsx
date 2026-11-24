@@ -189,7 +189,7 @@ export function ZoomPane({
         {overlay?.(t.scale)}
       </div>
       {t.scale > 1.01 && (
-        <span className="num pointer-events-none absolute right-2 bottom-2 rounded bg-black/60 px-1.5 py-0.5 text-caption text-white">
+        <span className="num pointer-events-none absolute right-2 bottom-2 rounded-md bg-black/70 px-1.5 py-0.5 text-caption text-white">
           {Math.round(t.scale * 100)}%
         </span>
       )}
