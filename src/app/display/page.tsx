@@ -26,7 +26,7 @@ export default async function DisplayHome() {
   return (
     <main className="tv flex flex-col items-center justify-center gap-[3vw] px-6 py-12">
       <div className="flex items-center gap-4">
-        <Logo className="size-14 [&_svg]:size-8" />
+        <Logo className="size-14" />
         <div>
           <h1 className="tv-h1">Clinic display</h1>
           <p className="tv-body text-[var(--tv-muted)]">Open on the TV browser, then choose full screen.</p>

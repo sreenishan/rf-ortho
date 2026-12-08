@@ -45,6 +45,7 @@ const nextConfig: NextConfig = {
     serverFunctions: false,
     browserToTerminal: "error",
   },
+  devIndicators: false,
 };
 
 export default nextConfig;

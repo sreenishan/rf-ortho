@@ -1,13 +1,17 @@
-import { Bone } from "lucide-react";
+import Image from "next/image";
 import { cn } from "@/lib/utils";
+import rfLogo from "@/assets/rf-logo.png";
 
+/** RF brand mark. Decorative: every caller shows the "RF Health Ortho" name beside it. */
 export function Logo({ className }: { className?: string }) {
   return (
-    <span
-      className={cn("flex size-9 shrink-0 items-center justify-center rounded-lg bg-brand text-brand-foreground", className)}
+    <Image
+      src={rfLogo}
+      alt=""
       aria-hidden
-    >
-      <Bone className="size-5" strokeWidth={2.2} />
-    </span>
+      priority
+      sizes="56px"
+      className={cn("size-9 shrink-0 select-none rounded-lg object-contain", className)}
+    />
   );
 }
