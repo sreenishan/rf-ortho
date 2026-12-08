@@ -90,6 +90,9 @@
     "typescript": "^5",
     "vitest": "^5.1.0"
   },
+  "overrides": {
+    "effect": "^3.22.6"
+  },
   "allowScripts": {
     "@embedded-postgres/windows-x64@17.11.0-beta.19": true,
     "@prisma/engines@7.10.1": true,

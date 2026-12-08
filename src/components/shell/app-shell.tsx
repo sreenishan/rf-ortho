@@ -96,7 +96,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
           </button>
         </nav>
         <div className="border-t border-sidebar-border p-3 pb-safe">
-          <UserMenu user={user} initials={initials} collapsed={collapsed} />
+          <UserMenu user={user} collapsed={collapsed} />
         </div>
       </aside>
 
@@ -237,13 +237,11 @@ function SideLink({ item, active, collapsed, onClick }: { item: NavItem; active?
   );
 }
 
-function UserMenu({ user, initials, collapsed }: { user: ShellUser; initials: string; collapsed: boolean }) {
+function UserMenu({ user, collapsed }: { user: ShellUser; collapsed: boolean }) {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="flex w-full items-center gap-3 rounded-md p-1.5 text-left hover:bg-sidebar-accent">
-        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-brand-subtle text-sm font-semibold text-brand">
-          {initials}
-        </span>
+        <Logo />
         <span className={cn("min-w-0 flex-1", collapsed ? "hidden" : "hidden lg:block")}>
           <span className="block truncate text-sm font-medium">{user.name}</span>
           <span className="block truncate text-caption text-subtle-foreground">{user.roleLabel}</span>
