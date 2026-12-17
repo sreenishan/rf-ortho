@@ -198,7 +198,7 @@ export async function linkAbha(patientId: string, input: z.input<typeof abhaLink
 /** DPDP right of access: the patient’s own record as JSON. Audited as EXPORT. */
 export async function exportPatientData(patientId: string) {
   return run(async () => {
-    const { ctx } = await requireActionUser();
+    const { ctx } = await requireActionUser(["DOCTOR", "ASSISTANT"]);
     const id = pid.parse(patientId);
     const d = db(ctx);
     const hidden = { clinicId: true, createdById: true, deletedAt: true } as const;

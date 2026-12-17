@@ -38,7 +38,7 @@ export function PatientBanner({
       aria-label={`Patient ${name}`}
       className={cn("surface flex flex-wrap items-start gap-x-5 gap-y-3", compact ? "px-4 py-3" : "px-4 py-4 md:px-5", className)}
     >
-      <div className="min-w-0 flex-1">
+      <div className="min-w-0 w-full sm:flex-1 sm:w-auto">
         <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
           <h1 className={cn("min-w-0 font-semibold tracking-tight break-words", compact ? "text-xl" : "text-2xl")}>{name}</h1>
           <span className="num text-sm font-medium text-muted-foreground">{ageSex}</span>

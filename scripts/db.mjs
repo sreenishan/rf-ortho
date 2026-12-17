@@ -5,7 +5,12 @@ import { existsSync } from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 
-const dir = path.resolve(".pgdata");
+// Store the DB data outside the project so Turbopack's file watcher never
+// sees Postgres WAL/checkpoint writes and endlessly triggers HMR.
+const dir = process.env.PGDATA_DIR ?? path.join(
+  process.env.LOCALAPPDATA ?? path.join(process.env.HOME ?? ".", ".local", "share"),
+  "rf-ortho", "pgdata"
+);
 const pg = new EmbeddedPostgres({
   databaseDir: dir,
   user: "postgres",
