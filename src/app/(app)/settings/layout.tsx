@@ -10,7 +10,7 @@ export default async function SettingsLayout({ children }: { children: React.Rea
         title="Settings"
         subtitle={user.role === "DOCTOR" ? "Clinic, letterhead, favourites, templates and team." : "Clinic details. Ask a doctor to change settings."}
       />
-      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[200px_minmax(0,1fr)] lg:grid-cols-[220px_minmax(0,1fr)]">
+      <div className="grid grid-cols-1 items-start gap-5 md:grid-cols-[240px_minmax(0,1fr)] lg:grid-cols-[240px_minmax(0,1fr)]">
         <SettingsNav isDoctor={user.role === "DOCTOR"} />
         <div className="min-w-0">{children}</div>
       </div>
