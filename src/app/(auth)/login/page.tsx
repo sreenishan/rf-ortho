@@ -51,17 +51,16 @@ export default async function LoginPage({
   return (
     <main className="min-h-dvh lg:flex">
       {/* ── Left brand panel (lg+) ───────────────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-[55%] flex-col justify-between bg-gradient-to-br from-slate-900 via-[#0a3d38] to-slate-900 p-12 relative overflow-hidden">
-        {/* Dot-grid background */}
-        <div
-          className="absolute inset-0 opacity-[0.07]"
-          style={{
-            backgroundImage: "radial-gradient(circle, #fff 1px, transparent 1px)",
-            backgroundSize: "28px 28px",
-          }}
-        />
-        {/* Soft glow */}
-        <div className="pointer-events-none absolute left-1/2 top-1/3 h-[480px] w-[480px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-teal-500/10 blur-3xl" />
+      <div
+        className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden"
+        style={{
+          backgroundImage: "url(/login-bg.png)",
+          backgroundSize: "cover",
+          backgroundPosition: "center",
+        }}
+      >
+        {/* Dark overlay so text stays readable */}
+        <div className="absolute inset-0 bg-slate-900/60" />
 
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
