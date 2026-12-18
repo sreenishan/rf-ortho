@@ -50,7 +50,7 @@ export default async function LoginPage({
 
   return (
     <main
-      className="min-h-dvh lg:flex"
+      className="h-dvh overflow-hidden lg:flex"
       style={{
         backgroundImage: "url(/login-bg.png)",
         backgroundSize: "cover",
@@ -58,7 +58,7 @@ export default async function LoginPage({
       }}
     >
       {/* ── Left brand panel (lg+) ───────────────────────────────────────── */}
-      <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden">
+      <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden h-full">
         {/* Gradient overlay — darkens the left side so text is readable */}
         <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-800/70 to-slate-900/60" />
 
@@ -116,7 +116,7 @@ export default async function LoginPage({
       </div>
 
       {/* ── Right login panel ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 items-center justify-center px-6 pb-safe pt-safe py-10 lg:bg-black/20">
+      <div className="flex flex-1 items-center justify-center overflow-y-auto px-6 py-10 lg:bg-black/20">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <Link
