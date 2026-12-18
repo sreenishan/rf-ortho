@@ -49,18 +49,18 @@ export default async function LoginPage({
     .map((d) => ({ name: d.name, username: d.username!, role: d.role }));
 
   return (
-    <main className="min-h-dvh lg:flex">
+    <main
+      className="min-h-dvh lg:flex"
+      style={{
+        backgroundImage: "url(/login-bg.png)",
+        backgroundSize: "cover",
+        backgroundPosition: "center",
+      }}
+    >
       {/* ── Left brand panel (lg+) ───────────────────────────────────────── */}
-      <div
-        className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden"
-        style={{
-          backgroundImage: "url(/login-bg.png)",
-          backgroundSize: "cover",
-          backgroundPosition: "center",
-        }}
-      >
-        {/* Dark overlay so text stays readable */}
-        <div className="absolute inset-0 bg-slate-900/60" />
+      <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden">
+        {/* Gradient overlay — darkens the left side so text is readable */}
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-800/70 to-slate-900/60" />
 
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
@@ -116,7 +116,7 @@ export default async function LoginPage({
       </div>
 
       {/* ── Right login panel ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 items-center justify-center px-6 pb-safe pt-safe py-10">
+      <div className="flex flex-1 items-center justify-center px-6 pb-safe pt-safe py-10 lg:bg-black/20">
         <div className="w-full max-w-md">
           {/* Mobile logo */}
           <Link
