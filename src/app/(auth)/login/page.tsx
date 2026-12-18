@@ -116,8 +116,8 @@ export default async function LoginPage({
       </div>
 
       {/* ── Right login panel ─────────────────────────────────────────────── */}
-      <div className="flex flex-1 items-center justify-center overflow-y-auto px-6 py-10 lg:bg-black/20">
-        <div className="w-full max-w-md">
+      <div className="flex flex-1 justify-center overflow-y-auto px-6 lg:bg-black/20">
+        <div className="my-auto w-full max-w-md py-10">
           {/* Mobile logo */}
           <Link
             href="/login"
