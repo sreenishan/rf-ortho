@@ -22,16 +22,20 @@ export function SkeletonViewer({ view }: { view: View }) {
     const canvas = canvasRef.current;
     if (!canvas) return;
 
+    // Use fallback dimensions (240×480 matches the SVG viewBox) until ResizeObserver fires
+    const w = canvas.clientWidth || 240;
+    const h = canvas.clientHeight || 480;
+
     const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
     renderer.setPixelRatio(window.devicePixelRatio);
-    renderer.setSize(canvas.clientWidth, canvas.clientHeight);
+    renderer.setSize(w, h);
     renderer.outputColorSpace = THREE.SRGBColorSpace;
 
     const scene = new THREE.Scene();
 
-    const camera = new THREE.PerspectiveCamera(45, canvas.clientWidth / canvas.clientHeight, 0.1, 100);
-    camera.position.set(0, 1.0, 3.2);
-    camera.lookAt(0, 1.0, 0);
+    const camera = new THREE.PerspectiveCamera(45, w / h, 0.1, 100);
+    camera.position.set(0, 0, 3.2);
+    camera.lookAt(0, 0, 0);
 
     // Lighting — clinical white
     const ambient = new THREE.AmbientLight(0xffffff, 1.2);
@@ -59,11 +63,27 @@ export function SkeletonViewer({ view }: { view: View }) {
         const centre = box.getCenter(new THREE.Vector3());
         const size = box.getSize(new THREE.Vector3());
         const maxDim = Math.max(size.x, size.y, size.z);
-        const scale = 2.0 / maxDim;
+        const scale = 1.6 / maxDim;
         model.scale.setScalar(scale);
-        model.position.sub(centre.multiplyScalar(scale));
-        // Shift up so the full skeleton sits in frame
-        model.position.y += 0.05;
+        // Centre at origin
+        const offset = centre.clone().multiplyScalar(scale);
+        model.position.sub(offset);
+
+        // Recompute scaled bounding box to fit camera precisely
+        model.updateMatrixWorld(true);
+        const scaledBox = new THREE.Box3().setFromObject(model);
+        const scaledSize = scaledBox.getSize(new THREE.Vector3());
+        const scaledCentre = scaledBox.getCenter(new THREE.Vector3());
+        // Camera distance: fit the taller of height or width/aspect in view with 10% padding
+        const fovRad = (45 * Math.PI) / 180;
+        const aspect = (stateRef.current?.camera.aspect ?? 0.5);
+        const halfH = scaledSize.y / 2;
+        const halfW = scaledSize.x / 2 / aspect;
+        const dist = (Math.max(halfH, halfW) / Math.tan(fovRad / 2)) * 1.1;
+        if (stateRef.current) {
+          stateRef.current.camera.position.set(scaledCentre.x, scaledCentre.y, dist);
+          stateRef.current.camera.lookAt(scaledCentre.x, scaledCentre.y, 0);
+        }
 
         // Teal-tinted bone material
         model.traverse((child) => {
