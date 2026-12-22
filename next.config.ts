@@ -1,6 +1,7 @@
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
+  transpilePackages: ["three"],
   // Everything here is per-user, per-clinic and dynamic; we opt out of Cache Components.
   turbopack: {
     rules: {
