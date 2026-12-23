@@ -43,6 +43,8 @@ jobs:
       - run: npm ci
       - run: npx prisma migrate deploy
       - run: npm run db:seed
+      # next-env.d.ts is git-ignored, so a fresh checkout has no types for image imports or routes until this runs.
+      - run: npx next typegen
       - run: npm run typecheck
       - run: npm run lint
       - run: npm test

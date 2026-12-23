@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import React from "react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ClipboardList, CalendarDays, BarChart3, ShieldCheck } from "lucide-react";
@@ -49,18 +50,56 @@ export default async function LoginPage({
     .map((d) => ({ name: d.name, username: d.username!, role: d.role }));
 
   return (
-    <main
-      className="h-dvh overflow-hidden lg:flex"
-      style={{
-        backgroundImage: "url(/login-bg.png)",
-        backgroundSize: "cover",
-        backgroundPosition: "center",
-      }}
-    >
+    <main className="login-bg relative h-dvh overflow-hidden lg:flex">
+
+      {/* ── Background decorative layer: orbs + scan lines + particles + spine ── */}
+      <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden">
+        {/* Layer A — drifting teal/cyan/indigo mesh gradient orbs */}
+        <div className="login-orb-layer" />
+
+        {/* Layer C — spine silhouette watermark */}
+        <svg
+          className="login-spine-svg bottom-0 right-[6%] top-0 h-full w-auto"
+          viewBox="0 0 100 520"
+          fill="white"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          {/* 10 vertebrae; each row: body + left wing + right wing; connected by disc */}
+          {[0,1,2,3,4,5,6,7,8,9].map((i) => {
+            const y = 15 + i * 50;
+            return (
+              <g key={i}>
+                <rect x="20" y={y}   width="60" height="26" rx="5" />
+                <rect x="2"  y={y+6} width="20" height="14" rx="4" />
+                <rect x="78" y={y+6} width="20" height="14" rx="4" />
+                <rect x="44" y={y-7} width="12" height="10" rx="3" />
+                {i < 9 && <rect x="43" y={y+26} width="14" height="10" rx="3" opacity="0.5" />}
+              </g>
+            );
+          })}
+        </svg>
+
+        {/* Layer B — scanning glow lines */}
+        <div className="login-scan-line" />
+        <div className="login-scan-line login-scan-line-2" />
+
+        {/* Layer B — floating teal/cyan/indigo particles */}
+        <span className="login-particle" style={{"--p-dur":"7s","--p-delay":"0s",top:"18%",left:"8%",background:"rgb(20 184 166)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"9s","--p-delay":"1.5s",top:"42%",left:"22%",background:"rgb(20 184 166)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"6s","--p-delay":"3s",top:"70%",left:"14%",background:"rgb(56 189 248)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"8s","--p-delay":"4.5s",top:"30%",left:"40%",background:"rgb(56 189 248)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"10s","--p-delay":"2s",top:"55%",left:"52%",background:"rgb(99 102 241)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"7.5s","--p-delay":"6s",top:"80%",left:"35%",background:"rgb(20 184 166)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"11s","--p-delay":"0.8s",top:"12%",left:"62%",background:"rgb(56 189 248)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"8.5s","--p-delay":"3.5s",top:"65%",left:"72%",background:"rgb(99 102 241)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"6.5s","--p-delay":"5s",top:"38%",left:"80%",background:"rgb(20 184 166)"} as React.CSSProperties} />
+        <span className="login-particle" style={{"--p-dur":"9.5s","--p-delay":"7s",top:"88%",left:"58%",background:"rgb(56 189 248)"} as React.CSSProperties} />
+      </div>
+
       {/* ── Left brand panel (lg+) ───────────────────────────────────────── */}
       <div className="hidden lg:flex lg:w-[55%] flex-col justify-between p-12 relative overflow-hidden h-full">
         {/* Gradient overlay — darkens the left side so text is readable */}
-        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/80 via-slate-800/70 to-slate-900/60" />
+        <div className="absolute inset-0 bg-gradient-to-br from-slate-900/75 via-slate-800/60 to-slate-900/50" />
 
         {/* Logo */}
         <div className="relative z-10 flex items-center gap-3">
@@ -174,7 +213,7 @@ export default async function LoginPage({
                 <PasswordLoginForm mobileAvailable={methods.mobile} demos={passwordDemos} />
               ) : (
                 <FormNotice tone="error">
-                  Sign-in isn't configured on this server yet. Please contact your administrator.
+                  Sign-in isn&apos;t configured on this server yet. Please contact your administrator.
                 </FormNotice>
               )}
             </div>
