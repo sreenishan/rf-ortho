@@ -1,166 +1,117 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { useEffect, type ReactNode } from 'react'
+import { motion, useMotionValue, useReducedMotion, useSpring, useTransform, type MotionValue } from 'framer-motion'
 
-/* ─── sample data (no real patient info) ───────────────────────────────────── */
-const CARDS = [
-  {
-    id: 'appt',
-    pos: 'top-14 right-2',
-    delay: 0,
-    duration: 3.4,
-    content: (
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5 text-teal-400 text-[10px] font-semibold uppercase tracking-widest">
-          <span className="w-1.5 h-1.5 rounded-full bg-teal-400 animate-pulse" />
-          Upcoming
-        </div>
-        <p className="text-white text-xs font-semibold leading-tight">Knee Arthroscopy Review</p>
-        <p className="text-slate-400 text-[10px]">Dr. Surya Prakash</p>
-        <div className="flex items-center gap-2 mt-1">
-          <span className="text-slate-300 text-[10px] bg-white/10 px-2 py-0.5 rounded-full">10:30 AM · Today</span>
-        </div>
-        <p className="text-slate-400 text-[10px]">Rohit Kumar · 45y · M</p>
+function Label({ children }: { children: ReactNode }) {
+  return <p className="text-[11px] font-semibold uppercase tracking-wider text-teal-300">{children}</p>
+}
+
+/* Sample data only: no real patients or clinic figures. */
+const PATIENT = (
+  <>
+    <Label>Patient</Label>
+    <p className="text-sm font-semibold text-white">Arjun Singh</p>
+    <p className="text-xs text-slate-300">42 y · M · Hip fracture</p>
+    <span className="inline-block rounded-full border border-teal-700/60 bg-teal-900/60 px-2 py-0.5 text-[11px] text-teal-200">Insured</span>
+  </>
+)
+
+const PRESCRIPTION = (
+  <>
+    <Label>Prescription</Label>
+    {[['Diclofenac 50 mg', '5 days'], ['Pantoprazole 40 mg', '5 days'], ['Exercise handout', 'Attached']].map(([name, value]) => (
+      <div key={name} className="text-xs leading-snug">
+        <p className="text-slate-100">{name}</p>
+        <p className="text-slate-400">{value}</p>
       </div>
-    ),
-  },
-  {
-    id: 'patient',
-    pos: 'top-1/3 -left-4',
-    delay: 0.5,
-    duration: 4.1,
-    content: (
-      <div className="space-y-1.5">
-        <div className="text-teal-400 text-[10px] font-semibold uppercase tracking-widest">Patient</div>
-        <p className="text-white text-xs font-semibold">Arjun Singh</p>
-        <p className="text-slate-400 text-[10px]">42y · Male · Hip fracture S72.0</p>
-        <div className="flex gap-1.5 mt-1 flex-wrap">
-          <span className="text-[9px] bg-teal-900/60 border border-teal-700/50 text-teal-300 px-1.5 py-0.5 rounded-full">Star Health</span>
-          <span className="text-[9px] bg-slate-700/60 text-slate-300 px-1.5 py-0.5 rounded-full">Insured</span>
+    ))}
+  </>
+)
+
+const APPOINTMENT = (
+  <>
+    <Label>Next appointment</Label>
+    <p className="text-sm font-semibold leading-tight text-white">Knee arthroscopy review</p>
+    <p className="text-xs text-slate-300">Rohit Kumar · 45 y · M</p>
+    <span className="inline-block rounded-full bg-white/10 px-2 py-0.5 text-[11px] text-slate-100">Today, 10:30 AM</span>
+  </>
+)
+
+const IMAGING = (
+  <>
+    <Label>X-ray</Label>
+    {/* eslint-disable-next-line @next/next/no-img-element */}
+    <img src="/landing/knee-xray.webp" alt="Sample knee X-ray" width={360} height={220} className="w-full rounded-lg border border-white/10" />
+    <p className="text-xs text-slate-100">Left knee, AP view</p>
+  </>
+)
+
+const STATS = (
+  <>
+    <Label>This month</Label>
+    <div className="flex gap-5">
+      <div><p className="text-lg font-bold leading-tight text-white">126</p><p className="text-xs text-slate-300">Patients</p></div>
+      <div><p className="text-lg font-bold leading-tight text-white">18</p><p className="text-xs text-slate-300">Surgeries</p></div>
+    </div>
+  </>
+)
+
+function FloatingCard({ i, duration, children }: { i: number; duration: number; children: ReactNode }) {
+  const reduced = useReducedMotion()
+  const tilt = i % 2 ? -0.8 : 0.8
+  return (
+    <motion.div
+      initial={{ opacity: 0, y: 20, scale: 0.92 }}
+      animate={{ opacity: 1, y: 0, scale: 1 }}
+      transition={{ duration: 0.6, delay: 0.4 + i * 0.12, ease: 'easeOut' }}
+    >
+      <motion.div
+        animate={reduced ? undefined : { y: [0, -7, 0], rotate: [0, tilt, 0] }}
+        transition={{ duration, repeat: Infinity, ease: 'easeInOut' }}
+      >
+        <div className="pointer-events-auto space-y-1.5 rounded-2xl border border-white/10 bg-slate-900/60 p-3.5 shadow-xl shadow-black/30 backdrop-blur-md transition duration-300 hover:scale-[1.03] hover:border-teal-400/40">
+          {children}
         </div>
-        <p className="text-slate-500 text-[10px]">Last visit: 20 Dec 2026</p>
-      </div>
-    ),
-  },
-  {
-    id: 'rx',
-    pos: 'bottom-1/3 -left-2',
-    delay: 1.0,
-    duration: 3.8,
-    content: (
-      <div className="space-y-1.5">
-        <div className="flex items-center gap-1.5">
-          <span className="text-teal-300 font-bold text-sm">Rx</span>
-          <span className="text-teal-400 text-[10px] font-semibold uppercase tracking-widest">Prescription</span>
-        </div>
-        <div className="space-y-1">
-          <div className="flex justify-between text-[10px]">
-            <span className="text-slate-300">Diclofenac 50mg</span>
-            <span className="text-slate-500">TDS × 5d</span>
-          </div>
-          <div className="flex justify-between text-[10px]">
-            <span className="text-slate-300">Pantoprazole 40mg</span>
-            <span className="text-slate-500">OD × 5d</span>
-          </div>
-          <div className="flex justify-between text-[10px]">
-            <span className="text-slate-300">Physio handout</span>
-            <span className="text-teal-400">Attached</span>
-          </div>
-        </div>
-        <div className="text-[9px] text-slate-500 pt-0.5 border-t border-white/5">PDF generated · WhatsApp ready</div>
-      </div>
-    ),
-  },
-  {
-    id: 'xray',
-    pos: 'top-1/2 right-0',
-    delay: 1.5,
-    duration: 4.5,
-    content: (
-      <div className="space-y-1.5">
-        <div className="text-teal-400 text-[10px] font-semibold uppercase tracking-widest">Imaging</div>
-        {/* Placeholder x-ray thumbnail */}
-        <div className="w-full h-16 rounded-lg bg-slate-800/80 border border-slate-700/40 flex items-center justify-center overflow-hidden">
-          <svg className="w-10 h-10 text-slate-600" viewBox="0 0 48 48" fill="none">
-            {/* stylised knee x-ray outline */}
-            <rect x="16" y="4" width="6" height="20" rx="3" stroke="currentColor" strokeWidth="1.5" />
-            <rect x="26" y="4" width="6" height="20" rx="3" stroke="currentColor" strokeWidth="1.5" />
-            <ellipse cx="24" cy="23" rx="9" ry="5" stroke="currentColor" strokeWidth="1.5" />
-            <rect x="18" y="27" width="4" height="17" rx="2" stroke="currentColor" strokeWidth="1.5" />
-            <rect x="26" y="27" width="4" height="17" rx="2" stroke="currentColor" strokeWidth="1.5" />
-          </svg>
-        </div>
-        <p className="text-white text-[10px] font-medium">Left Knee · AP + Lateral</p>
-        <p className="text-slate-500 text-[9px]">Medial compartment narrowing</p>
-      </div>
-    ),
-  },
-  {
-    id: 'stats',
-    pos: 'bottom-10 left-1/4',
-    delay: 2.0,
-    duration: 3.6,
-    content: (
-      <div className="space-y-2">
-        <div className="text-teal-400 text-[10px] font-semibold uppercase tracking-widest">This Month</div>
-        <div className="grid grid-cols-2 gap-x-4 gap-y-1">
-          <div>
-            <p className="text-white text-sm font-bold">126</p>
-            <p className="text-slate-500 text-[9px]">Patients</p>
-          </div>
-          <div>
-            <p className="text-white text-sm font-bold">₹2.4L</p>
-            <p className="text-slate-500 text-[9px]">Revenue</p>
-          </div>
-          <div>
-            <p className="text-teal-400 text-xs font-semibold">↑ 18%</p>
-            <p className="text-slate-500 text-[9px]">vs last month</p>
-          </div>
-          <div>
-            <p className="text-teal-400 text-xs font-semibold">4.9 ★</p>
-            <p className="text-slate-500 text-[9px]">Rating</p>
-          </div>
-        </div>
-      </div>
-    ),
-  },
-]
+      </motion.div>
+    </motion.div>
+  )
+}
+
+function useParallax(source: MotionValue<number>, depth: number) {
+  return useSpring(useTransform(source, (v) => v * depth), { stiffness: 60, damping: 18 })
+}
 
 export default function FloatingCards() {
-  const shouldReduce = useReducedMotion()
+  const reduced = useReducedMotion()
+  const px = useMotionValue(0)
+  const py = useMotionValue(0)
+  const leftX = useParallax(px, -8)
+  const leftY = useParallax(py, -6)
+  const rightX = useParallax(px, -14)
+  const rightY = useParallax(py, -10)
+
+  useEffect(() => {
+    if (reduced) return
+    const move = (e: PointerEvent) => {
+      px.set((e.clientX / window.innerWidth) * 2 - 1)
+      py.set((e.clientY / window.innerHeight) * 2 - 1)
+    }
+    window.addEventListener('pointermove', move, { passive: true })
+    return () => window.removeEventListener('pointermove', move)
+  }, [reduced, px, py])
 
   return (
-    <>
-      {CARDS.map((card, i) => (
-        <motion.div
-          key={card.id}
-          className={`absolute ${card.pos} z-10 w-44 p-3 rounded-2xl
-            bg-white/[0.06] backdrop-blur-xl
-            border border-white/10
-            shadow-[0_8px_32px_rgba(0,0,0,0.4)]
-            hidden md:block`}
-          /* entrance */
-          initial={{ opacity: 0, scale: 0.85, y: 10 }}
-          animate={{ opacity: 1, scale: 1, y: 0 }}
-          transition={{ duration: 0.6, delay: 0.4 + i * 0.15, ease: 'easeOut' }}
-        >
-          {/* continuous float */}
-          <motion.div
-            animate={shouldReduce ? {} : {
-              y: [0, -(6 + i * 1.5), 0],
-              rotate: [0, i % 2 === 0 ? 0.4 : -0.4, 0],
-            }}
-            transition={{
-              duration: card.duration,
-              delay: card.delay,
-              repeat: Infinity,
-              ease: 'easeInOut',
-            }}
-          >
-            {card.content}
-          </motion.div>
-        </motion.div>
-      ))}
-    </>
+    <div className="pointer-events-none absolute inset-0 z-10 hidden justify-between md:flex">
+      <motion.div style={{ x: leftX, y: leftY }} className="flex w-40 flex-col justify-center gap-24 2xl:w-44">
+        <FloatingCard i={0} duration={6.5}>{PATIENT}</FloatingCard>
+        <FloatingCard i={1} duration={7.6}>{PRESCRIPTION}</FloatingCard>
+      </motion.div>
+      <motion.div style={{ x: rightX, y: rightY }} className="flex w-40 flex-col justify-center gap-8 2xl:w-44">
+        <FloatingCard i={2} duration={7}>{APPOINTMENT}</FloatingCard>
+        <FloatingCard i={3} duration={8.2}>{IMAGING}</FloatingCard>
+        <FloatingCard i={4} duration={6}>{STATS}</FloatingCard>
+      </motion.div>
+    </div>
   )
 }

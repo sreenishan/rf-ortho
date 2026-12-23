@@ -1,12 +1,8 @@
-'use client'
-
 import Link from 'next/link'
-import dynamic from 'next/dynamic'
-
-/* Animated client sections — ssr:false avoids framer-motion hydration mismatch */
-const LandingHero     = dynamic(() => import('@/components/landing/landing-hero'),     { ssr: false })
-const LandingFeatures = dynamic(() => import('@/components/landing/landing-features'), { ssr: false })
-const LandingSteps    = dynamic(() => import('@/components/landing/landing-steps'),    { ssr: false })
+import LandingHero from '@/components/landing/landing-hero'
+import LandingFeatures from '@/components/landing/landing-features'
+import LandingSteps from '@/components/landing/landing-steps'
+import MotionProvider from '@/components/landing/motion-provider'
 
 /* ── Navbar (server-rendered, static) ───────────────────────────────────────── */
 function Navbar() {
@@ -83,7 +79,10 @@ function Footer() {
 
         <div className="border-t border-slate-800 pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
           <span>© {new Date().getFullYear()} RAPDFLY. All rights reserved.</span>
-          <div className="flex items-center gap-4">
+          <div className="flex flex-wrap items-center gap-4">
+            <span>
+              Skeleton: <a href="https://dbarchive.biosciencedbc.jp/en/bodyparts3d/lic.html" target="_blank" rel="noopener noreferrer" className="hover:text-slate-300 transition-colors">BodyParts3D, © DBCLS, CC BY 4.0</a> (modified)
+            </span>
             <Link href="/privacy" className="hover:text-slate-300 transition-colors">Privacy Policy</Link>
             <Link href="/terms"   className="hover:text-slate-300 transition-colors">Terms of Use</Link>
           </div>
@@ -98,9 +97,11 @@ export default function LandingPage() {
   return (
     <div className="min-h-screen bg-slate-950 text-white font-sans">
       <Navbar />
-      <LandingHero />
-      <LandingFeatures />
-      <LandingSteps />
+      <MotionProvider>
+        <LandingHero />
+        <LandingFeatures />
+        <LandingSteps />
+      </MotionProvider>
       <Footer />
     </div>
   )

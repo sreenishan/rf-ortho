@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 
 type Feature = { icon: string; title: string; desc: string }
 
@@ -8,7 +8,7 @@ const FEATURES: Feature[] = [
   {
     icon: 'M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z',
     title: 'Digital Prescriptions',
-    desc: 'Generate branded PDF prescriptions with drug sets, follow-up notes, and patient fees — printed or shared in seconds.',
+    desc: 'Generate branded PDF prescriptions with drug sets, exercise handouts, follow-up notes, and patient fees — printed or shared in seconds.',
   },
   {
     icon: 'M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z',
@@ -38,14 +38,13 @@ const FEATURES: Feature[] = [
 ]
 
 function FeatureCard({ f, i }: { f: Feature; i: number }) {
-  const shouldReduce = useReducedMotion()
   return (
     <motion.div
-      initial={{ opacity: 0, y: shouldReduce ? 0 : 32 }}
+      initial={{ opacity: 0, y: 32 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-60px' }}
-      transition={{ duration: 0.5, delay: shouldReduce ? 0 : (i % 3) * 0.1, ease: 'easeOut' }}
-      whileHover={shouldReduce ? {} : { y: -4, transition: { duration: 0.2 } }}
+      transition={{ duration: 0.5, delay: (i % 3) * 0.1, ease: 'easeOut' }}
+      whileHover={{ y: -4, transition: { duration: 0.2 } }}
       className="group bg-slate-900 border border-slate-800 hover:border-teal-800/60 rounded-2xl p-6 space-y-4 transition-colors cursor-default"
     >
       <div className="w-11 h-11 rounded-xl bg-teal-900/40 border border-teal-800/40 flex items-center justify-center text-teal-400 group-hover:bg-teal-900/70 group-hover:border-teal-700/60 transition-colors">

@@ -1,6 +1,6 @@
 'use client'
 
-import { motion, useReducedMotion } from 'framer-motion'
+import { motion } from 'framer-motion'
 import Link from 'next/link'
 
 const STEPS = [
@@ -31,8 +31,6 @@ const STEPS = [
 ]
 
 export default function LandingSteps() {
-  const shouldReduce = useReducedMotion()
-
   return (
     <section id="how-it-works" className="py-28 px-6 bg-slate-900/40">
       <div className="max-w-4xl mx-auto">
@@ -59,10 +57,10 @@ export default function LandingSteps() {
               <motion.div
                 key={s.num}
                 className="flex gap-6 items-start"
-                initial={{ opacity: 0, x: shouldReduce ? 0 : -32 }}
+                initial={{ opacity: 0, x: -32 }}
                 whileInView={{ opacity: 1, x: 0 }}
                 viewport={{ once: true, margin: '-60px' }}
-                transition={{ duration: 0.5, delay: shouldReduce ? 0 : i * 0.1, ease: 'easeOut' }}
+                transition={{ duration: 0.5, delay: i * 0.1, ease: 'easeOut' }}
               >
                 <div className="flex-none w-[5.2rem] flex justify-center">
                   <div className="w-14 h-14 rounded-2xl bg-teal-900/50 border border-teal-700/50 flex items-center justify-center group-hover:bg-teal-900/80 transition-colors">

@@ -1,41 +1,24 @@
 'use client'
 
-import dynamic from 'next/dynamic'
 import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import FloatingCards from './floating-cards'
+import HeroModel from './hero-model'
 
-/* Load the R3F canvas only on the client — never SSR */
-const HeroScene = dynamic(() => import('./hero-scene'), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center">
-      <div className="w-16 h-16 rounded-full border-2 border-teal-700/40 border-t-teal-500 animate-spin" />
-    </div>
-  ),
-})
-
-/* Particle dots (pure CSS, very lightweight) */
 function Particles() {
-  const dots = Array.from({ length: 28 }, (_, i) => i)
   return (
-    <div className="absolute inset-0 overflow-hidden pointer-events-none">
-      {dots.map((i) => (
-        <motion.span
+    <div className="absolute inset-0 overflow-hidden pointer-events-none" aria-hidden>
+      {Array.from({ length: 24 }, (_, i) => (
+        <span
           key={i}
-          className="absolute rounded-full bg-teal-500/30"
+          className="absolute rounded-full bg-teal-400/40 animate-pulse"
           style={{
-            width:  2 + (i % 4),
-            height: 2 + (i % 4),
-            left:   `${(i * 37) % 100}%`,
-            top:    `${(i * 53) % 100}%`,
-          }}
-          animate={{ opacity: [0.2, 0.7, 0.2], scale: [1, 1.4, 1] }}
-          transition={{
-            duration: 2.5 + (i % 5) * 0.6,
-            delay:    (i % 7) * 0.3,
-            repeat:   Infinity,
-            ease:     'easeInOut',
+            width: 2 + (i % 3),
+            height: 2 + (i % 3),
+            left: `${(i * 37) % 100}%`,
+            top: `${(i * 53) % 100}%`,
+            animationDuration: `${3 + (i % 5)}s`,
+            animationDelay: `${(i % 7) * 0.4}s`,
           }}
         />
       ))}
@@ -47,7 +30,7 @@ export default function LandingHero() {
   const shouldReduce = useReducedMotion()
 
   const fade = {
-    hidden:  { opacity: 0, y: shouldReduce ? 0 : 24 },
+    hidden:  { opacity: 0, y: 24 },
     visible: { opacity: 1, y: 0 },
   }
 
@@ -64,7 +47,7 @@ export default function LandingHero() {
 
       <Particles />
 
-      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-2 gap-12 items-center py-20">
+      <div className="relative z-10 max-w-7xl mx-auto px-6 w-full grid grid-cols-1 lg:grid-cols-[1fr_1.1fr] gap-10 items-center py-12 lg:py-6">
 
         {/* ── Left: Text Content ───────────────────────────────────────── */}
         <motion.div
@@ -83,7 +66,7 @@ export default function LandingHero() {
           <motion.h1
             variants={fade}
             transition={{ duration: 0.6 }}
-            className="text-4xl md:text-5xl xl:text-6xl font-bold leading-tight tracking-tight text-white"
+            className="text-4xl md:text-5xl lg:text-6xl font-bold leading-tight tracking-tight text-white"
           >
             Smart{' '}
             <span className="text-teal-400">Orthopaedic</span>
@@ -112,7 +95,7 @@ export default function LandingHero() {
             </Link>
             <a
               href="#features"
-              className="text-center bg-white/8 hover:bg-white/12 border border-white/15 text-white text-base font-medium px-8 py-3.5 rounded-full backdrop-blur transition-colors"
+              className="text-center bg-white/10 hover:bg-white/15 border border-white/15 text-white text-base font-medium px-8 py-3.5 rounded-full backdrop-blur transition-colors"
             >
               See Features
             </a>
@@ -141,23 +124,18 @@ export default function LandingHero() {
         </motion.div>
 
         {/* ── Right: 3D Scene + Floating Cards ─────────────────────────── */}
-        <div className="relative h-[520px] lg:h-[640px] w-full">
+        <div className="relative mx-auto h-[520px] md:h-[640px] lg:h-[clamp(560px,calc(100svh-7rem),760px)] w-full max-w-2xl">
           {/* Subtle glow behind the model */}
-          <div className="absolute inset-0 rounded-3xl bg-gradient-radial from-teal-900/20 to-transparent" />
+          <div className="absolute inset-0 bg-radial from-teal-500/20 to-transparent to-65%" />
 
-          {/* R3F canvas fills the right column */}
-          <div className="absolute inset-0">
-            <HeroScene />
-          </div>
-
-          {/* Floating UI cards (desktop only, inside floating-cards.tsx) */}
+          <HeroModel />
           <FloatingCards />
         </div>
       </div>
 
       {/* Scroll cue */}
       <motion.div
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 text-slate-500"
+        className="absolute bottom-4 left-1/2 -ml-2.5 hidden text-slate-500 lg:block"
         animate={shouldReduce ? {} : { y: [0, 6, 0] }}
         transition={{ duration: 1.6, repeat: Infinity, ease: 'easeInOut' }}
       >
