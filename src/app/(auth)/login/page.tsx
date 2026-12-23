@@ -174,7 +174,7 @@ export default async function LoginPage({
                 <PasswordLoginForm mobileAvailable={methods.mobile} demos={passwordDemos} />
               ) : (
                 <FormNotice tone="error">
-                  Sign-in isn't configured on this server yet. Please contact your administrator.
+                  Sign-in isn&apos;t configured on this server yet. Please contact your administrator.
                 </FormNotice>
               )}
             </div>
