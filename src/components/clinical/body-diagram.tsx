@@ -4,6 +4,7 @@ import { useRef, useState } from "react";
 import { X } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { BodyMark } from "@/features/encounters/schema";
+import { SkeletonViewer } from "./skeleton-viewer";
 
 type Region = "KNEE" | "HIP" | "SHOULDER" | "SPINE" | "HAND_WRIST" | "FOOT_ANKLE" | "TRAUMA";
 type Side = "LEFT" | "RIGHT" | "BILATERAL" | "NOT_APPLICABLE";
@@ -115,11 +116,14 @@ export function BodyDiagram({
       </div>
 
       <div className="relative mx-auto w-full max-w-[240px]">
-        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="block w-full touch-none select-none" role="group" aria-label={`Body diagram, ${view} view. Tap a region to mark it.`}>
+        {/* 3D skeleton canvas sits behind the interactive SVG layer */}
+        <div className="pointer-events-none absolute inset-0">
+          <SkeletonViewer view={view} />
+        </div>
+        <svg ref={svgRef} viewBox={`0 0 ${W} ${H}`} className="relative block w-full touch-none select-none" role="group" aria-label={`Body diagram, ${view} view. Tap a region to mark it.`}>
           <text x="12" y="20" className="fill-subtle-foreground text-[11px] font-semibold">{view === "front" ? "R" : "L"}</text>
           <text x={W - 20} y="20" className="fill-subtle-foreground text-[11px] font-semibold">{view === "front" ? "L" : "R"}</text>
           <rect x="0" y="0" width={W} height={H} fill="transparent" onPointerUp={addFreeMark} />
-          <g pointerEvents="none"><Silhouette /></g>
           {HOTSPOTS.filter((h) => h.view === view).map((h) => {
             const active = h.region === region && (h.side === side || side === "BILATERAL" || h.side === "NOT_APPLICABLE");
             return (

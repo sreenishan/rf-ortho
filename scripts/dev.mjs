@@ -6,7 +6,9 @@ import { startDb, stopDb } from "./db.mjs";
 const usesLocalDb = (process.env.DATABASE_URL ?? "").includes("localhost:5439");
 if (usesLocalDb) await startDb();
 
-const next = spawn("npx", ["next", "dev", ...process.argv.slice(2)], { stdio: "inherit", shell: true });
+import { fileURLToPath } from "node:url";
+const nextBin = fileURLToPath(new URL("../node_modules/next/dist/bin/next", import.meta.url));
+const next = spawn(process.execPath, [nextBin, "dev", ...process.argv.slice(2)], { stdio: "inherit" });
 const shutdown = async () => {
   next.kill();
   if (usesLocalDb) await stopDb();

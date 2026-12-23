@@ -36,7 +36,11 @@ export async function buildPrescriptionHtml(ctx: Ctx, encounterId: string, part:
   const d = db(ctx);
   const enc = await d.encounter.findFirstOrThrow({
     where: { id: encounterId },
-    include: { diagnoses: { where: { deletedAt: null }, orderBy: { isPrimary: "desc" } }, prescription: true },
+    include: {
+      diagnoses: { where: { deletedAt: null }, orderBy: { isPrimary: "desc" } },
+      prescription: true,
+      appointment: { include: { receipts: { where: { voidedAt: null }, orderBy: { paidAt: "asc" } } } },
+    },
   });
   const [patient, doctor, letterhead] = await Promise.all([
     d.patient.findFirstOrThrow({ where: { id: enc.patientId } }),
@@ -61,6 +65,14 @@ export async function buildPrescriptionHtml(ctx: Ctx, encounterId: string, part:
       ${letterheadHtml(letterhead, `<div class="dr">${esc(doctor.name)}</div>`)}${handouts}</body></html>`;
     return { html, filename: filename.replace("Rx-", "Exercises-"), patient, doctor, letterhead, lang };
   }
+  const fees = (enc.appointment?.receipts ?? []).map((r) => ({
+    receiptNo: r.receiptNo,
+    items: (r.items as { label: string; amountInr: number }[]),
+    totalInr: r.totalInr,
+    mode: r.mode as string,
+    paidAt: formatDay(r.paidAt),
+  }));
+
   const html = prescriptionHtml({
     letterhead,
     doctor: { name: doctor.name, qualifications: doctor.qualifications, registrationNo: doctor.registrationNo },
@@ -85,6 +97,7 @@ export async function buildPrescriptionHtml(ctx: Ctx, encounterId: string, part:
     investigations: ((rx?.investigations as { name: string }[]) ?? []).map((i) => i.name),
     advice: rx?.advice,
     followUp: rx?.followUpOn ? formatDay(rx.followUpOn) : null,
+    fees: fees.length ? fees : undefined,
     extraHtml: handouts,
   });
   return { html, filename, patient, doctor, letterhead, lang };

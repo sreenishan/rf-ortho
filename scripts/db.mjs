@@ -21,7 +21,20 @@ const pg = new EmbeddedPostgres({
   onLog: () => {},
 });
 
+async function isPortInUse(port) {
+  const { createConnection } = await import("node:net");
+  return new Promise((resolve) => {
+    const c = createConnection({ port, host: "127.0.0.1" });
+    c.once("connect", () => { c.destroy(); resolve(true); });
+    c.once("error", () => { c.destroy(); resolve(false); });
+  });
+}
+
 export async function startDb() {
+  if (await isPortInUse(5439)) {
+    console.log("[db] Postgres already running on localhost:5439");
+    return pg;
+  }
   const fresh = !existsSync(dir);
   if (fresh) await pg.initialise();
   await pg.start();

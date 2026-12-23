@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { ChevronLeft, Phone, ShieldCheck, ShieldAlert, FileImage } from "lucide-react";
+import { ChevronLeft, Phone, ShieldCheck, ShieldAlert, Shield, FileImage } from "lucide-react";
 import { requireUser } from "@/lib/auth/session";
 import { getPatientProfile, type PatientProfile } from "@/features/patients/queries";
 import { getPatientAlerts } from "@/features/patients/alerts";
@@ -13,6 +13,8 @@ import { Timeline } from "./timeline";
 import { ProfileActions } from "./profile-actions";
 import { BillingCard, BillingProvider } from "./billing-provider";
 import { getFees, listReceipts, upcomingAppointments } from "@/features/billing/queries";
+import { listInsurance } from "@/features/patients/insurance-queries";
+import { InsuranceSection } from "./insurance-section";
 
 // Title stays generic: patient names must not leak into browser history, tab titles or screenshots of the tab bar.
 export const metadata: Metadata = { title: "Patient" };
@@ -25,11 +27,12 @@ export default async function PatientPage({ params }: { params: Promise<{ patien
   const { user, ctx } = await requireUser();
   const profile = await getPatientProfile(ctx, patientId);
   const { patient } = profile;
-  const [fees, receipts, upcoming, alerts] = await Promise.all([
+  const [fees, receipts, upcoming, alerts, insurance] = await Promise.all([
     getFees(ctx),
     listReceipts(ctx, patient.id),
     upcomingAppointments(ctx, patient.id),
     getPatientAlerts(ctx, profile),
+    listInsurance(ctx, patient.id),
   ]);
   const billing = {
     patient: { id: patient.id, name: patient.name, consentWhatsApp: patient.consent.whatsApp },
@@ -72,7 +75,10 @@ export default async function PatientPage({ params }: { params: Promise<{ patien
                 <ShieldAlert className="size-3.5" strokeWidth={1.75} aria-hidden /> No ABHA
               </span>
             ),
-            ...(patient.preferredLanguage === "hi" ? [<span key="lang" lang="hi">हिन्दी</span>] : []),
+            ...(insurance.some((p) => p.isActive)
+            ? [<span key="ins" className="inline-flex items-center gap-1.5 text-success"><Shield className="size-3.5" strokeWidth={2} aria-hidden /> Insured</span>]
+            : []),
+          ...(patient.preferredLanguage === "hi" ? [<span key="lang" lang="hi">हिन्दी</span>] : []),
           ]}
           alerts={alerts}
           actions={<ProfileActions profile={profile} role={user.role} userId={user.id} />}
@@ -84,6 +90,12 @@ export default async function PatientPage({ params }: { params: Promise<{ patien
             {profile.clinical && <Problems profile={profile} />}
             <Surgeries profile={profile} />
             <BillingCard data={billing} />
+            <InsuranceSection
+              patientId={patient.id}
+              patientName={patient.name}
+              policies={insurance}
+              canEdit
+            />
             <Details profile={profile} />
           </aside>
 

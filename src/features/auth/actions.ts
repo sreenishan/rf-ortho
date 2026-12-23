@@ -94,9 +94,9 @@ export async function signOut() {
 export async function demoAccounts() {
   if (process.env.NODE_ENV === "production") return [];
   return basePrisma.user.findMany({
-    where: { active: true, deletedAt: null },
-    select: { name: true, mobile: true, role: true },
+    where: { active: true, deletedAt: null, passwordHash: { not: null } },
+    select: { name: true, mobile: true, role: true, username: true },
     orderBy: [{ role: "asc" }, { name: "asc" }],
-    take: 6,
+    take: 8,
   });
 }

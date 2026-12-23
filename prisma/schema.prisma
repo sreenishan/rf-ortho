@@ -122,7 +122,9 @@ enum MessageStatus {
 enum PaymentMode {
   CASH
   UPI
-  CARD
+  CARD        // legacy — kept so existing receipts display correctly
+  DEBIT_CARD
+  CREDIT_CARD
   OTHER
 }
 
@@ -168,6 +170,7 @@ model Clinic {
   messages        OutboundMessage[]
   receipts        Receipt[]
   outcomeRequests OutcomeRequest[]
+  insurance       PatientInsurance[]
 
   @@map("clinics")
 }
@@ -269,12 +272,52 @@ model Patient {
   messages        OutboundMessage[]
   receipts        Receipt[]
   outcomeRequests OutcomeRequest[]
+  insurance       PatientInsurance[]
 
   @@unique([clinicId, uhid])
   @@unique([clinicId, abhaNumber])
   @@index([clinicId, mobile])
   @@index([clinicId, name])
   @@map("patients")
+}
+
+// ───────────── Insurance ─────────────
+
+enum PolicyType {
+  INDIVIDUAL
+  FLOATER
+  CORPORATE
+  GOVERNMENT
+
+  @@map("policy_type")
+}
+
+model PatientInsurance {
+  id               String     @id @default(cuid())
+  clinicId         String     @map("clinic_id")
+  patientId        String     @map("patient_id")
+  insurer          String     // key from INSURERS list
+  tpa              String?    // key from TPAS list; null = direct settlement
+  policyNumber     String     @map("policy_number")
+  memberIdNo       String?    @map("member_id_no")
+  policyHolderName String     @map("policy_holder_name")
+  policyType       PolicyType @default(INDIVIDUAL) @map("policy_type")
+  validFrom        DateTime   @db.Date @map("valid_from")
+  validTo          DateTime   @db.Date @map("valid_to")
+  sumInsured       Int        @map("sum_insured") // INR
+  roomRentLimit    Int?       @map("room_rent_limit") // INR per day
+  copayPct         Int?       @map("copay_pct") // 0-100
+  notes            String?
+  createdById      String     @map("created_by")
+  createdAt        DateTime   @default(now()) @map("created_at")
+  updatedAt        DateTime   @updatedAt @map("updated_at")
+  deletedAt        DateTime?  @map("deleted_at")
+
+  clinic  Clinic  @relation(fields: [clinicId], references: [id])
+  patient Patient @relation(fields: [patientId], references: [id])
+
+  @@index([clinicId, patientId])
+  @@map("patient_insurance")
 }
 
 // ───────────── Front desk ─────────────

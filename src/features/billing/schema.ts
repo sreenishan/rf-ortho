@@ -6,8 +6,12 @@ export const feeItemSchema = z.object({
 });
 export type FeeItem = z.infer<typeof feeItemSchema>;
 
-export const PAYMENT_MODES = ["CASH", "UPI", "CARD", "OTHER"] as const;
-export const PAYMENT_MODE_LABEL: Record<(typeof PAYMENT_MODES)[number], string> = { CASH: "Cash", UPI: "UPI", CARD: "Card", OTHER: "Other" };
+export const PAYMENT_MODES = ["CASH", "UPI", "DEBIT_CARD", "CREDIT_CARD", "OTHER"] as const;
+export const PAYMENT_MODE_LABEL: Record<string, string> = {
+  CASH: "Cash", UPI: "UPI", DEBIT_CARD: "Debit card", CREDIT_CARD: "Credit card",
+  CARD: "Card", // legacy label for existing receipts
+  OTHER: "Other",
+};
 
 export const receiptSchema = z
   .object({
