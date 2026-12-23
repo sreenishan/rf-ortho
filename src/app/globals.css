@@ -451,6 +451,61 @@
 }
 .tv-called { animation: tv-call 1.6s var(--ease-out-soft) 3; }
 
+/* ── Login page background ──────────────────────────────────────────────────
+   Three-layer treatment: drifting mesh gradient orbs (A) + floating teal
+   particles (B) + subtle spine silhouette watermark (C).
+   All animations are suppressed automatically by the prefers-reduced-motion
+   rule above when the user opts out.
+   ─────────────────────────────────────────────────────────────────────────── */
+
+.login-bg { background: #040d1a; }
+
+.login-orb-layer {
+  position: absolute; inset: 0; pointer-events: none; z-index: 0;
+  background:
+    radial-gradient(ellipse 55% 60% at 12% 35%, rgb(13 148 136 / 0.5) 0%, transparent 65%),
+    radial-gradient(ellipse 50% 45% at 78% 65%, rgb(6 182 212 / 0.4)  0%, transparent 60%),
+    radial-gradient(ellipse 45% 55% at 55% 10%, rgb(99 102 241 / 0.3) 0%, transparent 55%),
+    radial-gradient(ellipse 60% 40% at 5%  90%, rgb(14 116 144 / 0.35) 0%, transparent 55%);
+  animation: loginOrbDrift 14s ease-in-out infinite alternate;
+}
+@keyframes loginOrbDrift {
+  0%   { transform: scale(1)    translate(0,     0);    }
+  33%  { transform: scale(1.04) translate(-15px, 10px); }
+  66%  { transform: scale(1.02) translate(10px,  -8px); }
+  100% { transform: scale(1.05) translate(-8px,  15px); }
+}
+
+.login-scan-line {
+  position: absolute; left: 0; right: 0; height: 1px; pointer-events: none; z-index: 1;
+  background: linear-gradient(90deg, transparent 0%, rgb(20 184 166 / 0.6) 20%, rgb(56 189 248 / 0.9) 50%, rgb(20 184 166 / 0.6) 80%, transparent 100%);
+  animation: loginScanMove 9s ease-in-out infinite;
+}
+.login-scan-line-2 { animation-delay: -4.5s; }
+@keyframes loginScanMove {
+  0%   { top: 10%; opacity: 0;   }
+  10%  {           opacity: 0.7; }
+  85%  {           opacity: 0.3; }
+  100% { top: 90%; opacity: 0;   }
+}
+
+.login-particle {
+  position: absolute; width: 3px; height: 3px; border-radius: 50%;
+  pointer-events: none; z-index: 1; opacity: 0;
+  animation: loginParticleFloat var(--p-dur, 8s) ease-in-out infinite;
+  animation-delay: var(--p-delay, 0s);
+}
+@keyframes loginParticleFloat {
+  0%,100% { opacity: 0;   transform: translateY(0)     scale(1);   }
+  20%     { opacity: 0.9; }
+  60%     { opacity: 0.5; }
+  50%     {               transform: translateY(-28px)  scale(1.4); }
+}
+
+.login-spine-svg {
+  position: absolute; pointer-events: none; z-index: 0; opacity: 0.055;
+}
+
 /* Glass fallbacks: no blur support, or the user asked for less transparency → solid panels. */
 @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   :root { --glass: var(--glass-solid); --glass-strong: var(--glass-solid); }
