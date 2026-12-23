@@ -24,7 +24,7 @@ import type { InsurancePolicy } from "@/features/patients/insurance-queries";
 
 // ── tone helpers ──────────────────────────────────────────────────────────────
 
-const POLICY_TONE: Record<string, "success" | "neutral" | "warning" | "error" | "brand"> = {
+const POLICY_TONE: Record<string, "success" | "neutral" | "warning" | "danger" | "brand"> = {
   INDIVIDUAL: "brand",
   FLOATER:    "success",
   CORPORATE:  "warning",
@@ -376,7 +376,7 @@ export function InsuranceSection({
                         {POLICY_TYPE_LABEL[pol.policyType]}
                       </Pill>
                       {!pol.isActive && (
-                        <Pill tone="error">Expired</Pill>
+                        <Pill tone="danger">Expired</Pill>
                       )}
                     </div>
 

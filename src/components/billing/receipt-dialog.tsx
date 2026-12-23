@@ -66,7 +66,7 @@ export function ReceiptDialog({
         appointmentId: appointmentId ?? null,
         items: lines.map(({ label, amountInr }) => ({ label: label.trim(), amountInr })),
         mode,
-        reference: ["UPI", "DEBIT_CARD", "CREDIT_CARD", "CARD"].includes(mode) ? reference : undefined,
+        reference: ["UPI", "DEBIT_CARD", "CREDIT_CARD"].includes(mode) ? reference : undefined,
       });
       if (!res.ok) return setError(res.error);
       setSaved(res.data);
@@ -161,7 +161,7 @@ export function ReceiptDialog({
         <Field label="Paid by">
           <ChipGroup aria-label="Paid by" options={PAYMENT_MODES.map((m) => ({ value: m, label: PAYMENT_MODE_LABEL[m] }))} value={mode} onChange={(v) => v && setMode(v as typeof mode)} />
         </Field>
-        {(mode === "UPI" || mode === "DEBIT_CARD" || mode === "CREDIT_CARD" || mode === "CARD") && (
+        {(mode === "UPI" || mode === "DEBIT_CARD" || mode === "CREDIT_CARD") && (
           <Field label={mode === "UPI" ? "UPI reference / UTR" : "Card, last 4 digits"} htmlFor="rcpt-ref" optional>
             <Input id="rcpt-ref" value={reference} maxLength={40} onChange={(e) => setReference(e.target.value)} inputMode={mode === "UPI" ? "text" : "numeric"} />
           </Field>

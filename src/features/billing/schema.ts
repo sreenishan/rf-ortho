@@ -18,7 +18,7 @@ export const receiptSchema = z
     patientId: z.string().cuid(),
     appointmentId: z.string().cuid().nullable().optional(),
     items: z.array(feeItemSchema).min(1, "Add at least one fee").max(12),
-    mode: z.enum([...PAYMENT_MODES, "CARD"] as [string, ...string[]]),
+    mode: z.enum(PAYMENT_MODES),
     reference: z.string().trim().max(40).optional().transform((v) => v || undefined),
   })
   .refine((v) => v.items.reduce((a, i) => a + i.amountInr, 0) > 0, { message: "The total must be more than ₹0", path: ["items"] });
