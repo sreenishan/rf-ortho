@@ -6,15 +6,19 @@ export const feeItemSchema = z.object({
 });
 export type FeeItem = z.infer<typeof feeItemSchema>;
 
-export const PAYMENT_MODES = ["CASH", "UPI", "CARD", "OTHER"] as const;
-export const PAYMENT_MODE_LABEL: Record<(typeof PAYMENT_MODES)[number], string> = { CASH: "Cash", UPI: "UPI", CARD: "Card", OTHER: "Other" };
+export const PAYMENT_MODES = ["CASH", "UPI", "DEBIT_CARD", "CREDIT_CARD", "OTHER"] as const;
+export const PAYMENT_MODE_LABEL: Record<string, string> = {
+  CASH: "Cash", UPI: "UPI", DEBIT_CARD: "Debit card", CREDIT_CARD: "Credit card",
+  CARD: "Card", // legacy label for existing receipts
+  OTHER: "Other",
+};
 
 export const receiptSchema = z
   .object({
     patientId: z.string().cuid(),
     appointmentId: z.string().cuid().nullable().optional(),
     items: z.array(feeItemSchema).min(1, "Add at least one fee").max(12),
-    mode: z.enum(PAYMENT_MODES),
+    mode: z.enum([...PAYMENT_MODES, "CARD"] as [string, ...string[]]),
     reference: z.string().trim().max(40).optional().transform((v) => v || undefined),
   })
   .refine((v) => v.items.reduce((a, i) => a + i.amountInr, 0) > 0, { message: "The total must be more than ₹0", path: ["items"] });

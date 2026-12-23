@@ -122,7 +122,9 @@ enum MessageStatus {
 enum PaymentMode {
   CASH
   UPI
-  CARD
+  CARD        // legacy — kept so existing receipts display correctly
+  DEBIT_CARD
+  CREDIT_CARD
   OTHER
 }
 
